@@ -10,7 +10,7 @@
 
   :root{
     --blue-deep:#0a6dd8; --blue-mid:#1a8fe8; --blue-light:#38c4f0; --cyan:#00d4f5;
-    --success:#34d399; --error:#f87171; --warning:#f5a623;
+    --success:#34d399; --error:#f87171; --warning:#f5a623; --emergency:#e5484d;
     --bg:#080b14; --surface:#0f172a; --surface-2:#161f35; --surface-3:#1e2943;
     --border:#263248; --border-focus:var(--blue-light);
     --text-primary:#f1f5f9; --text-secondary:#94a3b8; --text-tertiary:#5c6b85;
@@ -248,12 +248,16 @@
   .points-card{
     margin:8px 22px 14px; background:linear-gradient(135deg,var(--blue-deep),var(--blue-mid) 70%);
     border-radius:var(--radius); padding:16px 18px; display:flex; align-items:center; justify-content:space-between;
-    box-shadow:0 10px 26px rgba(10,109,216,.28); position:relative; overflow:hidden;
+    box-shadow:0 10px 26px rgba(10,109,216,.28); position:relative; overflow:hidden; cursor:pointer;
   }
   .points-card::after{content:'';position:absolute;right:-26px;top:-26px;width:110px;height:110px;background:rgba(255,255,255,.08);border-radius:50%;}
+  .points-card::before{content:'';position:absolute;left:-18px;bottom:-30px;width:90px;height:90px;background:rgba(255,255,255,.05);border-radius:50%;}
   .points-label{font-size:.68rem;font-weight:600;color:rgba(255,255,255,.78);text-transform:uppercase;letter-spacing:.07em;}
   .points-value{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.55rem;color:#fff;margin-top:2px;}
   .points-value span{font-size:.85rem;font-weight:600;opacity:.85;}
+  /* small discovery/motivation line — deliberately quieter than the balance above it */
+  .points-rewards-preview{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:.72rem;font-weight:600;color:rgba(255,255,255,.82);position:relative;z-index:1;}
+  .points-rewards-preview .star{color:#ffd75e;flex-shrink:0;transform-origin:center;}
   .redeem-btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;font-family:inherit;font-size:.78rem;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer;position:relative;z-index:1;transition:background .15s;}
   .redeem-btn:hover{background:rgba(255,255,255,.26);}
 
@@ -359,7 +363,7 @@
   }
   .qa-card:hover{border-color:var(--text-tertiary);transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.28);}
   .qa-card:active{transform:translateY(0) scale(.97);}
-  .qa-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue-mid),var(--blue-deep));flex-shrink:0;}
+  .qa-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--blue-light);}
   .qa-label{font-family:'Poppins',sans-serif;font-weight:700;font-size:.76rem;color:var(--text-primary);text-align:center;line-height:1.25;}
 
   /* -- FAQs (drill-down screen, reached via Home's Quick Access) -- */
@@ -726,7 +730,7 @@
   .print-summary-row .k{color:var(--text-tertiary);}
   .print-summary-row .v{color:var(--text-primary);font-weight:700;}
   .print-settings-editor{max-height:0;overflow:hidden;transition:max-height .4s var(--ease-standard);}
-  .print-settings-editor.open{max-height:640px;margin-top:16px;}
+  .print-settings-editor.open{max-height:900px;margin-top:16px;}
   .print-settings-editor .print-option-group + .print-option-group{margin-top:16px;}
 
   .print-upload{
@@ -770,6 +774,95 @@
   .print-total-amount{font-size:1.4rem;font-weight:800;color:#fff;}
   .print-total-sub{font-size:.74rem;color:rgba(255,255,255,.78);margin-top:4px;}
   .print-total-sub b{color:#fff;font-weight:700;}
+
+  /* ============ SCHOOL SUPPLIES (opened from the Home carousel) ============ */
+  .ss-mode-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;}
+  .ss-mode-card{
+    display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;font-family:inherit;cursor:pointer;
+    background:var(--surface-2);border:1.5px solid transparent;border-radius:var(--radius);padding:14px 16px;
+    transition:background .15s, border-color .15s;
+  }
+  .ss-mode-card.selected{background:linear-gradient(135deg,rgba(10,109,216,.16),rgba(56,196,240,.1));border-color:var(--blue-light);box-shadow:0 0 0 1px var(--blue-light) inset;}
+  .ss-mode-icon{width:32px;height:32px;flex-shrink:0;color:var(--blue-light);display:flex;align-items:center;justify-content:center;}
+  .ss-mode-text{display:flex;flex-direction:column;gap:3px;}
+  .ss-mode-name{font-family:'Poppins',sans-serif;font-weight:700;font-size:.88rem;color:var(--text-primary);}
+  .ss-mode-card.selected .ss-mode-name{color:var(--blue-light);}
+  .ss-mode-desc{font-size:.76rem;color:var(--text-secondary);line-height:1.4;}
+
+  .ss-item-list{background:var(--surface);border-radius:var(--radius);box-shadow:0 4px 16px rgba(0,0,0,.22);overflow:hidden;margin-bottom:14px;}
+  /* one compact horizontal row per item — icon+info on the left, controls on the right,
+     everything vertically centered; wraps onto a second line only if a phone is too narrow
+     to fit both sides, so no content is ever lost, just re-flowed. */
+  /* fixed two-column grid, always two rows tall regardless of content length — icon+name over
+     availability on the left, stepper over Add Item (both right-aligned) on the right. Matches
+     the reference layout instead of trying to force everything onto one flexible line. */
+  .ss-item-row{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);}
+  .ss-item-row:last-child{border-bottom:none;}
+  .ss-item-top{display:flex;align-items:flex-start;gap:10px;min-width:0;}
+  .ss-item-icon{width:22px;height:22px;flex-shrink:0;color:var(--blue-light);display:flex;align-items:center;justify-content:center;}
+  .ss-item-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .ss-item-name{font-size:.92rem;font-weight:700;color:var(--text-primary);line-height:1.2;}
+  .ss-item-status{font-size:.74rem;font-weight:600;color:var(--success);line-height:1.2;}
+  .ss-item-status.attention{color:var(--warning);}
+  .ss-item-status.unavailable{color:var(--error);}
+  .ss-item-none{font-size:.78rem;color:var(--text-tertiary);flex-shrink:0;}
+  .ss-item-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;}
+  .ss-item-actions .stepper{padding:2px 3px;gap:3px;}
+  .ss-item-actions .stepper-btn{width:31px;height:31px;font-size:.8rem;}
+  .ss-item-actions .stepper-value{font-size:.95rem;font-weight:700;min-width:12px;}
+  .stepper-btn:disabled{opacity:.35;cursor:not-allowed;}
+  /* secondary "Add Item" affordance — deliberately quieter than Continue, the strongest CTA */
+  .ss-add-btn{flex-shrink:0;background:none;border:1.5px solid var(--blue-light);color:var(--blue-light);font-size:.76rem;font-weight:700;padding:10px 14px;border-radius:999px;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s,color .15s;white-space:nowrap;line-height:1;}
+  .ss-add-btn:hover{background:rgba(56,196,240,.12);}
+  .ss-add-btn.added{border-color:var(--success);color:var(--success);background:rgba(52,211,153,.1);cursor:default;}
+  .ss-add-btn:disabled:not(.added){opacity:.4;cursor:not-allowed;border-color:var(--text-tertiary);color:var(--text-tertiary);background:none;}
+
+  .ss-cart-section{margin-top:4px;}
+  .ss-empty-note{text-align:center;padding:20px 16px;border:1.5px dashed var(--border);border-radius:var(--radius);}
+  .ss-empty-title{font-family:'Poppins',sans-serif;font-weight:700;font-size:.86rem;color:var(--text-secondary);margin-bottom:4px;}
+  .ss-empty-sub{font-size:.76rem;color:var(--text-tertiary);}
+
+  .ss-cart-card{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.22);}
+  .ss-cart-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .ss-cart-count{background:var(--blue-light);color:#04101f;font-family:'Poppins',sans-serif;font-weight:800;font-size:.68rem;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 6px;}
+  .ss-cart-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .ss-cart-row:last-child{border-bottom:none;}
+  .ss-cart-name{flex:1;min-width:0;font-size:.78rem;font-weight:700;color:var(--text-primary);}
+  .ss-cart-controls{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .ss-remove-btn{background:none;border:none;font-size:.64rem;font-weight:600;color:var(--text-tertiary);cursor:pointer;padding:4px 2px;font-family:inherit;transition:color .12s;}
+  .ss-remove-btn:hover{color:var(--error);}
+  .ss-add-another{display:block;width:100%;text-align:center;background:none;border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:10px;font-size:.76rem;font-weight:700;color:var(--blue-light);font-family:inherit;cursor:pointer;margin-top:12px;transition:border-color .15s;}
+  .ss-add-another:hover{border-color:var(--blue-light);}
+  .ss-cart-divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+
+  /* -- Academic Contest Support — a simple informational list, no quantity/cart mechanics -- */
+  .support-row{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);}
+  .support-row:last-child{border-bottom:none;}
+  .support-row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .support-row-desc{font-size:.76rem;color:var(--text-secondary);line-height:1.4;}
+  /* visually secondary — a quieter auxiliary note, not another actionable support item */
+  .support-promo{display:flex;align-items:flex-start;gap:10px;background:rgba(56,196,240,.08);border:1px solid rgba(56,196,240,.18);border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;}
+  .support-promo-icon{flex-shrink:0;width:20px;height:20px;color:var(--blue-light);display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .support-promo-text strong{display:block;font-size:.78rem;font-weight:700;color:var(--text-primary);margin-bottom:3px;}
+  .support-promo-text p{margin:0;font-size:.72rem;color:var(--text-secondary);line-height:1.45;}
+
+  /* -- DRRM-Related Assistance — action-first, not an inventory page -- */
+  .drrm-emergency-btn{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+    background:var(--emergency);color:#fff;border:none;border-radius:var(--radius);padding:16px;
+    font-family:'Poppins',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.02em;
+    cursor:pointer;box-shadow:0 10px 26px rgba(229,72,77,.35);transition:transform .12s,box-shadow .12s;
+    margin-bottom:14px;
+  }
+  .drrm-emergency-btn:active{transform:scale(.97);box-shadow:0 5px 14px rgba(229,72,77,.3);}
+  .drrm-notice{display:flex;align-items:flex-start;gap:10px;background:rgba(229,72,77,.1);border:1px solid rgba(229,72,77,.25);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:6px;}
+  .drrm-notice-icon{flex-shrink:0;width:20px;height:20px;color:var(--emergency);display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .drrm-notice-text strong{display:block;font-size:.82rem;font-weight:700;color:var(--text-primary);margin-bottom:2px;}
+  .drrm-notice-text p{margin:0;font-size:.76rem;color:var(--text-secondary);line-height:1.45;}
+  .drrm-resource-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .drrm-resource-chip{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:var(--radius-sm);padding:10px 11px;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+  .drrm-resource-chip svg{flex-shrink:0;color:var(--blue-light);}
+  .drrm-resource-chip span{font-size:.76rem;font-weight:600;color:var(--text-primary);line-height:1.25;}
 
   /* ============ BOTTOM NAV (shown only once Home is active) ============ */
   .bottom-nav{
@@ -969,10 +1062,14 @@
   </div>
 
   <div class="home-content" id="homeView">
-    <div class="points-card" id="pointsCard">
+    <div class="points-card" id="pointsCard" role="button" tabindex="0" aria-label="View Rewards">
       <div>
         <div class="points-label">aCICSt Points</div>
         <div class="points-value">1,240 <span>pts</span></div>
+        <div class="points-rewards-preview">
+          <svg class="star" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7-6.2-3.8L6 21l1.6-7L2.2 9.3l7.1-.7z"/></svg>
+          <span id="pointsRewardsPreview">3 rewards available</span>
+        </div>
       </div>
       <button class="redeem-btn" id="redeemBtn">Redeem →</button>
     </div>
@@ -982,15 +1079,15 @@
     <div class="section-header small"><span>Quick Access</span></div>
     <div class="quick-access-grid" id="quickAccessGrid">
       <button type="button" class="qa-card" id="qaInventoryBtn">
-        <span class="qa-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span>
+        <span class="qa-icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="var(--blue-light)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9"/><path d="M10 13h4"/></svg></span>
         <span class="qa-label">Inventory</span>
       </button>
       <button type="button" class="qa-card" id="qaRewardHistoryBtn">
-        <span class="qa-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+        <span class="qa-icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="var(--blue-light)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
         <span class="qa-label">Reward History</span>
       </button>
       <button type="button" class="qa-card" id="qaFaqsBtn">
-        <span class="qa-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 015.8 1c0 2-2.9 2.3-2.9 4.2"/><line x1="12" y1="17.5" x2="12" y2="17.5" stroke-linecap="round"/></svg></span>
+        <span class="qa-icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="var(--blue-light)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 015.8 1c0 2-2.9 2.3-2.9 4.2"/><line x1="12" y1="17.5" x2="12" y2="17.5"/></svg></span>
         <span class="qa-label">FAQs</span>
       </button>
     </div>
@@ -1251,7 +1348,7 @@
 
       <div class="print-settings-card">
         <div class="print-settings-head">
-          <span class="print-option-label" style="margin:0;">Print Quality Settings</span>
+          <span class="print-option-label" style="margin:0;">Print Settings</span>
           <button type="button" class="print-edit-btn" id="printEditBtn" aria-label="Edit print settings" aria-expanded="false">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
           </button>
@@ -1267,6 +1364,11 @@
           </div>
 
           <div class="print-option-group">
+            <label class="print-option-label">Color type</label>
+            <div class="redeem-grid print-tile-grid" id="colorTypeGrid"></div>
+          </div>
+
+          <div class="print-option-group">
             <label class="print-option-label">Print quality</label>
             <div class="redeem-grid print-tile-grid" id="qualityGrid"></div>
           </div>
@@ -1274,6 +1376,14 @@
           <div class="print-option-group">
             <label class="print-option-label">Page arrangement</label>
             <div class="redeem-grid print-tile-grid" id="arrangeGrid"></div>
+          </div>
+
+          <div class="print-option-group">
+            <label class="print-option-label">Pages to print</label>
+            <div class="redeem-grid print-tile-grid" id="pagesGrid"></div>
+            <div class="input-wrap" id="printCustomPagesWrap" style="display:none;">
+              <input type="text" id="printCustomPagesInput" placeholder="e.g. 1-3, 5, 8-10">
+            </div>
           </div>
 
           <div class="print-option-group">
@@ -1286,6 +1396,8 @@
               </div>
             </div>
           </div>
+
+          <button type="button" class="btn-primary" id="printSaveSettingsBtn">Save Settings</button>
         </div>
       </div>
 
@@ -1295,6 +1407,135 @@
       </div>
 
       <button type="button" class="btn-primary" id="printSubmitBtn">Submit print request</button>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 9: SCHOOL SUPPLIES (opened from the Home carousel) ============ -->
+  <div class="feedback-content" id="schoolSuppliesView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="schoolSuppliesBack" aria-label="Back to Home">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title">School Supplies</span>
+    </div>
+    <div class="fb-body">
+      <p class="fb-intro">Get essential school supplies or borrow useful academic equipment.</p>
+
+      <div class="ss-mode-grid" id="ssModeGrid">
+        <button type="button" class="ss-mode-card selected" id="ssModeGranting" data-mode="granting">
+          <span class="ss-mode-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span>
+          <span class="ss-mode-text">
+            <span class="ss-mode-name">School Supplies Granting</span>
+            <span class="ss-mode-desc">Receive basic school supplies for your academic needs.</span>
+          </span>
+        </button>
+        <button type="button" class="ss-mode-card" id="ssModeBorrowing" data-mode="borrowing">
+          <span class="ss-mode-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9"/><path d="M10 13h4"/></svg></span>
+          <span class="ss-mode-text">
+            <span class="ss-mode-name">School Essentials Borrowing</span>
+            <span class="ss-mode-desc">Borrow useful academic essentials and return them after use.</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="print-option-label" id="ssListLabel" style="margin-bottom:8px;">School Supplies</div>
+      <div class="ss-item-list" id="ssItemList"></div>
+
+      <!-- persistent — always visible so the user always knows what they've picked and what's
+           next; content swaps between the empty note and the review card + Continue below. -->
+      <div class="ss-cart-section" id="ssCartSection"></div>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 9b: HYGIENE ESSENTIALS GRANTING (reached from Inventory → Hygiene
+       Essentials Granting) — same compact granting layout as School Supplies, single list. ============ -->
+  <div class="feedback-content" id="hygieneGrantingView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="hygieneGrantingBack" aria-label="Back to Inventory">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title">Hygiene Essentials Granting</span>
+    </div>
+    <div class="fb-body">
+      <p class="fb-intro">Hygiene kit distribution</p>
+
+      <div class="print-option-label" style="margin-bottom:8px;">Hygiene Essentials</div>
+      <div class="ss-item-list" id="hgItemList"></div>
+
+      <div class="ss-cart-section" id="hgCartSection"></div>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 9c: REVIEWER HUB (reached from Inventory → Reviewer Hub, or Home's
+       Services carousel) — same compact resource-borrowing layout, single list. ============ -->
+  <div class="feedback-content" id="reviewerHubView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="reviewerHubBack" aria-label="Back">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title">Reviewer Hub</span>
+    </div>
+    <div class="fb-body">
+      <p class="fb-intro">Academic reviewers and study materials</p>
+
+      <div class="print-option-label" style="margin-bottom:8px;">Reviewer Hub</div>
+      <div class="ss-item-list" id="rhItemList"></div>
+
+      <div class="ss-cart-section" id="rhCartSection"></div>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 9d: ACADEMIC CONTEST SUPPORT (reached from Inventory or Home's
+       Services carousel) — a simple informational list, not an inventory/cart page. ============ -->
+  <div class="feedback-content" id="academicContestView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="academicContestBack" aria-label="Back">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title">Academic Contest Support</span>
+    </div>
+    <div class="fb-body">
+      <p class="fb-intro">Limited financial and promotional support for CICS students representing the college in academic competitions.</p>
+
+      <div class="ss-item-list" id="acsList"></div>
+
+      <div class="support-promo">
+        <span class="support-promo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v3a1 1 0 001 1h1l5 4V5L5 9H4a1 1 0 00-1 1z"/><path d="M14 8a3.5 3.5 0 010 6"/><path d="M17 5.5a7 7 0 010 11"/></svg></span>
+        <span class="support-promo-text"><strong>Competitor Promotion &amp; Recognition</strong><p>Help us support and promote CICS competitors through announcements, social media features, and recognition materials.</p></span>
+      </div>
+
+      <button type="button" class="btn-primary" id="acsRequestBtn">Request Assistance →</button>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 9e: DRRM-RELATED ASSISTANCE (reached from Inventory or Home's Services
+       carousel) — action-first: emergency button and notice come before anything else, the
+       resource list is deliberately last and lightweight, not an inventory-management screen. ============ -->
+  <div class="feedback-content" id="drrmView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="drrmBack" aria-label="Back">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title">DRRM-Related Assistance</span>
+    </div>
+    <div class="fb-body">
+      <p class="fb-intro">Emergency support and resources for disaster preparedness and response.</p>
+
+      <button type="button" class="drrm-emergency-btn" id="drrmEmergencyBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L1 21h22z"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17.4" r=".1" fill="white"/></svg>
+        GET EMERGENCY ASSISTANCE →
+      </button>
+
+      <div class="drrm-notice">
+        <span class="drrm-notice-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.4" r=".1" fill="currentColor"/></svg></span>
+        <span class="drrm-notice-text"><strong>Need immediate assistance?</strong><p>Contact the ACICStance Corner emergency support team or proceed to the designated emergency area.</p></span>
+      </div>
+
+      <div class="print-option-label" style="margin:16px 0 8px;">Quick Actions</div>
+      <div class="quick-access-grid" id="drrmQuickActions" style="padding:0 0 4px;"></div>
+
+      <div class="print-option-label" style="margin:12px 0 8px;">Available Emergency Resources</div>
+      <div class="drrm-resource-grid" id="drrmResourceGrid"></div>
     </div>
   </div>
 
@@ -1640,6 +1881,11 @@
   // a given service does the same thing no matter which of the two entry points it came from.
   function openServiceByIndex(i){
     if (i===0){ closeServicesDirectory({toHome:false}); openPrinting(); return; }
+    if (i===1){ closeServicesDirectory({toHome:false}); openSchoolSupplies(); return; }
+    if (i===2){ closeServicesDirectory({toHome:false}); openHygieneGranting(true); return; }
+    if (i===3){ closeServicesDirectory({toHome:false}); openReviewerHub(true); return; }
+    if (i===5){ closeServicesDirectory({toHome:false}); openAcademicContest(true); return; }
+    if (i===6){ closeServicesDirectory({toHome:false}); openDrrm(true); return; }
     showToast(services[i].name + '— this screen isn’t built yet.');
   }
 
@@ -1763,7 +2009,14 @@
     document.getElementById('ledgerCard').scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'});
   });
 
-  document.getElementById('redeemBtn').addEventListener('click', ()=> showToast('Rewards redemption — this screen isn\u2019t built yet.'));
+  document.getElementById('redeemBtn').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    document.getElementById('navRewards').click();
+  });
+  document.getElementById('pointsCard').addEventListener('click', ()=> document.getElementById('navRewards').click());
+  document.getElementById('pointsCard').addEventListener('keydown', (e)=>{
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); document.getElementById('navRewards').click(); }
+  });
   document.getElementById('fabBtn').addEventListener('click', ()=> showToast('aCICS quick actions — this screen isn\u2019t built yet.'));
 
   function setActiveNav(id){
@@ -1928,7 +2181,15 @@
     {name:'Grouped', add:0},
     {name:'Collated', add:0}
   ];
-  const printState = {paperIdx:0, qualityIdx:2, arrangeIdx:0, copies:1, file:null};
+  const colorTypes = [
+    {name:'Color', add:0},
+    {name:'Black & White', add:-0.25}
+  ];
+  const pagesOptions = [
+    {name:'All Pages'},
+    {name:'Custom Pages'}
+  ];
+  const printState = {paperIdx:0, colorIdx:0, qualityIdx:2, arrangeIdx:0, pagesIdx:0, customPages:'', copies:1, file:null};
 
   function renderTileGrid(container, items, selectedIdx, onPick){
     container.innerHTML = '';
@@ -1943,18 +2204,31 @@
   }
   function renderPrintOptions(){
     renderTileGrid(document.getElementById('paperTypeGrid'), paperTypes, printState.paperIdx, i=>{ printState.paperIdx=i; renderPrintOptions(); });
+    renderTileGrid(document.getElementById('colorTypeGrid'), colorTypes, printState.colorIdx, i=>{ printState.colorIdx=i; renderPrintOptions(); });
     renderTileGrid(document.getElementById('qualityGrid'), qualities, printState.qualityIdx, i=>{ printState.qualityIdx=i; renderPrintOptions(); });
     renderTileGrid(document.getElementById('arrangeGrid'), arrangements, printState.arrangeIdx, i=>{ printState.arrangeIdx=i; renderPrintOptions(); });
+    renderTileGrid(document.getElementById('pagesGrid'), pagesOptions, printState.pagesIdx, i=>{
+      const justSwitchedToCustom = i === 1 && printState.pagesIdx !== 1;
+      printState.pagesIdx = i;
+      renderPrintOptions();
+      if (justSwitchedToCustom) document.getElementById('printCustomPagesInput').focus();
+    });
     document.getElementById('printPaperLabel').textContent = paperTypes[printState.paperIdx].size;
     document.getElementById('copiesValue').textContent = printState.copies;
+    document.getElementById('printCustomPagesWrap').style.display = printState.pagesIdx === 1 ? 'block' : 'none';
     renderPrintSummary();
     updatePrintTotal();
   }
   function renderPrintSummary(){
+    const pagesValue = printState.pagesIdx === 1
+      ? (printState.customPages.trim() || 'Custom Pages')
+      : 'All Pages';
     const rows = [
       ['Paper type', paperTypes[printState.paperIdx].name],
+      ['Color type', colorTypes[printState.colorIdx].name],
       ['Print quality', qualities[printState.qualityIdx].name],
       ['Page arrangement', arrangements[printState.arrangeIdx].name],
+      ['Pages to print', pagesValue],
       ['Copies', String(printState.copies)]
     ];
     document.getElementById('printSettingsSummary').innerHTML = rows.map(r =>
@@ -1963,13 +2237,22 @@
   }
   const printEditBtn = document.getElementById('printEditBtn');
   const printSettingsEditor = document.getElementById('printSettingsEditor');
-  printEditBtn.addEventListener('click', ()=>{
-    const open = printSettingsEditor.classList.toggle('open');
+  const printSettingsSummary = document.getElementById('printSettingsSummary');
+  // Two mutually-exclusive states: the compact summary list, or the editable option cards —
+  // never both at once. The pencil toggles either way; Save Settings only ever closes.
+  function setPrintEditing(open){
+    printSettingsEditor.classList.toggle('open', open);
     printEditBtn.classList.toggle('active', open);
     printEditBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    printSettingsSummary.style.display = open ? 'none' : '';
+  }
+  printEditBtn.addEventListener('click', ()=> setPrintEditing(!printSettingsEditor.classList.contains('open')));
+  document.getElementById('printSaveSettingsBtn').addEventListener('click', ()=>{
+    renderPrintSummary(); // the summary already tracks every change live — re-render for certainty right before closing
+    setPrintEditing(false);
   });
   function updatePrintTotal(){
-    const unit = Math.max(0.5, paperTypes[printState.paperIdx].rate + qualities[printState.qualityIdx].add);
+    const unit = Math.max(0.5, paperTypes[printState.paperIdx].rate + qualities[printState.qualityIdx].add + colorTypes[printState.colorIdx].add);
     const total = unit * printState.copies;
     const pts = Math.round(total * 10);
     document.getElementById('printTotalAmount').textContent = '\u20b1' + total.toFixed(2);
@@ -1984,6 +2267,10 @@
     printState.copies = Math.min(50, printState.copies + 1);
     document.getElementById('copiesValue').textContent = printState.copies;
     updatePrintTotal();
+  });
+  document.getElementById('printCustomPagesInput').addEventListener('input', e=>{
+    printState.customPages = e.target.value;
+    renderPrintSummary();
   });
 
   const printUpload = document.getElementById('printUpload');
@@ -2010,6 +2297,675 @@
     document.getElementById('printFileInput').value = '';
   });
   renderPrintOptions();
+
+  /* ================= SCHOOL SUPPLIES ================= */
+  const SS_ICON = {
+    pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+    book:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M8 8h8M8 12h5"/>',
+    folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+    envelope:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    droplet:'<path d="M12 2s5 5.5 5 10a5 5 0 01-10 0c0-4.5 5-10 5-10z"/>',
+    scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8.5L20 20M20 4L8.5 15.5"/>',
+    tape:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    cards:'<rect x="3" y="6" width="13" height="9" rx="1.5"/><rect x="8" y="10" width="13" height="9" rx="1.5"/>',
+    calculator:'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="9" y1="11" x2="9.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="15" y1="11" x2="15.01" y2="11"/><line x1="9" y1="15" x2="9.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/>',
+    ruler:'<path d="M3 17L17 3l4 4L7 21l-4-4z"/><path d="M13 7l2 2M10 10l2 2M7 13l2 2"/>',
+    compass:'<circle cx="12" cy="5" r="1.6"/><path d="M12 6.5L6 20h12L12 6.5z"/>',
+    bag:'<path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+    umbrella:'<path d="M3 12a9 9 0 0118 0z"/><path d="M12 12v7a2 2 0 01-3 1.7"/><line x1="12" y1="3" x2="12" y2="5"/>',
+    plug:'<path d="M8 3v4M16 3v4M6 7h12l-1 6a5 5 0 01-5 5v0a5 5 0 01-5-5L6 7z"/><line x1="12" y1="18" x2="12" y2="22"/>',
+    stapler:'<path d="M3 17h18l-2-8H5z"/><path d="M4 17v3h16v-3"/><path d="M9 9V6a2 2 0 012-2h2a2 2 0 012 2v3"/>',
+    pad:'<rect x="7" y="3" width="10" height="18" rx="5"/>',
+    soap:'<rect x="4" y="7" width="16" height="11" rx="5"/><circle cx="12" cy="12.5" r="1" fill="currentColor"/>',
+    tissue:'<rect x="3" y="9" width="18" height="10" rx="2"/><path d="M8 9c1-3.5 2.5-5 4-5s3 1.5 4 5"/>',
+    mask:'<path d="M4 9c2.5-1.5 5.5-2 8-2s5.5.5 8 2v4c0 3.8-4.2 7-8 7s-8-3.2-8-7V9z"/><path d="M4 12.5h16"/>',
+    toothbrush:'<path d="M4 20l5-5"/><path d="M9 15L18.5 5.5a2.1 2.1 0 013 3L12 18z"/><path d="M14.5 8L17 10.5"/>',
+    examdoc:'<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 13l2 2 4-4"/>',
+    openbook:'<path d="M2 5c3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0z"/><path d="M22 5c-3-1.5-6-1.5-9 0v14c3-1.5 6-1.5 9 0z"/>',
+    libraryshelf:'<rect x="3" y="16" width="18" height="4" rx="1"/><rect x="4" y="11" width="16" height="4" rx="1"/><rect x="5" y="6" width="14" height="4" rx="1"/>',
+    stackedfiles:'<path d="M4 7l8-4 8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/>',
+    playcircle:'<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
+    ticket:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12" stroke-dasharray="2 3"/>',
+    bus:'<rect x="3" y="7" width="18" height="9" rx="2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M3 12h18"/>',
+    printer:'<path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/>',
+    mug:'<path d="M4 3h16l-1.5 12a3 3 0 01-3 2.5H8.5a3 3 0 01-3-2.5L4 3z"/><path d="M8 21h8"/>',
+    shirt:'<path d="M8 3l4 2 4-2 4 4-3 3v11H7V10L4 7z"/>',
+    megaphone:'<path d="M3 10v3a1 1 0 001 1h1l5 4V5L5 9H4a1 1 0 00-1 1z"/><path d="M14 8a3.5 3.5 0 010 6"/><path d="M17 5.5a7 7 0 010 11"/>',
+    medkit:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',
+    flashlight:'<rect x="9" y="9" width="6" height="11" rx="1"/><path d="M9 9l1.5-4h3L15 9"/><path d="M12 2v3"/>',
+    whistle:'<circle cx="9" cy="14" r="5"/><path d="M14 14h6l2-3"/><circle cx="9" cy="14" r="1.4" fill="currentColor"/>',
+    blanket:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 11h18M8 6v5M14 6v5"/>',
+    bottle:'<path d="M10 2h4v3l2 2v13a1 1 0 01-1 1H9a1 1 0 01-1-1V7l2-2z"/><path d="M9 12h6"/>',
+    pill:'<rect x="4" y="9" width="16" height="6" rx="3"/><line x1="12" y1="9" x2="12" y2="15"/>',
+    mapicon:'<path d="M9 20l-5-2V4l5 2 6-2 5 2v14l-5-2-6 2z"/><path d="M9 6v14M15 4v14"/>',
+    phone:'<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .3 2 .6 2.9a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.2-1.2a2 2 0 012.1-.5c.9.3 1.9.5 2.9.6a2 2 0 011.8 2.1z"/>',
+    archive:'<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>'
+  };
+  function ssSvg(key){ return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SS_ICON[key]}</svg>`; }
+
+  const ssGrantingItems = [
+    {name:'Ballpen', icon:'pen', avail:30},
+    {name:'Pencil', icon:'pen', avail:25},
+    {name:'Notebook', icon:'book', avail:12},
+    {name:'Folder', icon:'folder', avail:0},
+    {name:'Envelope', icon:'envelope', avail:18},
+    {name:'Glue', icon:'droplet', avail:4},
+    {name:'Scissors', icon:'scissors', avail:2},
+    {name:'Correction Tape', icon:'tape', avail:0},
+    {name:'Index Cards', icon:'cards', avail:40}
+  ];
+  const ssBorrowingItems = [
+    {name:'Calculator', icon:'calculator', avail:5},
+    {name:'Ruler', icon:'ruler', avail:6},
+    {name:'Drafting / Drawing Tools', icon:'compass', avail:4},
+    {name:'Extra Bag', icon:'bag', avail:0},
+    {name:'Umbrella', icon:'umbrella', avail:4},
+    {name:'Charger / Cable', icon:'plug', avail:3},
+    {name:'Stapler', icon:'stapler', avail:2}
+  ];
+  let ssMode = 'granting';
+  const SS_LOW_STOCK = 3;
+  const ssQty = {granting:{}, borrowing:{}};     // chosen quantity per item, set as soon as it's browsed
+  const ssAdded = {granting:{}, borrowing:{}};   // which items have actually been committed to the cart
+  const ssItems = ()=> ssMode === 'granting' ? ssGrantingItems : ssBorrowingItems;
+  const ssItemByName = name => ssItems().find(it=> it.name === name);
+
+  // Lazily defaults an item's pending quantity to 1 (0 if out of stock) the first time it's touched.
+  function ssGetQty(it){
+    if (ssQty[ssMode][it.name] == null) ssQty[ssMode][it.name] = it.avail > 0 ? 1 : 0;
+    return ssQty[ssMode][it.name];
+  }
+
+  // Quantity is chosen BEFORE adding — this only runs while the item isn't in the cart yet.
+  function ssChangeBrowseQty(it, delta){
+    const cur = ssGetQty(it);
+    ssQty[ssMode][it.name] = Math.max(1, Math.min(it.avail, cur + delta));
+    renderSSList();
+  }
+  function ssAddItem(name){
+    ssAdded[ssMode][name] = true;
+    renderSSList();
+  }
+  // Once added, quantity is still adjustable, but only from the Selected Items card below —
+  // still capped at the same inventory ceiling.
+  function ssChangeCartQty(name, delta){
+    const it = ssItemByName(name);
+    const cur = ssQty[ssMode][name] || 1;
+    ssQty[ssMode][name] = Math.max(1, Math.min(it.avail, cur + delta));
+    renderSSCart();
+  }
+  function ssRemoveItem(name){
+    delete ssAdded[ssMode][name];
+    delete ssQty[ssMode][name];
+    renderSSList();
+  }
+
+  function renderSSList(){
+    const items = ssItems();
+    document.getElementById('ssListLabel').textContent = ssMode === 'granting' ? 'School Supplies' : 'School Essentials';
+    document.getElementById('ssItemList').innerHTML = items.map(it=>{
+      const outOfStock = it.avail === 0;
+      const added = !!ssAdded[ssMode][it.name];
+      const qty = outOfStock ? 0 : ssGetQty(it);
+      const statusHtml = outOfStock
+        ? `<span class="ss-item-status unavailable">Out of stock</span>`
+        : it.avail <= SS_LOW_STOCK
+          ? `<span class="ss-item-status attention">${it.avail} available · Low stock</span>`
+          : `<span class="ss-item-status">${it.avail} available</span>`;
+      const stepperLocked = outOfStock || added; // frozen once out of stock, or once already added
+      const addBtnHtml = outOfStock
+        ? `<button type="button" class="ss-add-btn" disabled>Unavailable</button>`
+        : added
+          ? `<button type="button" class="ss-add-btn added" disabled>✓ Added</button>`
+          : `<button type="button" class="ss-add-btn" data-name="${it.name}">Add Item</button>`;
+      return `<div class="ss-item-row">
+        <div class="ss-item-top">
+          <span class="ss-item-icon">${ssSvg(it.icon)}</span>
+          <span class="ss-item-info"><span class="ss-item-name">${it.name}</span>${statusHtml}</span>
+        </div>
+        <div class="ss-item-actions">
+          <div class="stepper">
+            <button type="button" class="stepper-btn" data-name="${it.name}" data-delta="-1" ${stepperLocked || qty<=1 ? 'disabled':''} aria-label="Decrease quantity">−</button>
+            <span class="stepper-value">${qty}</span>
+            <button type="button" class="stepper-btn" data-name="${it.name}" data-delta="1" ${stepperLocked || qty>=it.avail ? 'disabled':''} aria-label="Increase quantity">+</button>
+          </div>
+          ${addBtnHtml}
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('ssItemList').querySelectorAll('.stepper-btn:not(:disabled)').forEach(btn=>{
+      btn.addEventListener('click', ()=> ssChangeBrowseQty(ssItemByName(btn.dataset.name), +btn.dataset.delta));
+    });
+    document.getElementById('ssItemList').querySelectorAll('.ss-add-btn:not(.added):not(:disabled)').forEach(btn=>{
+      btn.addEventListener('click', ()=> ssAddItem(btn.dataset.name));
+    });
+    renderSSCart();
+  }
+
+  function renderSSCart(){
+    const addedNames = Object.keys(ssAdded[ssMode]);
+    const section = document.getElementById('ssCartSection');
+    if (!addedNames.length){
+      section.innerHTML = `<div class="ss-empty-note">
+        <div class="ss-empty-title">No items selected yet</div>
+        <div class="ss-empty-sub">Add items from the list above to create your request.</div>
+      </div>`;
+      return;
+    }
+    const continueLabel = ssMode === 'granting' ? 'Continue to Request →' : 'Continue to Borrow →';
+    section.innerHTML = `<div class="ss-cart-card">
+      <div class="ss-cart-head"><span class="print-option-label" style="margin:0;">Selected Items</span><span class="ss-cart-count">${addedNames.length}</span></div>
+      ${addedNames.map(name=>{
+        const it = ssItemByName(name);
+        const q = ssQty[ssMode][name];
+        return `<div class="ss-cart-row" data-name="${name}">
+          <span class="ss-cart-name">${name}</span>
+          <div class="ss-cart-controls">
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-delta="-1" ${q<=1?'disabled':''} aria-label="Decrease quantity">−</button>
+              <span class="stepper-value">${q}</span>
+              <button type="button" class="stepper-btn" data-delta="1" ${q>=it.avail?'disabled':''} aria-label="Increase quantity">+</button>
+            </div>
+            <button type="button" class="ss-remove-btn">Remove</button>
+          </div>
+        </div>`;
+      }).join('')}
+      <button type="button" class="ss-add-another" id="ssAddAnotherBtn">+ Add another item</button>
+      <hr class="ss-cart-divider">
+      <button type="button" class="btn-primary" id="ssContinueBtn">${continueLabel}</button>
+    </div>`;
+    section.querySelectorAll('.ss-cart-row').forEach(row=>{
+      const name = row.dataset.name;
+      row.querySelectorAll('.stepper-btn:not(:disabled)').forEach(btn=> btn.addEventListener('click', ()=> ssChangeCartQty(name, +btn.dataset.delta)));
+      row.querySelector('.ss-remove-btn').addEventListener('click', ()=> ssRemoveItem(name));
+    });
+    document.getElementById('ssAddAnotherBtn').addEventListener('click', ()=>{
+      document.getElementById('ssItemList').scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'});
+    });
+    document.getElementById('ssContinueBtn').addEventListener('click', ()=>{
+      const msg = ssMode === 'granting'
+        ? `Request sent for ${addedNames.length} item type${addedNames.length===1?'':'s'} — pick up at the CICS help desk.`
+        : `Borrow request sent for ${addedNames.length} item type${addedNames.length===1?'':'s'} — you’ll be notified once it’s ready.`;
+      showToast(msg, 'success');
+      ssQty[ssMode] = {};
+      ssAdded[ssMode] = {};
+      renderSSList();
+    });
+  }
+
+  function setSSMode(mode){
+    ssMode = mode;
+    document.getElementById('ssModeGranting').classList.toggle('selected', mode==='granting');
+    document.getElementById('ssModeBorrowing').classList.toggle('selected', mode==='borrowing');
+    renderSSList();
+  }
+  document.getElementById('ssModeGranting').addEventListener('click', ()=> setSSMode('granting'));
+  document.getElementById('ssModeBorrowing').addEventListener('click', ()=> setSSMode('borrowing'));
+
+  renderSSList();
+
+  const schoolSuppliesView = document.getElementById('schoolSuppliesView');
+  function openSchoolSupplies(){
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    document.getElementById('servicesDirectoryView').classList.remove('active');
+    schoolSuppliesView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(schoolSuppliesView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeSchoolSupplies(){
+    schoolSuppliesView.classList.remove('active');
+    document.getElementById('bottomNav').style.display = 'flex';
+    showShellView('homeView','navHome');
+  }
+  document.getElementById('schoolSuppliesBack').addEventListener('click', closeSchoolSupplies);
+
+  /* ================= HYGIENE ESSENTIALS GRANTING (reached from Inventory) =================
+     Same compact granting layout/behavior as School Supplies (Add Item → ✓ Added → cart →
+     Continue to Request), just a single list — no Granting/Borrowing tabs needed here.
+     Quantities match the Inventory category's own "Hygiene Essentials Granting" data. */
+  const hgItems = [
+    {name:'Sanitary Napkins', icon:'pad', avail:10},
+    {name:'Soap', icon:'soap', avail:8},
+    {name:'Alcohol / Sanitizer', icon:'droplet', avail:0},
+    {name:'Tissue / Wet Wipes', icon:'tissue', avail:5},
+    {name:'Face Masks', icon:'mask', avail:0},
+    {name:'Toothbrush & Toothpaste', icon:'toothbrush', avail:3}
+  ];
+  const hgQty = {};
+  const hgAdded = {};
+  const hgItemByName = name => hgItems.find(it=> it.name === name);
+
+  function hgGetQty(it){
+    if (hgQty[it.name] == null) hgQty[it.name] = it.avail > 0 ? 1 : 0;
+    return hgQty[it.name];
+  }
+  function hgChangeBrowseQty(it, delta){
+    const cur = hgGetQty(it);
+    hgQty[it.name] = Math.max(1, Math.min(it.avail, cur + delta));
+    renderHgList();
+  }
+  function hgAddItem(name){
+    hgAdded[name] = true;
+    renderHgList();
+  }
+  function hgChangeCartQty(name, delta){
+    const it = hgItemByName(name);
+    const cur = hgQty[name] || 1;
+    hgQty[name] = Math.max(1, Math.min(it.avail, cur + delta));
+    renderHgCart();
+  }
+  function hgRemoveItem(name){
+    delete hgAdded[name];
+    delete hgQty[name];
+    renderHgList();
+  }
+
+  function renderHgList(){
+    document.getElementById('hgItemList').innerHTML = hgItems.map(it=>{
+      const outOfStock = it.avail === 0;
+      const added = !!hgAdded[it.name];
+      const qty = outOfStock ? 0 : hgGetQty(it);
+      const statusHtml = outOfStock
+        ? `<span class="ss-item-status unavailable">Out of stock</span>`
+        : it.avail <= SS_LOW_STOCK
+          ? `<span class="ss-item-status attention">${it.avail} available · Low stock</span>`
+          : `<span class="ss-item-status">${it.avail} available</span>`;
+      const stepperLocked = outOfStock || added;
+      const addBtnHtml = outOfStock
+        ? `<button type="button" class="ss-add-btn" disabled>Unavailable</button>`
+        : added
+          ? `<button type="button" class="ss-add-btn added" disabled>✓ Added</button>`
+          : `<button type="button" class="ss-add-btn" data-name="${it.name}">Add Item</button>`;
+      return `<div class="ss-item-row">
+        <div class="ss-item-top">
+          <span class="ss-item-icon">${ssSvg(it.icon)}</span>
+          <span class="ss-item-info"><span class="ss-item-name">${it.name}</span>${statusHtml}</span>
+        </div>
+        <div class="ss-item-actions">
+          <div class="stepper">
+            <button type="button" class="stepper-btn" data-name="${it.name}" data-delta="-1" ${stepperLocked || qty<=1 ? 'disabled':''} aria-label="Decrease quantity">−</button>
+            <span class="stepper-value">${qty}</span>
+            <button type="button" class="stepper-btn" data-name="${it.name}" data-delta="1" ${stepperLocked || qty>=it.avail ? 'disabled':''} aria-label="Increase quantity">+</button>
+          </div>
+          ${addBtnHtml}
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('hgItemList').querySelectorAll('.stepper-btn:not(:disabled)').forEach(btn=>{
+      btn.addEventListener('click', ()=> hgChangeBrowseQty(hgItemByName(btn.dataset.name), +btn.dataset.delta));
+    });
+    document.getElementById('hgItemList').querySelectorAll('.ss-add-btn:not(.added):not(:disabled)').forEach(btn=>{
+      btn.addEventListener('click', ()=> hgAddItem(btn.dataset.name));
+    });
+    renderHgCart();
+  }
+
+  function renderHgCart(){
+    const addedNames = Object.keys(hgAdded);
+    const section = document.getElementById('hgCartSection');
+    if (!addedNames.length){
+      section.innerHTML = `<div class="ss-empty-note">
+        <div class="ss-empty-title">No items selected yet</div>
+        <div class="ss-empty-sub">Add items from the list above to create your request.</div>
+      </div>`;
+      return;
+    }
+    section.innerHTML = `<div class="ss-cart-card">
+      <div class="ss-cart-head"><span class="print-option-label" style="margin:0;">Selected Items</span><span class="ss-cart-count">${addedNames.length}</span></div>
+      ${addedNames.map(name=>{
+        const it = hgItemByName(name);
+        const q = hgQty[name];
+        return `<div class="ss-cart-row" data-name="${name}">
+          <span class="ss-cart-name">${name}</span>
+          <div class="ss-cart-controls">
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-delta="-1" ${q<=1?'disabled':''} aria-label="Decrease quantity">−</button>
+              <span class="stepper-value">${q}</span>
+              <button type="button" class="stepper-btn" data-delta="1" ${q>=it.avail?'disabled':''} aria-label="Increase quantity">+</button>
+            </div>
+            <button type="button" class="ss-remove-btn">Remove</button>
+          </div>
+        </div>`;
+      }).join('')}
+      <button type="button" class="ss-add-another" id="hgAddAnotherBtn">+ Add another item</button>
+      <hr class="ss-cart-divider">
+      <button type="button" class="btn-primary" id="hgContinueBtn">Continue to Request →</button>
+    </div>`;
+    section.querySelectorAll('.ss-cart-row').forEach(row=>{
+      const name = row.dataset.name;
+      row.querySelectorAll('.stepper-btn:not(:disabled)').forEach(btn=> btn.addEventListener('click', ()=> hgChangeCartQty(name, +btn.dataset.delta)));
+      row.querySelector('.ss-remove-btn').addEventListener('click', ()=> hgRemoveItem(name));
+    });
+    document.getElementById('hgAddAnotherBtn').addEventListener('click', ()=>{
+      document.getElementById('hgItemList').scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'});
+    });
+    document.getElementById('hgContinueBtn').addEventListener('click', ()=>{
+      showToast(`Request sent for ${addedNames.length} item type${addedNames.length===1?'':'s'} — pick up at the CICS help desk.`, 'success');
+      Object.keys(hgQty).forEach(k=> delete hgQty[k]);
+      Object.keys(hgAdded).forEach(k=> delete hgAdded[k]);
+      renderHgList();
+    });
+  }
+
+  renderHgList();
+
+  const hygieneGrantingView = document.getElementById('hygieneGrantingView');
+  // Reachable two ways — Home's Services carousel ("Hygiene Kits") and Inventory ("Hygiene
+  // Essentials Granting") — so the back button needs to remember which one to return to.
+  let hgReturnTo = 'inventory';
+  function openHygieneGranting(fromHome){
+    hgReturnTo = fromHome ? 'home' : 'inventory';
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    document.getElementById('categoryDetailView').classList.remove('active');
+    document.getElementById('inventoryView').classList.remove('active');
+    document.getElementById('servicesDirectoryView').classList.remove('active');
+    hygieneGrantingView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(hygieneGrantingView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeHygieneGranting(){
+    hygieneGrantingView.classList.remove('active');
+    if (hgReturnTo === 'home'){
+      document.getElementById('bottomNav').style.display = 'flex';
+      showShellView('homeView','navHome');
+    } else {
+      document.getElementById('inventoryView').classList.add('active');
+    }
+  }
+  document.getElementById('hygieneGrantingBack').addEventListener('click', closeHygieneGranting);
+
+  /* ================= REVIEWER HUB (reached from Inventory or Home's Services carousel) =================
+     Same compact resource-borrowing layout as School Supplies / Hygiene, but each resource can
+     carry its own action verb — "Borrow" for physical materials, "Receive" for the digital
+     lecture-access item — since Reviewer Hub isn't purely a granting flow. Sample availability,
+     since the app doesn't define real numbers for these specific resources yet. */
+  const rhItems = [
+    {name:'Subject Reviewers', icon:'book', avail:12, action:'Borrow', added:'✓ Borrowed'},
+    {name:'Past Exams', icon:'examdoc', avail:8, action:'Borrow', added:'✓ Borrowed'},
+    {name:'Study Guides', icon:'openbook', avail:6, action:'Borrow', added:'✓ Borrowed'},
+    {name:'Reference Materials', icon:'libraryshelf', avail:4, action:'Borrow', added:'✓ Borrowed'},
+    {name:'Modules', icon:'stackedfiles', avail:0, action:'Borrow', added:'✓ Borrowed'},
+    {name:'Recorded Lecture Access Codes / Links', icon:'playcircle', avail:3, action:'Receive', added:'✓ Received'}
+  ];
+  const rhQty = {};
+  const rhAdded = {};
+  const rhItemByName = name => rhItems.find(it=> it.name === name);
+
+  function rhGetQty(it){
+    if (rhQty[it.name] == null) rhQty[it.name] = it.avail > 0 ? 1 : 0;
+    return rhQty[it.name];
+  }
+  function rhChangeBrowseQty(it, delta){
+    const cur = rhGetQty(it);
+    rhQty[it.name] = Math.max(1, Math.min(it.avail, cur + delta));
+    renderRhList();
+  }
+  function rhAddItem(name){
+    rhAdded[name] = true;
+    renderRhList();
+  }
+  function rhChangeCartQty(name, delta){
+    const it = rhItemByName(name);
+    const cur = rhQty[name] || 1;
+    rhQty[name] = Math.max(1, Math.min(it.avail, cur + delta));
+    renderRhCart();
+  }
+  function rhRemoveItem(name){
+    delete rhAdded[name];
+    delete rhQty[name];
+    renderRhList();
+  }
+
+  function renderRhList(){
+    document.getElementById('rhItemList').innerHTML = rhItems.map(it=>{
+      const outOfStock = it.avail === 0;
+      const added = !!rhAdded[it.name];
+      const qty = outOfStock ? 0 : rhGetQty(it);
+      const statusHtml = outOfStock
+        ? `<span class="ss-item-status unavailable">Out of stock</span>`
+        : it.avail <= SS_LOW_STOCK
+          ? `<span class="ss-item-status attention">${it.avail} available · Low stock</span>`
+          : `<span class="ss-item-status">${it.avail} available</span>`;
+      const stepperLocked = outOfStock || added;
+      const addBtnHtml = outOfStock
+        ? `<button type="button" class="ss-add-btn" disabled>Unavailable</button>`
+        : added
+          ? `<button type="button" class="ss-add-btn added" disabled>${it.added}</button>`
+          : `<button type="button" class="ss-add-btn" data-name="${it.name}">${it.action}</button>`;
+      return `<div class="ss-item-row">
+        <div class="ss-item-top">
+          <span class="ss-item-icon">${ssSvg(it.icon)}</span>
+          <span class="ss-item-info"><span class="ss-item-name">${it.name}</span>${statusHtml}</span>
+        </div>
+        <div class="ss-item-actions">
+          <div class="stepper">
+            <button type="button" class="stepper-btn" data-name="${it.name}" data-delta="-1" ${stepperLocked || qty<=1 ? 'disabled':''} aria-label="Decrease quantity">−</button>
+            <span class="stepper-value">${qty}</span>
+            <button type="button" class="stepper-btn" data-name="${it.name}" data-delta="1" ${stepperLocked || qty>=it.avail ? 'disabled':''} aria-label="Increase quantity">+</button>
+          </div>
+          ${addBtnHtml}
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('rhItemList').querySelectorAll('.stepper-btn:not(:disabled)').forEach(btn=>{
+      btn.addEventListener('click', ()=> rhChangeBrowseQty(rhItemByName(btn.dataset.name), +btn.dataset.delta));
+    });
+    document.getElementById('rhItemList').querySelectorAll('.ss-add-btn:not(.added):not(:disabled)').forEach(btn=>{
+      btn.addEventListener('click', ()=> rhAddItem(btn.dataset.name));
+    });
+    renderRhCart();
+  }
+
+  function renderRhCart(){
+    const addedNames = Object.keys(rhAdded);
+    const section = document.getElementById('rhCartSection');
+    if (!addedNames.length){
+      section.innerHTML = `<div class="ss-empty-note">
+        <div class="ss-empty-title">No items selected yet</div>
+        <div class="ss-empty-sub">Add items from the list above to create your request.</div>
+      </div>`;
+      return;
+    }
+    section.innerHTML = `<div class="ss-cart-card">
+      <div class="ss-cart-head"><span class="print-option-label" style="margin:0;">Selected Items</span><span class="ss-cart-count">${addedNames.length}</span></div>
+      ${addedNames.map(name=>{
+        const it = rhItemByName(name);
+        const q = rhQty[name];
+        return `<div class="ss-cart-row" data-name="${name}">
+          <span class="ss-cart-name">${name}</span>
+          <div class="ss-cart-controls">
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-delta="-1" ${q<=1?'disabled':''} aria-label="Decrease quantity">−</button>
+              <span class="stepper-value">${q}</span>
+              <button type="button" class="stepper-btn" data-delta="1" ${q>=it.avail?'disabled':''} aria-label="Increase quantity">+</button>
+            </div>
+            <button type="button" class="ss-remove-btn">Remove</button>
+          </div>
+        </div>`;
+      }).join('')}
+      <button type="button" class="ss-add-another" id="rhAddAnotherBtn">+ Add another item</button>
+      <hr class="ss-cart-divider">
+      <button type="button" class="btn-primary" id="rhContinueBtn">Continue to Borrow →</button>
+    </div>`;
+    section.querySelectorAll('.ss-cart-row').forEach(row=>{
+      const name = row.dataset.name;
+      row.querySelectorAll('.stepper-btn:not(:disabled)').forEach(btn=> btn.addEventListener('click', ()=> rhChangeCartQty(name, +btn.dataset.delta)));
+      row.querySelector('.ss-remove-btn').addEventListener('click', ()=> rhRemoveItem(name));
+    });
+    document.getElementById('rhAddAnotherBtn').addEventListener('click', ()=>{
+      document.getElementById('rhItemList').scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'});
+    });
+    document.getElementById('rhContinueBtn').addEventListener('click', ()=>{
+      showToast(`Request sent for ${addedNames.length} resource type${addedNames.length===1?'':'s'} — the CICS help desk will process this shortly.`, 'success');
+      Object.keys(rhQty).forEach(k=> delete rhQty[k]);
+      Object.keys(rhAdded).forEach(k=> delete rhAdded[k]);
+      renderRhList();
+    });
+  }
+
+  renderRhList();
+
+  const reviewerHubView = document.getElementById('reviewerHubView');
+  // Reachable from Home's Services carousel ("Reviewer Hub") and from Inventory — same
+  // two-entry-point back-navigation pattern as Hygiene Essentials Granting.
+  let rhReturnTo = 'inventory';
+  function openReviewerHub(fromHome){
+    rhReturnTo = fromHome ? 'home' : 'inventory';
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    document.getElementById('categoryDetailView').classList.remove('active');
+    document.getElementById('inventoryView').classList.remove('active');
+    document.getElementById('servicesDirectoryView').classList.remove('active');
+    reviewerHubView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(reviewerHubView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeReviewerHub(){
+    reviewerHubView.classList.remove('active');
+    if (rhReturnTo === 'home'){
+      document.getElementById('bottomNav').style.display = 'flex';
+      showShellView('homeView','navHome');
+    } else {
+      document.getElementById('inventoryView').classList.add('active');
+    }
+  }
+  document.getElementById('reviewerHubBack').addEventListener('click', closeReviewerHub);
+
+  /* ================= ACADEMIC CONTEST SUPPORT (reached from Inventory or Home's Services
+     carousel) — deliberately simple: a static list of what's available plus one action.
+     No quantities, no cart, no tracking — that's explicitly out of scope for this first pass. */
+  const acsItems = [
+    {name:'Contest Registration Fee', desc:'Partial or full coverage of official contest registration costs.', icon:'ticket'},
+    {name:'Transportation Allowance', desc:'Assistance for fare or travel costs to and from the competition venue.', icon:'bus'},
+    {name:'Printing & Contest Materials', desc:'Covers printing of requirements, scripts, or presentation materials.', icon:'printer'},
+    {name:'Meal Allowance', desc:'Meal support for the duration of the competition.', icon:'mug'},
+    {name:'Competition Merchandise / Uniform', desc:'Support for required team shirts, uniforms, or contest merchandise.', icon:'shirt'},
+    {name:'Competitor Promotion & Recognition', desc:'Announcements, features, and recognition for CICS competitors.', icon:'megaphone'}
+  ];
+  document.getElementById('acsList').innerHTML = acsItems.map(it=>
+    `<div class="support-row">
+      <span class="ss-item-icon">${ssSvg(it.icon)}</span>
+      <span class="support-row-text"><span class="ss-item-name">${it.name}</span><span class="support-row-desc">${it.desc}</span></span>
+    </div>`
+  ).join('');
+  document.getElementById('acsRequestBtn').addEventListener('click', ()=>{
+    showToast('Assistance request sent — the CICS Student Council will follow up.', 'success');
+  });
+
+  const academicContestView = document.getElementById('academicContestView');
+  // Reachable from Home's Services carousel ("Academic Contest Support") and from Inventory —
+  // same two-entry-point back-navigation pattern as the other drill-down service pages.
+  let acsReturnTo = 'inventory';
+  function openAcademicContest(fromHome){
+    acsReturnTo = fromHome ? 'home' : 'inventory';
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    document.getElementById('categoryDetailView').classList.remove('active');
+    document.getElementById('itemDetailView').classList.remove('active');
+    document.getElementById('inventoryView').classList.remove('active');
+    document.getElementById('servicesDirectoryView').classList.remove('active');
+    academicContestView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(academicContestView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeAcademicContest(){
+    academicContestView.classList.remove('active');
+    if (acsReturnTo === 'home'){
+      document.getElementById('bottomNav').style.display = 'flex';
+      showShellView('homeView','navHome');
+    } else {
+      document.getElementById('inventoryView').classList.add('active');
+    }
+  }
+  document.getElementById('academicContestBack').addEventListener('click', closeAcademicContest);
+
+  /* ================= DRRM-RELATED ASSISTANCE (reached from Inventory or Home's Services
+     carousel) — action-first: the emergency button and notice render above everything else,
+     the resource list is a plain reference grid (no quantities/cart) kept deliberately last. */
+  const drrmQuickActionsData = [
+    {label:'Get Emergency Kit', icon:'archive'},
+    {label:'View Evacuation Routes', icon:'mapicon'},
+    {label:'Emergency Contacts', icon:'phone'}
+  ];
+  document.getElementById('drrmQuickActions').innerHTML = drrmQuickActionsData.map(qa=>
+    `<button type="button" class="qa-card" data-label="${qa.label}">
+      <span class="qa-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SS_ICON[qa.icon]}</svg></span>
+      <span class="qa-label">${qa.label}</span>
+    </button>`
+  ).join('');
+  document.getElementById('drrmQuickActions').querySelectorAll('.qa-card').forEach(btn=>{
+    btn.addEventListener('click', ()=> showToast(btn.dataset.label + ' — this screen isn’t built yet.'));
+  });
+
+  const drrmResources = [
+    {name:'Emergency Kits', icon:'archive'},
+    {name:'First Aid Supplies', icon:'medkit'},
+    {name:'Flashlights', icon:'flashlight'},
+    {name:'Whistles', icon:'whistle'},
+    {name:'Emergency Contact Sheets', icon:'examdoc'},
+    {name:'Emergency Blankets', icon:'blanket'},
+    {name:'Portable Chargers / Power Banks', icon:'plug'},
+    {name:'Bottled Water', icon:'bottle'},
+    {name:'Ropes / Whistles', icon:'tape'},
+    {name:'Basic Medicine', icon:'pill'},
+    {name:'Evacuation Route Maps', icon:'mapicon'}
+  ];
+  document.getElementById('drrmResourceGrid').innerHTML = drrmResources.map(r=>
+    `<div class="drrm-resource-chip">${ssSvg(r.icon)}<span>${r.name}</span></div>`
+  ).join('');
+
+  document.getElementById('drrmEmergencyBtn').addEventListener('click', ()=>{
+    showToast('Connecting you to the ACICStance Corner emergency support team — this screen isn’t built yet.', 'error');
+  });
+
+  const drrmView = document.getElementById('drrmView');
+  // Reachable from Home's Services carousel ("DRRM-related Assistance") and from Inventory —
+  // same two-entry-point back-navigation pattern as the other drill-down service pages.
+  let drrmReturnTo = 'inventory';
+  function openDrrm(fromHome){
+    drrmReturnTo = fromHome ? 'home' : 'inventory';
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    document.getElementById('categoryDetailView').classList.remove('active');
+    document.getElementById('itemDetailView').classList.remove('active');
+    document.getElementById('inventoryView').classList.remove('active');
+    document.getElementById('servicesDirectoryView').classList.remove('active');
+    drrmView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(drrmView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeDrrm(){
+    drrmView.classList.remove('active');
+    if (drrmReturnTo === 'home'){
+      document.getElementById('bottomNav').style.display = 'flex';
+      showShellView('homeView','navHome');
+    } else {
+      document.getElementById('inventoryView').classList.add('active');
+    }
+  }
+  document.getElementById('drrmBack').addEventListener('click', closeDrrm);
 
   /* the hero reuses the Free Printing carousel card's own photo, gradient family, and icon
      colors — pulled straight from services[0] so there is exactly one source of truth for
@@ -2045,6 +3001,12 @@
     document.getElementById('faqsView').classList.remove('active');
     document.getElementById('eventsListView').classList.remove('active');
     document.getElementById('eventDetailView').classList.remove('active');
+    document.getElementById('schoolSuppliesView').classList.remove('active');
+    document.getElementById('hygieneGrantingView').classList.remove('active');
+    document.getElementById('reviewerHubView').classList.remove('active');
+    document.getElementById('academicContestView').classList.remove('active');
+    document.getElementById('drrmView').classList.remove('active');
+    document.getElementById('categoryDetailView').classList.remove('active');
     document.getElementById('bottomNav').style.display = 'none';
     document.getElementById('homeTopStrip').style.display = 'none';
     const ambient = document.getElementById('ambient');
@@ -2106,6 +3068,13 @@
     {name:'1GB Globe Data', cost:'200 pts'},
     {name:'Printing Services (5pp)', cost:'50 pts'}
   ];
+  // Mirrors the balance shown in .points-value \u2014 single source of truth for the Home
+  // points card's "X rewards available" preview (how many of the catalog above the
+  // student can currently afford, not the full catalog itself).
+  const userPoints = 1240;
+  const affordableRewards = redeemOptions.filter(opt=> userPoints >= parseInt(opt.cost, 10)).length;
+  document.getElementById('pointsRewardsPreview').textContent =
+    `${affordableRewards} reward${affordableRewards===1?'':'s'} available`;
   const redeemGrid = document.getElementById('redeemGrid');
   redeemOptions.forEach(opt=>{
     const tile = document.createElement('button');
@@ -2323,7 +3292,13 @@
     row.innerHTML = `${invIconHtml(cat.icon, i)}
       <span class="inv-cat-text"><strong>${cat.name}</strong>${pillHtml(cat.status)}</span>
       <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 6l6 6-6 6"/></svg>`;
-    row.addEventListener('click', ()=> openCategoryDetail(cat));
+    row.addEventListener('click', ()=>{
+      if (cat.id === 'hygiene-granting') openHygieneGranting(false);
+      else if (cat.id === 'reviewer') openReviewerHub(false);
+      else if (cat.id === 'contest') openAcademicContest(false);
+      else if (cat.id === 'drrm') openDrrm(false);
+      else openCategoryDetail(cat);
+    });
     invCatList.appendChild(row);
   });
 
@@ -2612,6 +3587,8 @@
       const tl = gsap.timeline({defaults:{ease:'power3.out'}});
       tl.fromTo('#homeTopStrip', {y:-8}, {opacity:1,y:0,duration:.35})
         .fromTo('#pointsCard', {y:14}, {opacity:1,y:0,duration:.5}, '-=.1')
+        // one-shot, subtle — a small sparkle as the rewards preview settles in, not a loop
+        .fromTo('.points-rewards-preview .star', {scale:.4,rotate:-15,opacity:0}, {scale:1,rotate:0,opacity:1,duration:.4,ease:'back.out(2.4)'}, '-=.15')
         .fromTo('.section-header', {y:6}, {opacity:1,y:0,duration:.3,stagger:.08}, '-=.25')
         .fromTo('.qa-card', {y:14}, {opacity:1,y:0,duration:.4,stagger:.05}, '-=.2')
         .fromTo('.service-card', {x:24}, {opacity:1,x:0,duration:.45,stagger:.06}, '-=.2')
