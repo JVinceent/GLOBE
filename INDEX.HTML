@@ -10,7 +10,7 @@
 
   :root{
     --blue-deep:#0a6dd8; --blue-mid:#1a8fe8; --blue-light:#38c4f0; --cyan:#00d4f5;
-    --success:#34d399; --error:#f87171;
+    --success:#34d399; --error:#f87171; --warning:#f5a623;
     --bg:#080b14; --surface:#0f172a; --surface-2:#161f35; --surface-3:#1e2943;
     --border:#263248; --border-focus:var(--blue-light);
     --text-primary:#f1f5f9; --text-secondary:#94a3b8; --text-tertiary:#5c6b85;
@@ -34,7 +34,7 @@
   body.light-mode{
     /* Apple-style light palette — off-white ground, pure-white surfaces, charcoal (not black) ink */
     --blue-light:#0071e3;
-    --success:#248a3d; --error:#d70015;
+    --success:#248a3d; --error:#d70015; --warning:#c2760c;
     --bg:#ffffff; --surface:#ffffff; --surface-2:#f5f5f7; --surface-3:#ececee;
     --border:#e5e5ea;
     --text-primary:#1d1d1f; --text-secondary:#6e6e73; --text-tertiary:#a1a1a6;
@@ -57,10 +57,12 @@
   body.light-mode select,
   body.light-mode textarea,
   body.light-mode .btn-guest,
-  body.light-mode .quick-select-btn,
-  body.light-mode .quick-select-list,
-  body.light-mode .inv-tile,
-  body.light-mode .event-card,
+  body.light-mode .qa-card,
+  body.light-mode .faq-item,
+  body.light-mode .inv-cat-row,
+  body.light-mode .inv-item-card,
+  body.light-mode .inv-summary-card,
+  body.light-mode .inv-link-row,
   body.light-mode .ns-card,
   body.light-mode .progress-card,
   body.light-mode .tx-history,
@@ -90,8 +92,8 @@
   body.light-mode .service-card .service-name{color:#172033;}
   body.light-mode .service-card .service-desc{color:#526074;}
   body.light-mode .service-card .service-open{color:#1769aa;}
-  body.light-mode .inv-tile:hover,
-  body.light-mode .event-card:hover,
+  body.light-mode .inv-cat-row:hover,
+  body.light-mode .inv-item-card:hover,
   body.light-mode .profile-mini:hover{
     box-shadow:var(--shadow-elev-hover);
   }
@@ -255,29 +257,21 @@
   .redeem-btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;font-family:inherit;font-size:.78rem;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer;position:relative;z-index:1;transition:background .15s;}
   .redeem-btn:hover{background:rgba(255,255,255,.26);}
 
-  .quick-select{margin:0 22px 16px; position:relative;}
-  .quick-select-btn{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1.5px solid transparent;border-radius:var(--radius-sm);padding:12px 14px;color:var(--text-primary);font-family:inherit;font-size:.86rem;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:border-color .15s, transform .15s;}
-  .quick-select-btn:hover{border-color:var(--text-tertiary);transform:translateY(-2px);}
-  .quick-select-btn:active{transform:translateY(0);}
-  .quick-select-btn .qs-left{display:flex;align-items:center;gap:9px;}
-  .quick-select-btn svg.chev{transition:transform .22s var(--ease-standard);color:var(--text-tertiary);flex-shrink:0;}
-  .quick-select.open .quick-select-btn svg.chev{transform:rotate(180deg);}
-  .quick-select-btn .qs-hint{color:var(--text-tertiary);font-weight:500;font-size:.72rem;}
-  .quick-select-list{
-    position:relative; margin-top:6px; background:var(--surface-2); border:none; border-radius:var(--radius-sm);
-    box-shadow:0 10px 24px rgba(0,0,0,.35); max-height:0; overflow:hidden; opacity:0;
-    transition:max-height .28s var(--ease-standard), opacity .2s, margin-top .2s;
-  }
-  .quick-select.open .quick-select-list{max-height:280px;opacity:1;overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain;}
-  .quick-select-list button{width:100%;text-align:left;background:none;border:none;color:var(--text-primary);font-family:inherit;font-size:.83rem;font-weight:500;padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);}
-  .quick-select-list button:last-child{border-bottom:none;}
-  .quick-select-list button:hover{background:var(--surface-3);}
-  .quick-select-list svg{color:var(--blue-light);flex-shrink:0;}
-
   .section-header{display:flex;align-items:center;justify-content:space-between;padding:0 22px 10px;margin-top:6px;}
   .section-header span{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.15rem;color:var(--text-primary);}
   .section-header.small span{font-size:.72rem;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.08em;}
   .section-header svg{color:var(--text-tertiary);}
+
+  /* "View More Services" — secondary link action, sits opposite the "Services" label so the
+     header reads as featured-carousel-with-an-escape-hatch rather than another dropdown. */
+  .view-more-link{
+    display:flex;align-items:center;gap:4px;background:none;border:none;cursor:pointer;
+    font-family:inherit;font-size:.74rem;font-weight:700;color:var(--blue-light);
+    padding:2px 0;transition:opacity .15s,transform .1s;
+  }
+  .view-more-link:hover{opacity:.8;}
+  .view-more-link:active{transform:scale(.96);transition:transform .1s ease-out;}
+  .view-more-link svg{flex-shrink:0;color:inherit;}
 
   .carousel{
     display:flex;gap:14px;overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
@@ -355,33 +349,128 @@
   .dot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:background .2s, width .2s;}
   .dot.active{width:16px;background:var(--blue-light);border-radius:3px;}
 
-  /* -- inventory (reached by scrolling further down Home) -- */
-  .inventory-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 22px 26px;}
-  .inv-tile{
-    aspect-ratio:1/0.95;background:var(--surface);border:1px solid transparent;border-radius:var(--radius);
-    display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:16px;cursor:pointer;
-    font-family:inherit;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.2);
+  /* -- quick access (Home, between ACICST Points and Services — utility shortcuts only) -- */
+  .quick-access-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 22px 24px;}
+  .qa-card{
+    background:var(--surface);border:1px solid transparent;border-radius:var(--radius);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:16px 6px;cursor:pointer;
+    font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.2);
     transition:transform .15s, border-color .15s, box-shadow .15s;
   }
-  .inv-tile:hover{border-color:var(--text-tertiary);transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.28);}
-  .inv-tile:active{transform:translateY(0) scale(.97);}
-  .inv-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:auto;}
-  .inv-name{font-family:'Poppins',sans-serif;font-weight:700;font-size:.92rem;color:var(--text-primary);margin-top:10px;line-height:1.25;}
+  .qa-card:hover{border-color:var(--text-tertiary);transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.28);}
+  .qa-card:active{transform:translateY(0) scale(.97);}
+  .qa-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue-mid),var(--blue-deep));flex-shrink:0;}
+  .qa-label{font-family:'Poppins',sans-serif;font-weight:700;font-size:.76rem;color:var(--text-primary);text-align:center;line-height:1.25;}
 
+  /* -- FAQs (drill-down screen, reached via Home's Quick Access) -- */
+  .faq-list{display:flex;flex-direction:column;gap:10px;}
+  .faq-item{background:var(--surface);border-radius:var(--radius);padding:0 16px;box-shadow:0 4px 14px rgba(0,0,0,.2);}
+  .faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:none;font-family:'Poppins',sans-serif;font-weight:700;font-size:.86rem;color:var(--text-primary);text-align:left;padding:14px 0;cursor:pointer;}
+  .faq-q .chev{flex-shrink:0;color:var(--text-tertiary);transition:transform .2s;}
+  .faq-q[aria-expanded="true"] .chev{transform:rotate(90deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .3s var(--ease-standard);}
+  .faq-a p{margin:0 0 14px;font-size:.8rem;line-height:1.5;color:var(--text-secondary);}
+
+  /* -- Inventory (Quick Access → Inventory → Category → Item/Slot) — a status pill component
+     reused everywhere availability is shown, plus category-list rows and item/slot cards. -- */
+  .inv-status{display:inline-flex;align-items:center;gap:5px;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .inv-status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+  .inv-status.positive{color:var(--success);background:rgba(52,211,153,.12);}
+  .inv-status.attention{color:var(--warning);background:rgba(245,166,35,.14);}
+  .inv-status.unavailable{color:var(--error);background:rgba(248,113,113,.12);}
+  .inv-status.informational{color:var(--blue-light);background:rgba(56,196,240,.12);}
+
+  .inv-cat-list{display:flex;flex-direction:column;gap:10px;}
+  .inv-cat-row{
+    display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border:none;
+    border-radius:var(--radius);padding:12px 14px;cursor:pointer;font-family:inherit;text-align:left;
+    box-shadow:0 4px 14px rgba(0,0,0,.2);transition:transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  .inv-cat-row:active{transform:scale(.98);}
+  .inv-cat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .inv-cat-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+  .inv-cat-text strong{font-family:'Poppins',sans-serif;font-weight:700;font-size:.86rem;color:var(--text-primary);}
+  .inv-cat-row .chev{flex-shrink:0;color:var(--text-tertiary);}
+
+  .inv-section-label{font-size:.68rem;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.07em;margin:4px 0 2px;}
+  .inv-item-list{display:flex;flex-direction:column;gap:10px;}
+  .inv-item-card{
+    background:var(--surface);border:none;border-radius:var(--radius);padding:15px;width:100%;
+    cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.2);
+    transition:transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  .inv-item-card:active{transform:scale(.98);}
+  .inv-item-name{font-family:'Poppins',sans-serif;font-weight:700;font-size:.88rem;color:var(--text-primary);margin-bottom:3px;}
+  .inv-item-sub{font-size:.76rem;color:var(--text-secondary);margin-bottom:9px;}
+  .inv-item-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;}
+  .inv-item-next{font-size:.72rem;color:var(--text-tertiary);}
+  .inv-item-cta{font-size:.78rem;font-weight:700;color:var(--blue-light);display:flex;align-items:center;gap:3px;flex-shrink:0;}
+  .inv-item-cta svg{flex-shrink:0;}
+
+  .inv-summary-card{background:var(--surface);border-radius:var(--radius);padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.22);cursor:pointer;font-family:inherit;text-align:left;width:100%;border:none;}
+  .inv-summary-card:active{transform:scale(.98);}
+  .inv-summary-title{font-family:'Poppins',sans-serif;font-weight:800;font-size:1rem;color:var(--text-primary);margin-bottom:8px;}
+  .inv-summary-sub{font-size:.78rem;color:var(--text-secondary);margin-top:8px;line-height:1.45;}
+  .inv-summary-cta{font-size:.82rem;font-weight:700;color:var(--blue-light);margin-top:12px;display:flex;align-items:center;gap:4px;}
+
+  .inv-links-list{display:flex;flex-direction:column;gap:10px;}
+  .inv-link-row{display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border:none;border-radius:var(--radius);padding:14px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.2);}
+  .inv-link-row:active{transform:scale(.98);}
+  .inv-link-icon{width:36px;height:36px;border-radius:10px;background:rgba(56,196,240,.12);color:var(--blue-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .inv-link-text{flex:1;min-width:0;}
+  .inv-link-text strong{display:block;font-size:.85rem;font-weight:700;color:var(--text-primary);}
+  .inv-link-text small{font-size:.72rem;color:var(--text-secondary);}
+
+  .inv-donated-tag{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:600;color:var(--text-tertiary);margin-bottom:10px;}
+  .inv-proto-note{font-size:.68rem;color:var(--text-tertiary);font-style:italic;text-align:center;margin-top:4px;}
+
+  /* -- Check This Out — a bold blue promotional module, matching the ACICST Points card's
+     visual weight. Solid brand blue, no border/stroke, no gradient. The card SURFACE is
+     theme-aware (dark navy/slate by default, pinned to white below in light mode) so it
+     reads as the same component adapted to each theme rather than two different designs. -- */
+  .events-section{margin:0 22px 14px;background:var(--blue-deep);border-radius:var(--radius);padding:16px 0 18px;}
+  .events-section .section-header{padding:0 18px 10px;margin-top:0;}
+  .events-section .section-header.small span{color:#fff;}
+  .events-section .view-more-link{color:#fff;}
   .events-row{
-    display:flex;gap:12px;overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;padding:0 22px 6px;
-    scroll-padding-left:22px;scroll-padding-right:22px;
+    display:flex;gap:12px;overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;padding:0 18px 4px;
+    scroll-padding-left:18px;scroll-padding-right:18px;
     scrollbar-width:none;-ms-overflow-style:none;
   }
   .events-row::-webkit-scrollbar{display:none;}
-  .event-card{flex:0 0 172px;background:var(--surface);border:1px solid transparent;border-radius:var(--radius);padding:16px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.2);transition:transform .15s, border-color .15s, box-shadow .15s;}
-  .event-card:hover{border-color:var(--text-tertiary);transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.28);}
+  .event-card{
+    flex:0 0 210px;background:var(--surface);border:none;border-radius:var(--radius);overflow:hidden;
+    cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.3);
+    transition:transform .15s, box-shadow .15s;
+  }
+  .event-card.full{flex:0 0 auto;width:100%;}
+  .event-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.36);}
   .event-card:active{transform:translateY(0) scale(.97);}
-  .event-badge{display:inline-block;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-light);background:rgba(56,196,240,.12);border:1px solid rgba(56,196,240,.25);padding:3px 8px;border-radius:999px;margin-bottom:10px;}
-  .event-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue-mid),var(--blue-deep));margin-bottom:10px;}
+  .event-image{height:100px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-tertiary);}
+  .event-body{padding:14px;}
+  .event-badge{display:inline-block;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-light);background:rgba(56,196,240,.12);border:1px solid rgba(56,196,240,.25);padding:3px 8px;border-radius:999px;margin-bottom:9px;}
   .event-name{font-family:'Poppins',sans-serif;font-weight:700;font-size:.88rem;color:var(--text-primary);margin-bottom:5px;line-height:1.25;}
-  .event-desc{font-size:.74rem;color:var(--text-secondary);line-height:1.4;}
+  .event-desc{font-size:.74rem;color:var(--text-secondary);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .event-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;}
+  .event-date{font-size:.66rem;font-weight:700;color:var(--text-tertiary);}
+  .event-arrow{color:var(--blue-light);flex-shrink:0;display:flex;}
+  .event-arrow svg{width:12px;height:12px;}
+  /* Light mode pins the card surface to the original white promo-card look (unchanged by request) */
+  body.light-mode .event-card{background:#fff;}
+  body.light-mode .event-image{background:#e9eef4;color:#b7c1d1;}
+  body.light-mode .event-badge{color:var(--blue-deep);background:rgba(10,109,216,.1);border-color:rgba(10,109,216,.2);}
+  body.light-mode .event-name{color:#0f1a2e;}
+  body.light-mode .event-desc{color:#5c6b85;}
+  body.light-mode .event-date{color:#94a1b5;}
+  body.light-mode .event-arrow{color:var(--blue-deep);}
+  .events-list{display:flex;flex-direction:column;gap:10px;}
+  .event-detail-list{background:var(--surface);border-radius:var(--radius);padding:4px 18px;box-shadow:0 4px 16px rgba(0,0,0,.22);}
+  .event-detail-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);font-size:.82rem;}
+  .event-detail-row:last-child{border-bottom:none;}
+  .event-detail-row .k{color:var(--text-secondary);}
+  .event-detail-row .v{font-weight:700;color:var(--text-primary);}
   .placeholder-note{margin:16px 22px 4px;font-size:.7rem;color:var(--text-tertiary);line-height:1.4;text-align:center;}
+  .fb-body .placeholder-note{margin:0;text-align:left;}
 
   /* ============ NOTIFICATIONS VIEW (Now Serving + Transaction History) ============ */
   .notif-content{
@@ -718,8 +807,9 @@
      on press (not release), so this only needs to shorten the settle to ~100ms ease-out —
      the value Apple ships for button-press scale(.97). Placed last so it wins the cascade
      over each control's own :active rule without raising specificity. ============ */
-  .btn-primary:active, .btn-guest:active, .service-card:active, .inv-tile:active,
-  .event-card:active, .redeem-tile:active, .profile-mini:active, .quick-select-btn:active{
+  .btn-primary:active, .btn-guest:active, .service-card:active,
+  .event-card:active, .redeem-tile:active, .profile-mini:active,
+  .inv-cat-row:active, .inv-item-card:active, .inv-summary-card:active, .inv-link-row:active{
     transition:transform .1s ease-out;
   }
   .nav-item:active{transform:scale(.88); transition:transform .1s ease-out;}
@@ -887,33 +977,44 @@
       <button class="redeem-btn" id="redeemBtn">Redeem →</button>
     </div>
 
-    <div class="quick-select" id="quickSelect">
-      <button class="quick-select-btn" id="quickSelectBtn" aria-haspopup="listbox" aria-expanded="false">
-        <span class="qs-left">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-          <span id="qsLabel">Jump to a service</span>
-        </span>
-        <span class="qs-left"><span class="qs-hint">tap</span>
-          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-        </span>
+    <!-- Quick Access — utility shortcuts only (Inventory, Reward History, FAQs). Not a place to
+         showcase services; that's what the Services carousel below is for. -->
+    <div class="section-header small"><span>Quick Access</span></div>
+    <div class="quick-access-grid" id="quickAccessGrid">
+      <button type="button" class="qa-card" id="qaInventoryBtn">
+        <span class="qa-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span>
+        <span class="qa-label">Inventory</span>
       </button>
-      <div class="quick-select-list" id="quickSelectList" role="listbox"></div>
+      <button type="button" class="qa-card" id="qaRewardHistoryBtn">
+        <span class="qa-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+        <span class="qa-label">Reward History</span>
+      </button>
+      <button type="button" class="qa-card" id="qaFaqsBtn">
+        <span class="qa-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 015.8 1c0 2-2.9 2.3-2.9 4.2"/><line x1="12" y1="17.5" x2="12" y2="17.5" stroke-linecap="round"/></svg></span>
+        <span class="qa-label">FAQs</span>
+      </button>
     </div>
 
-    <div class="section-header small"><span>Services</span></div>
+    <div class="section-header small" id="servicesHeader">
+      <span>Services</span>
+      <button type="button" class="view-more-link" id="viewMoreServicesBtn">
+        View More Services
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
     <div class="carousel" id="carousel"></div>
     <div class="dots" id="dots"></div>
 
-    <!-- Inventory — you arrive here just by scrolling further down Home -->
-    <div class="section-header small">
-      <span>Inventory</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    <div class="events-section">
+      <div class="section-header small">
+        <span>Check This Out</span>
+        <button type="button" class="view-more-link" id="eventsViewMoreBtn">
+          View More
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="events-row" id="eventsRow"></div>
     </div>
-    <div class="inventory-grid" id="invGrid"></div>
-
-    <div class="section-header small"><span>Check This Out</span></div>
-    <div class="events-row" id="eventsRow"></div>
-    <div class="placeholder-note">Events shown are examples for this prototype — real dates and listings come later.</div>
   </div>
 
   <!-- ============ VIEW 4: NOTIFICATIONS (Now Serving + Transaction History) ============ -->
@@ -986,7 +1087,7 @@
       <div class="earn-list" id="earnList"></div>
     </div>
 
-    <div class="rw-card">
+    <div class="rw-card" id="ledgerCard">
       <div class="rw-card-head"><span>Points ledger</span></div>
       <div class="history-list" id="historyList"></div>
     </div>
@@ -1197,6 +1298,109 @@
     </div>
   </div>
 
+  <!-- ============ ALL SERVICES DIRECTORY — reached from Home's "View More Services" link,
+       not a carousel or dropdown: a full, scrollable list of every service in one place. ============ -->
+  <div class="feedback-content" id="servicesDirectoryView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="servicesDirectoryBack" aria-label="Back to Home">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title">All Services</span>
+    </div>
+    <div class="fb-body">
+      <div class="profile-list" id="servicesDirectoryList"></div>
+    </div>
+  </div>
+
+  <!-- ============ INVENTORY — reached from Home's Quick Access, not a scroll destination
+       anymore: the complete inventory/resource availability screen. ============ -->
+  <div class="feedback-content" id="inventoryView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="inventoryBack" aria-label="Back to Home">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title">Inventory</span>
+    </div>
+    <div class="fb-body">
+      <p class="fb-intro">Check available resources, services, and slots before requesting.</p>
+      <div class="fb-routing">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="7.5" x2="12" y2="7.51"/></svg>
+        <span>Availability changes as students borrow, request, and return resources. If an item is currently unavailable, check back later for the next available stock.</span>
+      </div>
+      <div class="inv-cat-list" id="invCatList"></div>
+      <div class="inv-proto-note">Sample availability — updates in real time in the live system.</div>
+    </div>
+  </div>
+
+  <!-- ============ INVENTORY — CATEGORY DETAIL (items / slots inside one category) ============ -->
+  <div class="feedback-content" id="categoryDetailView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="categoryDetailBack" aria-label="Back to Inventory">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title" id="categoryDetailTitle">Category</span>
+    </div>
+    <div class="fb-body" id="categoryDetailBody"></div>
+  </div>
+
+  <!-- ============ INVENTORY — ITEM / SLOT DETAIL ============ -->
+  <div class="feedback-content" id="itemDetailView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="itemDetailBack" aria-label="Back">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title" id="itemDetailTitle">Item</span>
+    </div>
+    <div class="fb-body" id="itemDetailBody"></div>
+  </div>
+
+  <!-- ============ FAQs — reached from Home's Quick Access. ============ -->
+  <div class="feedback-content" id="faqsView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="faqsBack" aria-label="Back to Home">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title">FAQs</span>
+    </div>
+    <div class="fb-body">
+      <p class="fb-intro">Quick answers about aCICST Points, services, and inventory.</p>
+      <div class="faq-list" id="faqList"></div>
+    </div>
+  </div>
+
+  <!-- ============ ALL EVENTS — reached from Home's "Check This Out" → View More. ============ -->
+  <div class="feedback-content" id="eventsListView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="eventsListBack" aria-label="Back to Home">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title">All Events</span>
+    </div>
+    <div class="fb-body">
+      <div class="events-list" id="eventsListBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ EVENT DETAIL — drill-down from a "Check This Out" card. ============ -->
+  <div class="feedback-content" id="eventDetailView">
+    <div class="fb-header">
+      <button type="button" class="fb-back" id="eventDetailBack" aria-label="Back">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="fb-title" id="eventDetailTitle">Event</span>
+    </div>
+    <div class="fb-body">
+      <span class="event-badge" id="eventDetailBadge">Campus Event</span>
+      <p class="fb-intro" id="eventDetailDesc" style="margin-top:10px;"></p>
+      <div class="event-detail-list">
+        <div class="event-detail-row"><span class="k">Date</span><span class="v" id="eventDetailDate"></span></div>
+        <div class="event-detail-row"><span class="k">Time</span><span class="v" id="eventDetailTime"></span></div>
+        <div class="event-detail-row"><span class="k">Location</span><span class="v" id="eventDetailLocation"></span></div>
+      </div>
+      <div class="placeholder-note">Event details shown are examples for this prototype — real schedules and locations come later.</div>
+    </div>
+  </div>
+
   <div class="bottom-nav" id="bottomNav">
     <button class="nav-item active" aria-label="Home" id="navHome">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
@@ -1281,7 +1485,7 @@
       .fromTo('.btn-guest', {y:8}, {opacity:1, y:0, duration:.35}, '-=.15')
       .fromTo('.guest-note', {y:6}, {opacity:1, y:0, duration:.3}, '-=.2');
   } else {
-    gsap && gsap.set(['.brand-logo','.brand-name','.brand-tag','#authTabs','#authCard .field','#authCard button','.divider','.btn-guest','.guest-note'], {opacity:1});
+    window.gsap && gsap.set(['.brand-logo','.brand-name','.brand-tag','#authTabs','#authCard .field','#authCard button','.divider','.btn-guest','.guest-note'], {opacity:1});
   }
 
   const authTabs = document.getElementById('authTabs');
@@ -1430,7 +1634,14 @@
 
   const carousel = document.getElementById('carousel');
   const dotsWrap = document.getElementById('dots');
-  const qsList = document.getElementById('quickSelectList');
+  const servicesDirectoryList = document.getElementById('servicesDirectoryList');
+
+  // Shared by the carousel card and the "View More Services" directory row alike, so tapping
+  // a given service does the same thing no matter which of the two entry points it came from.
+  function openServiceByIndex(i){
+    if (i===0){ closeServicesDirectory({toHome:false}); openPrinting(); return; }
+    showToast(services[i].name + '— this screen isn’t built yet.');
+  }
 
   services.forEach((s,i)=>{
     const card = document.createElement('button');
@@ -1450,28 +1661,24 @@
       <div class="service-name">${s.name}</div>
       <div class="service-desc">${s.desc}</div>
       <div class="service-open">Tap to open <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>`;
-    card.addEventListener('click', ()=>{
-      if (i===0){ openPrinting(); return; }
-      showToast(s.name + '— this screen isn\u2019t built yet.');
-    });
+    card.addEventListener('click', ()=> openServiceByIndex(i));
     carousel.appendChild(card);
 
     const dot = document.createElement('span');
     dot.className = 'dot' + (i===0?' active':'');
     dotsWrap.appendChild(dot);
 
-    const item = document.createElement('button');
-    item.setAttribute('role','option');
-    item.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">${s.icon}</svg>${s.name}`;
-    item.addEventListener('click', ()=>{ scrollToCard(i); closeQuickSelect(); });
-    qsList.appendChild(item);
+    const row = document.createElement('button');
+    row.className = 'profile-row';
+    row.innerHTML = `
+      <span class="profile-row-icon" style="background:linear-gradient(135deg,${s.grad[0]},${s.grad[1]});color:#fff">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${s.icon}</svg>
+      </span>
+      <span class="profile-row-text"><strong>${s.name}</strong><small>${s.desc}</small></span>
+      <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 18l6-6-6-6"/></svg>`;
+    row.addEventListener('click', ()=> openServiceByIndex(i));
+    servicesDirectoryList.appendChild(row);
   });
-
-  function scrollToCard(i){
-    const card = carousel.children[i];
-    carousel.scrollTo({left: card.offsetLeft - 22, behavior: reduceMotion ? 'auto' : 'smooth'});
-    document.getElementById('qsLabel').textContent = services[i].name;
-  }
 
   let scrollTimeout;
   carousel.addEventListener('scroll', ()=>{
@@ -1486,15 +1693,75 @@
     }, 80);
   });
 
-  const quickSelect = document.getElementById('quickSelect');
-  const qsBtn = document.getElementById('quickSelectBtn');
-  function closeQuickSelect(){ quickSelect.classList.remove('open'); qsBtn.setAttribute('aria-expanded','false'); }
-  qsBtn.addEventListener('click', ()=>{
-    const open = quickSelect.classList.toggle('open');
-    qsBtn.setAttribute('aria-expanded', open ? 'true':'false');
+  /* ================= ALL SERVICES DIRECTORY ================= */
+  const servicesDirectoryView = document.getElementById('servicesDirectoryView');
+  function openServicesDirectory(){
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    servicesDirectoryView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(servicesDirectoryView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeServicesDirectory(opts){
+    servicesDirectoryView.classList.remove('active');
+    if (!opts || opts.toHome !== false){
+      document.getElementById('bottomNav').style.display = 'flex';
+      showShellView('homeView','navHome');
+    }
+  }
+  document.getElementById('viewMoreServicesBtn').addEventListener('click', openServicesDirectory);
+  document.getElementById('servicesDirectoryBack').addEventListener('click', ()=> closeServicesDirectory());
+
+  /* ================= QUICK ACCESS (Home) — utility shortcuts to Inventory, Reward
+     History, and FAQs. Not a services list; the carousel above already covers that. ================= */
+  const inventoryView = document.getElementById('inventoryView');
+  function openInventory(){
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    inventoryView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(inventoryView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeInventory(){
+    inventoryView.classList.remove('active');
+    document.getElementById('bottomNav').style.display = 'flex';
+    showShellView('homeView','navHome');
+  }
+  document.getElementById('qaInventoryBtn').addEventListener('click', openInventory);
+  document.getElementById('inventoryBack').addEventListener('click', closeInventory);
+
+  const faqsView = document.getElementById('faqsView');
+  function openFaqs(){
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    faqsView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(faqsView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeFaqs(){
+    faqsView.classList.remove('active');
+    document.getElementById('bottomNav').style.display = 'flex';
+    showShellView('homeView','navHome');
+  }
+  document.getElementById('qaFaqsBtn').addEventListener('click', openFaqs);
+  document.getElementById('faqsBack').addEventListener('click', closeFaqs);
+
+  document.getElementById('qaRewardHistoryBtn').addEventListener('click', ()=>{
+    document.getElementById('navRewards').click();
+    document.getElementById('ledgerCard').scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'});
   });
-  document.addEventListener('click', e=>{ if (!quickSelect.contains(e.target)) closeQuickSelect(); });
-  document.addEventListener('keydown', e=>{ if (e.key === 'Escape') closeQuickSelect(); });
 
   document.getElementById('redeemBtn').addEventListener('click', ()=> showToast('Rewards redemption — this screen isn\u2019t built yet.'));
   document.getElementById('fabBtn').addEventListener('click', ()=> showToast('aCICS quick actions — this screen isn\u2019t built yet.'));
@@ -1604,7 +1871,7 @@
   }
   function closeFeedback(){
     feedbackView.classList.remove('active');
-    document.getElementById('bottomNav').style.display = '';
+    document.getElementById('bottomNav').style.display = 'flex';
     showShellView('profileView','navProfile');
     updateProfileView();
   }
@@ -1632,6 +1899,7 @@
     document.getElementById('notificationsView').classList.remove('active');
     document.getElementById('rewardsView').classList.remove('active');
     document.getElementById('profileView').classList.remove('active');
+    document.getElementById('servicesDirectoryView').classList.remove('active');
     printingView.classList.add('active');
     document.getElementById('bottomNav').style.display = 'none';
     if (!reduceMotion && window.gsap){
@@ -1640,7 +1908,7 @@
   }
   function closePrinting(){
     printingView.classList.remove('active');
-    document.getElementById('bottomNav').style.display = '';
+    document.getElementById('bottomNav').style.display = 'flex';
     showShellView('homeView','navHome');
   }
   document.getElementById('printBack').addEventListener('click', closePrinting);
@@ -1772,6 +2040,11 @@
     document.getElementById('rewardsView').classList.remove('active');
     document.getElementById('profileView').classList.remove('active');
     document.getElementById('onboardingView').classList.remove('active');
+    document.getElementById('servicesDirectoryView').classList.remove('active');
+    document.getElementById('inventoryView').classList.remove('active');
+    document.getElementById('faqsView').classList.remove('active');
+    document.getElementById('eventsListView').classList.remove('active');
+    document.getElementById('eventDetailView').classList.remove('active');
     document.getElementById('bottomNav').style.display = 'none';
     document.getElementById('homeTopStrip').style.display = 'none';
     const ambient = document.getElementById('ambient');
@@ -1879,55 +2152,469 @@
     historyList.appendChild(row);
   });
 
-  /* -- inventory -- */
-  const inventory = [
-    {name:'WiFi Access', grad:['var(--blue-mid)','var(--blue-deep)'], icon:'<path d="M5 12.5a11 11 0 0114.08 0"/><path d="M1.5 9a16 16 0 0121.1 0"/><path d="M8.5 16.1a6 6 0 016.9 0"/><circle cx="12" cy="20" r="1.1" fill="white"/>'},
-    {name:'Hygiene', grad:['var(--cyan)','var(--blue-mid)'], icon:'<path d="M12 2s5 5.5 5 10a5 5 0 01-10 0c0-4.5 5-10 5-10z"/>'},
-    {name:'School Supplies', grad:['var(--blue-light)','var(--blue-mid)'], icon:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>'},
-    {name:'Globe SIM Cards', grad:['var(--blue-mid)','var(--blue-deep)'], icon:'<rect x="7" y="2" width="10" height="16" rx="2"/><path d="M9 6h6M9 9h6M9 12h3"/>'}
+  /* ================= INVENTORY (Quick Access → Inventory → Category → Item/Slot) =================
+     Three availability "kinds" drive rendering:
+       'items'       — physical/consumable resources (Borrow / Request / Notify Me)
+       'slots'       — time-based services, optionally with per-subject sub-slots (Reserve / Join Queue)
+       'application' — capacity-limited support, not physical stock (Request Support)
+       'links'       — Feedback & Referral: informational actions, no stock at all.
+     All numbers below are clearly-labeled sample data for this prototype. */
+  const INV_ICON = {
+    wifi:'<path d="M5 12.5a11 11 0 0114.08 0"/><path d="M1.5 9a16 16 0 0121.1 0"/><path d="M8.5 16.1a6 6 0 016.9 0"/><circle cx="12" cy="20" r="1.1" fill="white"/>',
+    printer:'<path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/>',
+    droplet:'<path d="M12 2s5 5.5 5 10a5 5 0 01-10 0c0-4.5 5-10 5-10z"/>',
+    archive:'<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
+    pencil:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+    gift:'<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>',
+    book:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M8 8h8M8 12h5"/>',
+    layers:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',
+    cap:'<path d="M22 10L12 4 2 10l10 6 10-6z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+    trophy:'<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z"/><path d="M7 6H4a2 2 0 002 4M17 6h3a2 2 0 01-2 4"/>',
+    sim:'<rect x="7" y="2" width="10" height="16" rx="2"/><path d="M9 6h6M9 9h6M9 12h3"/>',
+    shield:'<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M12 8v5"/><circle cx="12" cy="16.3" r="0.1" fill="white"/>',
+    heart:'<path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/>',
+    chat:'<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>'
+  };
+  const INV_GRAD = [['var(--blue-mid)','var(--blue-deep)'],['var(--cyan)','var(--blue-mid)'],['var(--blue-light)','var(--blue-mid)'],['var(--blue-deep)','var(--cyan)']];
+  const st = (label, type)=> ({label, type}); // type: positive | attention | unavailable | informational
+
+  const inventoryCategories = [
+    { id:'wifi', name:'WiFi', icon:'wifi', status:st('LOW STOCK — 2 LEFT','attention'), kind:'items',
+      blurb:'Pocket WiFi lending and connectivity support for students without reliable internet access.',
+      items:[
+        {name:'Pocket WiFi Unit', sub:'Available: 2 of 4', status:st('2 LEFT','attention'), action:'Borrow', info:'Borrow a fully-charged pocket WiFi router with data allowance for same-day campus use. Return by 6:00 PM at the CICS help desk.'},
+        {name:'Globe 5G Connectivity Voucher', sub:'Available: 0 of 10', status:st('OUT OF STOCK','unavailable'), next:'Aug 28', action:'Notify Me', info:'Prepaid data vouchers for students without reliable home internet access.'}
+      ]
+    },
+    { id:'printing', name:'Printing Service', icon:'printer', status:st('SLOTS AVAILABLE — 4 LEFT','positive'), kind:'slots',
+      blurb:'Reserve a printing slot ahead of time to skip the walk-in queue.',
+      summary:{title:'Printing Slots', status:st('AVAILABLE — 4 SLOTS LEFT','positive'), sub:'Next opening: 2:30 PM', action:'Reserve Printing Slot', info:'Reserve a printing slot ahead of time to skip the walk-in queue. Bring your file on a USB drive, or upload it once your slot is confirmed.'}
+    },
+    { id:'hygiene', name:'Hygiene', icon:'droplet', status:st('AVAILABLE','positive'), kind:'items',
+      blurb:'On-site hygiene resources available at the CICS help desk.',
+      items:[
+        {name:'Sanitary Napkins', sub:'Available: 15 of 20', status:st('15 LEFT','positive'), action:'Request', info:'Available at the help desk on a per-need basis.'},
+        {name:'Soap', sub:'Available: 6 of 10', status:st('6 LEFT','positive'), action:'Request', info:'Bar or pump soap for handwashing stations.'},
+        {name:'Alcohol / Sanitizer', sub:'Available: 3 of 8', status:st('3 LEFT','attention'), action:'Request', info:'Small bottles for personal use.'},
+        {name:'Tissue / Wet Wipes', sub:'Available: 0 of 5', status:st('OUT OF STOCK','unavailable'), next:'Aug 26', action:'Notify Me', info:'Restocked weekly, subject to donations and supply orders.'},
+        {name:'Face Masks', sub:'Available: 20 of 20', status:st('20 LEFT','positive'), action:'Request', info:'Disposable face masks, one per request.'},
+        {name:'Toothbrush & Toothpaste', sub:'Available: 1 of 6', status:st('1 LEFT','attention'), action:'Request', info:'Travel-size sets for students who need them.'}
+      ]
+    },
+    { id:'borrowing', name:'School Essentials Borrowing', icon:'archive', status:st('AVAILABLE','positive'), kind:'items',
+      blurb:'Borrow shared equipment for the day and return it at the CICS help desk.',
+      items:[
+        {name:'Scientific Calculator', sub:'Available: 3 of 5', status:st('3 LEFT','positive'), action:'Borrow', info:'Borrow for the day. Return by 6:00 PM at the CICS help desk.'},
+        {name:'Ruler Set', sub:'Available: 4 of 6', status:st('4 LEFT','positive'), action:'Borrow', info:'Includes a 12-inch ruler and a triangle set.'},
+        {name:'Drafting / Drawing Tools', sub:'Available: 2 of 4', status:st('2 LEFT','attention'), action:'Borrow', info:'Compass, protractor, and set squares for drafting classes.'},
+        {name:'Extra Bag', sub:'Available: 1 of 2', status:st('1 LEFT','attention'), action:'Borrow', info:'Spare bag for carrying borrowed equipment or requirements.'},
+        {name:'Umbrella', sub:'Available: 0 of 3', status:st('OUT OF STOCK','unavailable'), next:'Aug 28', action:'Notify Me', info:'Borrow for the day during bad weather.'},
+        {name:'Charger / Cable', sub:'Available: 5 of 6', status:st('5 LEFT','positive'), action:'Borrow', info:'Assorted phone and laptop charging cables.'},
+        {name:'Stapler', sub:'Available: 2 of 2', status:st('2 LEFT','positive'), action:'Borrow', info:'For binding requirements on the spot.'}
+      ]
+    },
+    { id:'supplies-granting', name:'School Supplies Granting', icon:'pencil', status:st('AVAILABLE','positive'), kind:'items',
+      blurb:'Take-home school supplies granted to students who request them — while stocks last.',
+      items:[
+        {name:'Ballpen', sub:'Available: 30 left', status:st('30 LEFT','positive'), action:'Request', info:'One per request, while supplies last.'},
+        {name:'Pencil', sub:'Available: 25 left', status:st('25 LEFT','positive'), action:'Request', info:'One per request, while supplies last.'},
+        {name:'Notebook', sub:'Available: 12 left', status:st('12 LEFT','positive'), action:'Request', info:'Standard 80-leaf notebook.'},
+        {name:'Folder', sub:'Available: 0 left', status:st('OUT OF STOCK','unavailable'), next:'Aug 27', action:'Notify Me', info:'Plastic document folders for requirements.'},
+        {name:'Envelope', sub:'Available: 18 left', status:st('18 LEFT','positive'), action:'Request', info:'Long brown envelopes for submissions.'},
+        {name:'Glue', sub:'Available: 4 left', status:st('4 LEFT','attention'), action:'Request', info:'Small glue sticks or bottles.'},
+        {name:'Scissors', sub:'Available: 2 left', status:st('2 LEFT','attention'), action:'Request', info:'Standard student scissors.'},
+        {name:'Correction Tape', sub:'Available: 0 left', status:st('OUT OF STOCK','unavailable'), next:'Aug 27', action:'Notify Me', info:'Restocked alongside other consumables.'},
+        {name:'Index Cards', sub:'Available: 40 left', status:st('40 LEFT','positive'), action:'Request', info:'Ruled index cards, sold individually or in sets.'}
+      ]
+    },
+    { id:'hygiene-granting', name:'Hygiene Essentials Granting', icon:'gift', status:st('LOW STOCK','attention'), kind:'items',
+      blurb:'Take-home hygiene kits granted to students who request them.',
+      items:[
+        {name:'Sanitary Napkins', sub:'Available: 10 left', status:st('10 LEFT','positive'), action:'Request', info:'One pack per request.'},
+        {name:'Soap', sub:'Available: 8 left', status:st('8 LEFT','positive'), action:'Request', info:'Individually wrapped bar soap.'},
+        {name:'Alcohol / Sanitizer', sub:'Available: 0 left', status:st('OUT OF STOCK','unavailable'), next:'Aug 26', action:'Notify Me', info:'Small personal-size bottles.'},
+        {name:'Tissue / Wet Wipes', sub:'Available: 5 left', status:st('5 LEFT','positive'), action:'Request', info:'Travel packs of tissue or wet wipes.'},
+        {name:'Face Masks', sub:'Available: 0 left', status:st('OUT OF STOCK','unavailable'), next:'TBA', action:'Notify Me', info:'Disposable face masks, packs of 5.'},
+        {name:'Toothbrush & Toothpaste', sub:'Available: 3 left', status:st('3 LEFT','attention'), action:'Request', info:'Travel-size sets.'}
+      ]
+    },
+    { id:'binding', name:'Thesis / Capstone Binding', icon:'book', status:st('SLOTS AVAILABLE — 3 LEFT','positive'), kind:'slots',
+      blurb:'A queued service, not stocked inventory — reserve a slot to have your manuscript bound.',
+      summary:{title:'Binding Slots', status:st('3 SLOTS AVAILABLE','positive'), sub:'Includes binding cover, spiral/comb material, and board paper.', action:'Reserve Binding Slot', info:'Binding uses the CICS binding machine and available materials (covers, spiral or comb binding, and board paper). Bring your printed manuscript to your slot.'},
+      materials:[
+        {name:'Binding Covers', sub:'Available: 12 left', status:st('12 LEFT','positive'), action:'Request', info:'Clear plastic front covers.'},
+        {name:'Spiral / Comb Coils', sub:'Available: 0 left', status:st('OUT OF STOCK','unavailable'), next:'Aug 28', action:'Notify Me', info:'Assorted sizes for spiral and comb binding.'},
+        {name:'Board Paper', sub:'Available: 6 left', status:st('6 LEFT','positive'), action:'Request', info:'Back covers for bound manuscripts.'}
+      ]
+    },
+    { id:'reviewer', name:'Reviewer Hub', icon:'layers', status:st('AVAILABLE','positive'), kind:'items',
+      blurb:'Subject reviewers, past exams, and CICSTEM Upgrade modules shared by past students and volunteer tutors.',
+      items:[
+        {name:'Programming Fundamentals Reviewer', sub:'Subject reviewer', status:st('AVAILABLE','positive'), action:'Access', info:'Compiled notes and practice problems covering the whole semester.'},
+        {name:'Database Systems Past Exams', sub:'Past exam set', status:st('AVAILABLE','positive'), action:'Access', info:'Previous midterm and final exams with answer keys.'},
+        {name:'CICSTEM Upgrade Module — Web Development', sub:'Study module', status:st('AVAILABLE','positive'), action:'Access', info:'Self-paced module used in the CICSTEM Upgrade tutoring track.'},
+        {name:'Capstone Study Guide', sub:'Reference material', status:st('UNAVAILABLE','unavailable'), next:'TBA', action:'Notify Me', info:'Currently being updated by the CICS Student Council.'}
+      ]
+    },
+    { id:'tutoring', name:'Tutoring Program (CICSTEM Upgrade)', icon:'cap', status:st('SLOTS AVAILABLE — 4 LEFT','positive'), kind:'slots',
+      blurb:'Free peer tutoring by CICSTEM Upgrade volunteer tutors — pick a subject to see open slots.',
+      summary:{title:'Tutoring Sessions', status:st('4 SLOTS AVAILABLE','positive'), sub:'Choose a subject below to reserve a session.', action:'Reserve Tutoring Slot', info:'Free peer tutoring by CICSTEM Upgrade volunteer tutors, using shared learning materials and session logs.'},
+      slots:[
+        {name:'Programming Fundamentals', sub:'Volunteer-led session', status:st('2 SLOTS LEFT','positive'), action:'Reserve', info:'One-on-one or small group session with a volunteer tutor.'},
+        {name:'Database Systems', sub:'Volunteer-led session', status:st('FULL','unavailable'), next:'Aug 29', queue:'6 students waiting', action:'Join Queue', info:'All slots for this subject are currently taken.'},
+        {name:'Web Development', sub:'Volunteer-led session', status:st('2 SLOTS LEFT','positive'), action:'Reserve', info:'One-on-one or small group session with a volunteer tutor.'},
+        {name:'Data Structures & Algorithms', sub:'Volunteer-led session', status:st('FULL','unavailable'), next:'Aug 30', action:'Join Queue', info:'All slots for this subject are currently taken.'}
+      ]
+    },
+    { id:'contest', name:'Academic Contest Support', icon:'trophy', status:st('APPLICATIONS OPEN','positive'), kind:'application',
+      blurb:'Support for students joining recognized academic or programming contests.',
+      summary:{title:'Academic Contest Support', status:st('APPLICATIONS OPEN','positive'), sub:'Limited assistance available for registration fees, materials, and coaching sessions.', action:'Request Support', info:'Assistance may include registration fee subsidy, review materials, or coaching sessions, subject to available slots and contest eligibility.'}
+    },
+    { id:'sim', name:'Globe SIM', icon:'sim', status:st('LIMITED — 2 LEFT','attention'), kind:'items',
+      blurb:'Globe SIM cards and starter load for students who need mobile connectivity.',
+      items:[
+        {name:'Globe Prepaid SIM', sub:'Available: 8 left', status:st('8 LEFT','positive'), action:'Request', info:'Standard prepaid SIM, ready for load.'},
+        {name:'Globe SIM with Starter Load', sub:'Available: 2 left', status:st('2 LEFT','attention'), action:'Request', info:'Prepaid SIM bundled with a small starter data load.'},
+        {name:'Globe SIM Registration Kit', sub:'Available: 0 left', status:st('OUT OF STOCK','unavailable'), next:'TBA', action:'Notify Me', info:'Includes the SIM registration form and requirements checklist.'}
+      ]
+    },
+    { id:'drrm', name:'DRRM-Related Assistance', icon:'shield', status:st('LOW STOCK','attention'), kind:'items',
+      blurb:'Emergency and disaster-preparedness resources for the CICS community.',
+      items:[
+        {name:'Emergency Kit', sub:'Available: 4 left', status:st('4 LEFT','positive'), action:'Request', info:'Basic emergency kit with essentials for short-term use.'},
+        {name:'First-Aid Supplies', sub:'Available: 2 left', status:st('2 LEFT','attention'), action:'Request', info:'Bandages, antiseptic, and basic first-aid materials.'},
+        {name:'Flashlight', sub:'Available: 0 left', status:st('OUT OF STOCK','unavailable'), next:'Aug 30', action:'Notify Me', info:'Battery-powered flashlights for emergency use.'},
+        {name:'Whistle', sub:'Available: 10 left', status:st('10 LEFT','positive'), action:'Request', info:'Signal whistle for emergencies or drills.'},
+        {name:'Emergency Contact Sheet', sub:'Printed on request', status:st('AVAILABLE','positive'), action:'Request', info:'Quick-reference sheet of campus and barangay emergency contacts.'}
+      ]
+    },
+    { id:'donation', name:'Donation Drive', icon:'heart', status:st('AVAILABLE','positive'), kind:'items', donated:true,
+      blurb:'Community-donated resources — availability depends on ongoing contributions, not standard restocking.',
+      items:[
+        {name:'Books', sub:'Available: 12 left', status:st('12 AVAILABLE','positive'), action:'Request', info:'Donated textbooks and references, subjects vary.'},
+        {name:'School Supplies', sub:'Available: 8 left', status:st('8 AVAILABLE','positive'), action:'Request', info:'Assorted donated school supplies.'},
+        {name:'Clothing', sub:'Available: 5 left', status:st('5 AVAILABLE','positive'), action:'Request', info:'Gently used clothing donated by the CICS community.'}
+      ]
+    },
+    { id:'feedback-referral', name:'Feedback & Referral Mechanism', icon:'chat', status:st('ALWAYS AVAILABLE','informational'), kind:'links',
+      blurb:'Not a physical inventory — a direct line to CICS offices and student support.',
+      links:[
+        {label:'Submit a Concern', sub:'Report a concern to the right CICS office', action:'submit'},
+        {label:'Request a Referral', sub:'Ask to be referred to a support office or program', action:'referral'},
+        {label:'Track Existing Concern', sub:'Check the status of a concern you already sent', action:'track'}
+      ]
+    }
   ];
-  const invGrid = document.getElementById('invGrid');
-  inventory.forEach(item=>{
-    const tile = document.createElement('button');
-    tile.className = 'inv-tile';
-    tile.innerHTML = `<div class="inv-icon" style="background:linear-gradient(135deg,${item.grad[0]},${item.grad[1]})"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">${item.icon}</svg></div><div class="inv-name">${item.name}</div>`;
-    tile.addEventListener('click', ()=> showToast(item.name + ' — this screen isn\u2019t built yet.'));
-    invGrid.appendChild(tile);
+
+  function pillHtml(status){
+    return `<span class="inv-status ${status.type}">${status.label}</span>`;
+  }
+  function invIconHtml(icon, i){
+    const grad = INV_GRAD[i % INV_GRAD.length];
+    return `<div class="inv-cat-icon" style="background:linear-gradient(135deg,${grad[0]},${grad[1]})"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">${INV_ICON[icon]}</svg></div>`;
+  }
+
+  /* ---- Inventory: category list ---- */
+  const invCatList = document.getElementById('invCatList');
+  inventoryCategories.forEach((cat, i)=>{
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'inv-cat-row';
+    row.innerHTML = `${invIconHtml(cat.icon, i)}
+      <span class="inv-cat-text"><strong>${cat.name}</strong>${pillHtml(cat.status)}</span>
+      <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 6l6 6-6 6"/></svg>`;
+    row.addEventListener('click', ()=> openCategoryDetail(cat));
+    invCatList.appendChild(row);
+  });
+
+  /* ---- Category detail: renders items / slots / application / links depending on cat.kind ---- */
+  const categoryDetailView = document.getElementById('categoryDetailView');
+  const itemDetailView = document.getElementById('itemDetailView');
+  let activeCategory = null;
+
+  function itemCardHtml(item){
+    const nextLine = item.next ? `<div class="inv-item-next">Next available: ${item.next}</div>` : (item.queue ? `<div class="inv-item-next">${item.queue}</div>` : '');
+    return `<button type="button" class="inv-item-card" data-item="${item.name}">
+      <div class="inv-item-name">${item.name}</div>
+      <div class="inv-item-sub">${item.sub || ''}</div>
+      <div class="inv-item-foot">${pillHtml(item.status)}<span class="inv-item-cta">${item.action} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      ${nextLine}
+    </button>`;
+  }
+  function itemListHtml(items){
+    return `<div class="inv-item-list">${items.map(itemCardHtml).join('')}</div>`;
+  }
+  function wireItemCards(container, items, cat){
+    container.querySelectorAll('.inv-item-card').forEach((el, i)=>{
+      el.addEventListener('click', ()=> openItemDetail(items[i], cat));
+    });
+  }
+  function summaryCardHtml(summary){
+    return `<button type="button" class="inv-summary-card">
+      <div class="inv-summary-title">${summary.title}</div>
+      ${pillHtml(summary.status)}
+      <div class="inv-summary-sub">${summary.sub}</div>
+      <div class="inv-summary-cta">${summary.action} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    </button>`;
+  }
+
+  function openCategoryDetail(cat){
+    activeCategory = cat;
+    document.getElementById('categoryDetailTitle').textContent = cat.name;
+    const body = document.getElementById('categoryDetailBody');
+    let html = `<p class="fb-intro">${cat.blurb}</p>`;
+    if (cat.donated){
+      html += `<div class="inv-donated-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">${INV_ICON.heart}</svg> Community-donated resources</div>`;
+    }
+    if (cat.kind === 'items'){
+      html += itemListHtml(cat.items);
+    } else if (cat.kind === 'application'){
+      html += summaryCardHtml(cat.summary);
+    } else if (cat.kind === 'slots'){
+      html += `<div id="cdSummarySlot"></div>`;
+      if (cat.materials){
+        html += `<div class="inv-section-label">Materials on hand</div>${itemListHtml(cat.materials)}`;
+      }
+      if (cat.slots){
+        html += `<div class="inv-section-label">Choose a subject</div>${itemListHtml(cat.slots)}`;
+      }
+    } else if (cat.kind === 'links'){
+      html += `<div class="inv-links-list">${cat.links.map(l=>
+        `<button type="button" class="inv-link-row" data-action="${l.action}">
+          <span class="inv-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${INV_ICON.chat}</svg></span>
+          <span class="inv-link-text"><strong>${l.label}</strong><small>${l.sub}</small></span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 6l6 6-6 6"/></svg>
+        </button>`).join('')}</div>`;
+    }
+    html += `<div class="inv-proto-note">Sample availability — updates in real time in the live system.</div>`;
+    body.innerHTML = html;
+
+    if (cat.kind === 'slots'){
+      document.getElementById('cdSummarySlot').innerHTML = summaryCardHtml(cat.summary);
+      body.querySelector('.inv-summary-card').addEventListener('click', ()=> openItemDetail(Object.assign({name:cat.summary.title, sub:cat.summary.sub}, cat.summary), cat));
+      if (cat.materials) wireItemCards([...body.querySelectorAll('.inv-item-list')][0], cat.materials, cat);
+      if (cat.slots) wireItemCards([...body.querySelectorAll('.inv-item-list')][cat.materials ? 1 : 0], cat.slots, cat);
+    } else if (cat.kind === 'items'){
+      wireItemCards(body.querySelector('.inv-item-list'), cat.items, cat);
+    } else if (cat.kind === 'application'){
+      body.querySelector('.inv-summary-card').addEventListener('click', ()=> openItemDetail(Object.assign({name:cat.summary.title, sub:cat.summary.sub}, cat.summary), cat));
+    } else if (cat.kind === 'links'){
+      body.querySelectorAll('.inv-link-row').forEach(row=>{
+        row.addEventListener('click', ()=>{
+          const action = row.dataset.action;
+          if (action === 'submit'){ closeCategoryDetail(); closeInventory(); openFeedback(); }
+          else { showToast(row.querySelector('strong').textContent + " — this screen isn't built yet."); }
+        });
+      });
+    }
+
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    inventoryView.classList.remove('active');
+    categoryDetailView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(categoryDetailView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeCategoryDetail(){
+    categoryDetailView.classList.remove('active');
+    inventoryView.classList.add('active');
+  }
+  document.getElementById('categoryDetailBack').addEventListener('click', closeCategoryDetail);
+
+  /* ---- Item / slot detail ---- */
+  function openItemDetail(item, cat){
+    document.getElementById('itemDetailTitle').textContent = item.name;
+    const rows = [];
+    rows.push(`<div class="event-detail-row"><span class="k">Status</span><span class="v">${item.status.label}</span></div>`);
+    if (item.sub) rows.push(`<div class="event-detail-row"><span class="k">Quantity / Slots</span><span class="v">${item.sub}</span></div>`);
+    if (item.queue) rows.push(`<div class="event-detail-row"><span class="k">Current queue</span><span class="v">${item.queue}</span></div>`);
+    if (item.next) rows.push(`<div class="event-detail-row"><span class="k">Next availability</span><span class="v">${item.next}</span></div>`);
+
+    let note = '';
+    if (item.status.type === 'unavailable'){
+      const isService = cat.kind === 'slots' || cat.kind === 'application';
+      note = `<div class="fb-routing">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="7.5" x2="12" y2="7.51"/></svg>
+        <span>${isService
+          ? 'No slots available right now. You can check back later or view the next available schedule.'
+          : 'Currently unavailable. You can check back later — availability will be updated when items are returned or new stock becomes available.'}</span>
+      </div>`;
+    }
+
+    document.getElementById('itemDetailBody').innerHTML = `
+      <span class="inv-status ${item.status.type}" style="margin-bottom:12px;">${item.status.label}</span>
+      <p class="fb-intro">${item.info || ''}</p>
+      <div class="event-detail-list">${rows.join('')}</div>
+      ${note}
+      <button type="button" class="btn-primary" id="itemDetailCta" style="margin-top:6px;">${item.action}</button>
+      <div class="inv-proto-note">Sample availability — updates in real time in the live system.</div>
+    `;
+    document.getElementById('itemDetailCta').addEventListener('click', ()=> invPerformAction(item));
+
+    document.getElementById('homeView').style.display = 'none';
+    categoryDetailView.classList.remove('active');
+    itemDetailView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(itemDetailView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeItemDetail(){
+    itemDetailView.classList.remove('active');
+    categoryDetailView.classList.add('active');
+  }
+  document.getElementById('itemDetailBack').addEventListener('click', closeItemDetail);
+
+  function invPerformAction(item){
+    const msgs = {
+      Borrow: "Borrow request sent for " + item.name + " — pick it up at the CICS help desk.",
+      Request: "Request sent for " + item.name + " — you'll be notified once it's ready for pickup.",
+      Reserve: item.name + " reserved — you'll get a reminder before your slot.",
+      'Reserve Printing Slot':'Printing slot reserved — see you at 2:30 PM.',
+      'Reserve Binding Slot':'Binding slot reserved — bring your printed manuscript.',
+      'Reserve Tutoring Slot':'Tutoring slot reserved — a volunteer tutor will confirm shortly.',
+      'Join Queue': "Added to the queue for " + item.name + " — you'll be notified when a slot opens.",
+      'Notify Me': "You'll be notified when " + item.name + " is available again.",
+      'Request Support':'Contest support request sent — the CICS Student Council will follow up.',
+      Access: "Opening " + item.name + " — this screen isn't built yet."
+    };
+    showToast(msgs[item.action] || (item.action + ' — this screen isn’t built yet.'), 'success');
+  }
+
+  /* -- FAQs -- */
+  const faqs = [
+    {q:'What is aCICStance Corner?', a:'A CICS pantry-style program that provides free printing, WiFi access, hygiene kits, school supplies, and Globe SIM cards to students who need them.'},
+    {q:'How do I earn aCICST Points?', a:'You earn points automatically for things like completing a printing request, claiming WiFi access, or referring a classmate. See the full list under Rewards → How to Earn.'},
+    {q:'How do I redeem my points?', a:'10 pts = ₱1. Go to the Rewards tab and open Redeem Points to see what’s available.'},
+    {q:'How do I check my request status?', a:'Open the Inbox tab to see Now Serving and your ticket’s queue position, plus your full transaction history.'},
+    {q:'Where can I see current inventory?', a:'Home → Quick Access → Inventory shows what’s available to borrow or claim right now.'},
+    {q:'Who do I contact with a concern?', a:'Profile → Feedback & Referral routes your message straight to the right CICS office.'}
+  ];
+  const faqList = document.getElementById('faqList');
+  faqs.forEach(item=>{
+    const row = document.createElement('div');
+    row.className = 'faq-item';
+    row.innerHTML = `
+      <button type="button" class="faq-q" aria-expanded="false">
+        <span>${item.q}</span>
+        <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div class="faq-a"><p>${item.a}</p></div>`;
+    const btn = row.querySelector('.faq-q');
+    const answer = row.querySelector('.faq-a');
+    btn.addEventListener('click', ()=>{
+      const open = answer.style.maxHeight !== '' && answer.style.maxHeight !== '0px';
+      answer.style.maxHeight = open ? '0px' : answer.scrollHeight + 'px';
+      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+    faqList.appendChild(row);
   });
 
   const events = [
-    {name:'Freshie Week', badge:'Campus Event', desc:'Bulk printing and supply requests open for org booths.'},
-    {name:'Social Work Week', badge:'Campus Event', desc:'Donation drives and volunteer sign-ups around campus.'},
-    {name:'CICS Week', badge:'Example', desc:'Department-wide activities — placeholder until scheduled.'}
+    {name:'Freshie Week', badge:'Campus Event', desc:'Bulk printing and supply requests open for org booths.', date:'DATE TBA', time:'Time TBA', location:'Location TBA'},
+    {name:'Social Work Week', badge:'Community Event', desc:'Donation drives and volunteer sign-ups around campus.', date:'DATE TBA', time:'Time TBA', location:'Location TBA'},
+    {name:'CICS Week', badge:'Campus Event', desc:'Department-wide activities and student events for CICS students.', date:'DATE TBA', time:'Time TBA', location:'Location TBA'}
   ];
+  function buildEventCard(ev, full){
+    const card = document.createElement('button');
+    card.className = 'event-card' + (full ? ' full' : '');
+    card.innerHTML = `<div class="event-image"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16.5l-5.5-5-9.5 8.5"/></svg></div>
+      <div class="event-body">
+        <span class="event-badge">${ev.badge}</span>
+        <div class="event-name">${ev.name}</div><div class="event-desc">${ev.desc}</div>
+        <div class="event-foot"><span class="event-date">${ev.date}</span>
+          <span class="event-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </div>`;
+    return card;
+  }
   const eventsRow = document.getElementById('eventsRow');
   events.forEach(ev=>{
-    const card = document.createElement('button');
-    card.className = 'event-card';
-    card.innerHTML = `<span class="event-badge">${ev.badge}</span>
-      <div class="event-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
-      <div class="event-name">${ev.name}</div><div class="event-desc">${ev.desc}</div>`;
-    card.addEventListener('click', ()=> showToast(ev.name + ' — event details are placeholder for now.'));
+    const card = buildEventCard(ev, false);
+    card.addEventListener('click', ()=> openEventDetail(ev, false));
     eventsRow.appendChild(card);
   });
 
-  /* ---------- the real hand-off: Onboarding -> Home (Inventory lives inside Home's scroll) ---------- */
+  /* ================= CHECK THIS OUT — All Events + Event Detail ================= */
+  let eventDetailReturnTo = 'home';
+  const eventsListView = document.getElementById('eventsListView');
+  const eventDetailView = document.getElementById('eventDetailView');
+  function openEventDetail(ev, fromList){
+    eventDetailReturnTo = fromList ? 'eventsList' : 'home';
+    document.getElementById('eventDetailTitle').textContent = ev.name;
+    document.getElementById('eventDetailBadge').textContent = ev.badge;
+    document.getElementById('eventDetailDesc').textContent = ev.desc;
+    document.getElementById('eventDetailDate').textContent = ev.date;
+    document.getElementById('eventDetailTime').textContent = ev.time;
+    document.getElementById('eventDetailLocation').textContent = ev.location;
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    eventsListView.classList.remove('active');
+    eventDetailView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(eventDetailView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeEventDetail(){
+    eventDetailView.classList.remove('active');
+    if (eventDetailReturnTo === 'eventsList'){
+      eventsListView.classList.add('active');
+    } else {
+      document.getElementById('bottomNav').style.display = 'flex';
+      showShellView('homeView','navHome');
+    }
+  }
+  document.getElementById('eventDetailBack').addEventListener('click', closeEventDetail);
+
+  function openEventsList(){
+    const body = document.getElementById('eventsListBody');
+    if (!body.childElementCount){
+      events.forEach(ev=>{
+        const card = buildEventCard(ev, true);
+        card.addEventListener('click', ()=> openEventDetail(ev, true));
+        body.appendChild(card);
+      });
+    }
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('notificationsView').classList.remove('active');
+    document.getElementById('rewardsView').classList.remove('active');
+    document.getElementById('profileView').classList.remove('active');
+    eventsListView.classList.add('active');
+    document.getElementById('bottomNav').style.display = 'none';
+    if (!reduceMotion && window.gsap){
+      gsap.fromTo(eventsListView, {opacity:0, y:10}, {opacity:1, y:0, duration:.35, ease:'power2.out'});
+    }
+  }
+  function closeEventsList(){
+    eventsListView.classList.remove('active');
+    document.getElementById('bottomNav').style.display = 'flex';
+    showShellView('homeView','navHome');
+  }
+  document.getElementById('eventsViewMoreBtn').addEventListener('click', openEventsList);
+  document.getElementById('eventsListBack').addEventListener('click', closeEventsList);
+
+  /* ---------- the real hand-off: Onboarding -> Home (Quick Access + Services live in Home's scroll; Inventory is a drill-down now) ---------- */
   function enterHome(){
     document.getElementById('onboardingView').classList.remove('active');
     document.getElementById('homeTopStrip').style.display = 'flex';
     document.getElementById('homeView').style.display = 'block';
     document.getElementById('bottomNav').style.display = 'flex';
 
-    if (!reduceMotion){
+    if (!reduceMotion && window.gsap){
       gsap.to('#ambient', {opacity:0, duration:.5, onComplete(){document.getElementById('ambient').style.display='none';}});
-      gsap.set(['#pointsCard','#quickSelect','.section-header','.service-card','.inv-tile','.event-card','#homeTopStrip','#bottomNav'], {opacity:0});
+      gsap.set(['#pointsCard','.section-header','.qa-card','.service-card','.event-card','#homeTopStrip','#bottomNav'], {opacity:0});
       const tl = gsap.timeline({defaults:{ease:'power3.out'}});
       tl.fromTo('#homeTopStrip', {y:-8}, {opacity:1,y:0,duration:.35})
         .fromTo('#pointsCard', {y:14}, {opacity:1,y:0,duration:.5}, '-=.1')
-        .fromTo('#quickSelect', {y:10}, {opacity:1,y:0,duration:.4}, '-=.25')
-        .fromTo('.section-header', {y:6}, {opacity:1,y:0,duration:.3,stagger:.08}, '-=.15')
-        .fromTo('.service-card', {x:24}, {opacity:1,x:0,duration:.45,stagger:.06}, '-=.6')
-        .fromTo('.inv-tile', {y:14}, {opacity:1,y:0,duration:.4,stagger:.05}, '-=.2')
+        .fromTo('.section-header', {y:6}, {opacity:1,y:0,duration:.3,stagger:.08}, '-=.25')
+        .fromTo('.qa-card', {y:14}, {opacity:1,y:0,duration:.4,stagger:.05}, '-=.2')
+        .fromTo('.service-card', {x:24}, {opacity:1,x:0,duration:.45,stagger:.06}, '-=.2')
         .fromTo('.event-card', {x:20}, {opacity:1,x:0,duration:.4,stagger:.06}, '-=.2')
         .fromTo('#bottomNav', {y:16}, {opacity:1,y:0,duration:.4}, '-=.3');
     } else {
