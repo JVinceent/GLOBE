@@ -85,6 +85,13 @@ async function main() {
   await page.waitForTimeout(200);
   await frame.screenshot({ path: path.join(outDir, 'profile.png') });
 
+  // State 11: All Services directory, reached from Home's "View More Services".
+  await page.locator('#navHome').click();
+  await page.waitForTimeout(150);
+  await page.locator('#viewMoreServicesBtn').click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'services-directory.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

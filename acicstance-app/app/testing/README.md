@@ -40,10 +40,11 @@ Reference states: `splash.png`, `auth.png` (Phase 0), `onboarding-0/1/2.png`
 `enterOnboarding()`), `home.png` (Phase 4, reached by finishing onboarding via
 Get Started), `inbox.png`/`inbox-expanded.png` (Phase 5, reached via the
 Inbox tab, the second capture after tapping "View all"), `rewards.png`
-(Phase 6, reached via the Rewards tab), and `profile.png` (Phase 7, reached
+(Phase 6, reached via the Rewards tab), `profile.png` (Phase 7, reached
 via the Profile tab — both captures walk the flow as a guest, so `currentUser`
 is `{name:'Guest', guest:true}` at capture time in both the source and the
-candidate).
+candidate), and `services-directory.png` (Phase 8, reached via Home's "View
+More Services" link).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -186,12 +187,39 @@ candidate).
   `#profileLogout` button doesn't have (unlike every other actionable
   `.profile-row`) — fixed by passing `trailing={null}` explicitly.
 
+- **Phase 8 (Services Directory)**: `candidates/services-directory.png` vs
+  `references/services-directory.png` -> **~11% mismatch, EXPECTED — same
+  top-strip/status-bar gap as every other tab-reachable screen**. All 7
+  services render in source order with matching names, descriptions, and
+  per-service gradient icon tiles (confirmed by direct comparison, not just
+  the percentage). Functional checks: tapping "Free Printing" reaches the
+  exact same `Printing` placeholder route the Home carousel card reaches;
+  tapping "Student-to-Student Tutoring" (the one service with no `route`)
+  fires the exact stub toast (`services[i].name + '— this screen isn't built
+  yet.'`, source's own missing-space-before-the-dash text preserved
+  verbatim); the back button returns to Home; a service opened from the
+  directory pushes on top of the directory (so its own back button returns
+  to the directory, not Home) rather than replacing it — a stack-based
+  translation of the source's flat view-swap model, consistent with how
+  Home's carousel taps already worked pre-Phase-8.
+  **Same-destination verification** (Migration.md's critical requirement for
+  this phase): `openServiceByIndex()` (~line 1887) is ONE function the
+  source calls identically from both entry points; this migration mirrors
+  that structure exactly rather than just visually matching it — Home.tsx's
+  previously-inlined routing switch (flagged with a comment during Phase 4
+  for this exact extraction) was pulled out into
+  `app/navigation/openService.ts` this phase, and both `HomeScreen` and the
+  new `ServicesDirectoryScreen` call that single implementation, so the two
+  entry points cannot structurally drift apart. Re-verified Home's own
+  carousel taps still route correctly after the extraction (Reviewer Hub ->
+  `ReviewerHub`, 0 console errors).
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
-slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile by
-waiting on `document.title` (NavigationContainer sets it to the focused route
-name) and text-based taps. Extend it the same way as later phases add more
-reachable real screens; a `linking` config on `NavigationContainer` would let
-it jump straight to a route instead, if that
+slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile ->
+Home -> Services Directory by waiting on `document.title` (NavigationContainer
+sets it to the focused route name) and text-based taps. Extend it the same
+way as later phases add more reachable real screens; a `linking` config on
+`NavigationContainer` would let it jump straight to a route instead, if that
 becomes worth the setup.
 
 ## Known discrepancy carried from Phase 2 (not fixed here, out of Phase 3's scope)

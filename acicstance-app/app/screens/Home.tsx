@@ -7,12 +7,12 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../theme';
 import { Screen } from '../components/Screen';
 import { SectionHeader } from '../components/SectionHeader';
-import { showToast } from '../state/toastStore';
 import { services } from '../data/fixtures/services';
 import { events } from '../data/fixtures/events';
 import { redeemOptions, userPoints } from '../data/fixtures/rewards';
 import type { EventItem } from '../data/types';
 import type { RootStackParamList, TabParamList } from '../navigation/types';
+import { openService } from '../navigation/openService';
 import { Reveal } from './home/Reveal';
 import { PointsCard } from './home/PointsCard';
 import { QuickAccess } from './home/QuickAccess';
@@ -44,35 +44,10 @@ export function HomeScreen() {
   const goToRewards = () => navigation.navigate('Rewards');
 
   // Ports `openServiceByIndex()` (~line 1887): shared by the carousel AND the
-  // All Services directory (Phase 8) — same index, same destination, per
-  // Migration.md Phase 8's "same destination from either entry point" rule.
-  const openService = (index: number) => {
-    const service = services[index];
-    if (!service.route) {
-      showToast(`${service.name}— this screen isn’t built yet.`);
-      return;
-    }
-    switch (service.route) {
-      case 'printing':
-        navigation.navigate('Printing');
-        return;
-      case 'schoolSupplies':
-        navigation.navigate('SchoolSupplies');
-        return;
-      case 'hygiene':
-        navigation.navigate('Hygiene', { fromHome: true });
-        return;
-      case 'reviewerHub':
-        navigation.navigate('ReviewerHub', { fromHome: true });
-        return;
-      case 'academicContest':
-        navigation.navigate('AcademicContest', { fromHome: true });
-        return;
-      case 'drrm':
-        navigation.navigate('Drrm', { fromHome: true });
-        return;
-    }
-  };
+  // All Services directory (Phase 8, `app/navigation/openService.ts`) — same
+  // index, same destination, per Migration.md Phase 8's "same destination
+  // from either entry point" rule.
+  const openServiceAtIndex = (index: number) => openService(navigation, services[index]);
 
   const openEvent = (event: EventItem) => navigation.navigate('EventDetail', { eventId: event.id });
 
@@ -111,7 +86,7 @@ export function HomeScreen() {
         />
       </Reveal>
       <Reveal fromX={24} delay={340}>
-        <ServicesCarousel services={services} onOpen={openService} />
+        <ServicesCarousel services={services} onOpen={openServiceAtIndex} />
       </Reveal>
 
       <Reveal fromX={20} delay={380}>

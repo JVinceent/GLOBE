@@ -74,6 +74,13 @@ async function main() {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, 'profile.png') });
 
+  // Profile -> Home tab -> All Services directory ("View More Services").
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.waitForTimeout(150);
+  await page.getByText('View More Services', { exact: true }).click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'services-directory.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }
