@@ -81,6 +81,13 @@ async function main() {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, 'services-directory.png') });
 
+  // Back to Home -> Inventory (Quick Access tile).
+  await page.getByLabel('Back to Home').click();
+  await page.waitForTimeout(150);
+  await page.getByText('Inventory', { exact: true }).click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'inventory.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }

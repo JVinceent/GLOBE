@@ -43,8 +43,9 @@ Inbox tab, the second capture after tapping "View all"), `rewards.png`
 (Phase 6, reached via the Rewards tab), `profile.png` (Phase 7, reached
 via the Profile tab — both captures walk the flow as a guest, so `currentUser`
 is `{name:'Guest', guest:true}` at capture time in both the source and the
-candidate), and `services-directory.png` (Phase 8, reached via Home's "View
-More Services" link).
+candidate), `services-directory.png` (Phase 8, reached via Home's "View
+More Services" link), and `inventory.png` (Phase 9, reached via Home's Quick
+Access "Inventory" tile).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -214,12 +215,41 @@ More Services" link).
   carousel taps still route correctly after the extraction (Reviewer Hub ->
   `ReviewerHub`, 0 console errors).
 
+- **Phase 9 (Inventory Root)**: `candidates/inventory.png` vs
+  `references/inventory.png` -> **~10% mismatch, EXPECTED — the smallest of
+  any tab-reachable screen so far**, same already-documented top-strip gap;
+  every one of the 14 `inventoryCategories` rows matches exactly (icon glyph,
+  per-row gradient — cycled through the same 4-pair palette as the source's
+  `INV_GRAD`, not tied to any specific category — name, and status pill
+  label/color), as does the intro copy, the info banner, and the "Sample
+  availability..." disclaimer. Functional checks: a plain category (WiFi)
+  correctly reaches the (still Phase-10-placeholder) `CategoryDetail` route
+  with its `categoryId`; the 4 categories the source special-cases
+  (`hygiene-granting`, `reviewer`, `contest`, `drrm`, ~line 3301-3304) each
+  correctly reach their own existing service screen instead (`Hygiene`,
+  `ReviewerHub`, `AcademicContest`, `Drrm` — the same destinations Home/the
+  Services Directory reach for those services) with `fromHome: false` rather
+  than `true`, matching the source's `openHygieneGranting(false)` etc.
+  exactly (`fromHome` is that destination's OWN back-button target, not a
+  "which button was tapped" flag — see the doc comment in
+  `app/screens/Inventory.tsx`); the back button returns to Home; re-verified
+  in dark mode (via Profile's real toggle) with 0 console errors throughout.
+  **Status-type coverage**: the shared `StatusPill` (positive/attention/
+  unavailable/informational) is unchanged and already generic — this
+  screen's own category rows exercise positive, attention, and informational
+  (matching the source's `inventoryCategories` exactly: zero of its 14
+  categories carry an `unavailable` status at the row level, not a migration
+  gap), while `unavailable` appears throughout the same fixture's nested
+  `items`/`slots`/`materials` arrays (e.g. wifi's "Globe 5G Connectivity
+  Voucher" -> `OUT OF STOCK`), which Phase 10's Category Detail will render.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
 slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile ->
-Home -> Services Directory by waiting on `document.title` (NavigationContainer
-sets it to the focused route name) and text-based taps. Extend it the same
-way as later phases add more reachable real screens; a `linking` config on
-`NavigationContainer` would let it jump straight to a route instead, if that
+Home -> Services Directory -> Home -> Inventory by waiting on
+`document.title` (NavigationContainer sets it to the focused route name) and
+text-based taps. Extend it the same way as later phases add more reachable
+real screens; a `linking` config on `NavigationContainer` would let it jump
+straight to a route instead, if that
 becomes worth the setup.
 
 ## Known discrepancy carried from Phase 2 (not fixed here, out of Phase 3's scope)

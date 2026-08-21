@@ -92,6 +92,17 @@ async function main() {
   await page.waitForTimeout(200);
   await frame.screenshot({ path: path.join(outDir, 'services-directory.png') });
 
+  // State 12: Inventory root, reached from Home's Quick Access "Inventory" tile.
+  // (Close the still-open Services Directory via its own back button first —
+  // it's a `.feedback-content` overlay independent of `showShellView()`, so
+  // jumping straight to `#navHome` while it's still `.active` would leave it
+  // visually stacked on top, not a real reachable state.)
+  await page.locator('#servicesDirectoryBack').click();
+  await page.waitForTimeout(150);
+  await page.locator('#qaInventoryBtn').click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'inventory.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }
