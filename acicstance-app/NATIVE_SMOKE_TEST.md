@@ -138,3 +138,52 @@ This does not close out the custom-native-build blocker above (Expo Go is
 not a substitute for proving a real dev-client/production build compiles) —
 but it does give Phase 4 a genuine, on-device functional and visual
 validation, which is what the checkpoint is for.
+
+---
+
+## Phase 7 native checkpoint (Android, via Expo Go) — ✅ PASS
+
+Migration.md schedules another native checkpoint at Phase 7. Same setup as
+Phase 4 (custom-native-build path still blocked by the machine-level
+NDK/CMake issue, out of scope; every dependency through Phase 7 is still a
+stock Expo SDK package — Phase 7 added no new native module):
+
+1. Booted the same `Small_Phone` AVD (API 33) fresh (`-no-snapshot-load`).
+2. `npx expo start --android` launched the project in the already-installed
+   Expo Go build.
+3. Interacted directly on-device via `adb shell input tap/swipe` +
+   `adb shell screencap` + `adb pull` (piping `screencap -p` straight through
+   PowerShell's `>` redirection corrupts the PNG — capture to `/sdcard/` and
+   `adb pull` instead), confirming, all on real Android:
+   - **Splash → Auth → Guest → Onboarding (all 3 slides, `Ambient` glow
+     intact) → Home**: unchanged from Phase 4, re-verified as part of this
+     phase's full flow.
+   - **Profile (new this phase)**: avatar/name/sub identity block, the
+     referral banner, both shortcut tiles, Personal Information/Support/
+     Settings row groups, and the "Log out" row's *missing* chevron (matching
+     the source's `#profileLogout` markup, unlike every other actionable row)
+     all render pixel-correct.
+   - **Dark Mode toggle — a real, functional toggle this phase, not a
+     temporary source-edit**: tapping it on-device instantly re-themed the
+     whole app (verified by re-screenshotting), the "Using the light/dark
+     theme" subtitle updated, and the toggle knob animated correctly; the
+     Push Notifications toggle stayed visibly muted (disabled) and static.
+   - **Log out**: tapping it cleared the session, showed the "Logged out."
+     toast, and returned to Auth — which rendered correctly still in dark
+     mode (confirming the theme preference persists independently of the
+     auth session, exactly as designed).
+   - **Full regression re-entry**: logged back in as Guest, walked
+     Onboarding again (correctly rendered in dark mode, `Ambient` glow
+     visible against the dark background), reached Home, then Rewards —
+     both rendered pixel-correct in dark mode, confirming no cross-phase
+     regression.
+   - `adb logcat -d --pid=<expo go pid>` filtered for
+     `Exception|FATAL|ERROR|error` across the entire session (Splash through
+     the second Home/Rewards visit) returned **zero matches** — no JS
+     exceptions, no native crashes.
+
+No bugs were found during this checkpoint itself — the two issues from this
+phase's own development (`Toggle`'s missing `aria-checked`, and `ProfileRow`'s
+default chevron showing on the Log out row) were both already caught and
+fixed during web validation before this device pass ran; this checkpoint
+exists to confirm the same fixes hold natively too, which they do.

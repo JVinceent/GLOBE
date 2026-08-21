@@ -39,8 +39,11 @@ Reference states: `splash.png`, `auth.png` (Phase 0), `onboarding-0/1/2.png`
 (Phase 3, reached via Guest — Guest/Log In/Sign Up all lead to the same
 `enterOnboarding()`), `home.png` (Phase 4, reached by finishing onboarding via
 Get Started), `inbox.png`/`inbox-expanded.png` (Phase 5, reached via the
-Inbox tab, the second capture after tapping "View all"), and `rewards.png`
-(Phase 6, reached via the Rewards tab).
+Inbox tab, the second capture after tapping "View all"), `rewards.png`
+(Phase 6, reached via the Rewards tab), and `profile.png` (Phase 7, reached
+via the Profile tab — both captures walk the flow as a guest, so `currentUser`
+is `{name:'Guest', guest:true}` at capture time in both the source and the
+candidate).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -148,12 +151,47 @@ Inbox tab, the second capture after tapping "View all"), and `rewards.png`
   patching `scrollTo` to log its calls rather than trusting the screenshot at
   a glance.
 
+- **Phase 7 (Profile)**: `candidates/profile.png` vs `references/profile.png`
+  -> **~9% mismatch, EXPECTED — same top-strip/status-bar gap as every other
+  tab screen, just a smaller percentage of the frame this time**. Profile's
+  content is a centered avatar block plus stacked cards rather than
+  Home/Rewards' full-bleed hero cards, so the same ~90px vertical offset from
+  the missing chrome accounts for a smaller share of total pixels — not a
+  different root cause, confirmed by direct comparison: "Hello, Guest", the
+  referral banner copy, both shortcut tiles ("1,240 pts"/"View Rewards",
+  "Transactions"/"See history"), every Personal Information/Support/Settings
+  row (including "Using the light theme" and the toggle states), and the
+  section header text all match exactly once the offset is subtracted.
+  Functional checks: the Dark Mode toggle is a REAL toggle this phase (not a
+  temporary source-edit) — verified flipping it live re-themes every mounted
+  screen (Home/Inbox spot-checked in dark mode with 0 console errors), and
+  its `aria-checked`/`aria-disabled` attributes update correctly (see the bug
+  note below); Personal details/Linked accounts/Language fire the exact stub
+  toast text; "Refer a classmate" fires the exact success toast; both
+  shortcut tiles route to the correct tab; "Feedback & Referral" correctly
+  reaches Phase 16's still-placeholder `FeedbackScreen` (entry point only,
+  per this phase's scope — the form itself is out of scope); Log out clears
+  `currentUser`, shows the exact "Logged out." toast, and returns to Auth
+  with no way back into the authenticated area (mirrors the source's
+  one-way `enterOnboarding()`/`enterHome()` hand-offs).
+- **Bug found and fixed during this phase's own testing**: the new `Toggle`
+  component initially rendered `role="switch"` with no `aria-checked`
+  attribute at all (confirmed via `outerHTML` inspection) — RN-web's
+  `Pressable` doesn't reliably reflect `accessibilityState.checked` as
+  `aria-checked` in this environment. Fixed by also passing the RN 0.71+
+  `aria-checked`/`aria-disabled` props directly (a native no-op, a real DOM
+  attribute on web) alongside `accessibilityState`, rather than relying on
+  one mapping alone. Also fixed: the "Log out" row initially rendered
+  `ProfileRow`'s default trailing chevron, which the source's
+  `#profileLogout` button doesn't have (unlike every other actionable
+  `.profile-row`) — fixed by passing `trailing={null}` explicitly.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
-slides) -> Home -> Inbox (collapsed then expanded) -> Rewards by waiting on
-`document.title` (NavigationContainer sets it to the focused route name) and
-text-based taps. Extend it the same way as later phases add more reachable
-real screens; a `linking` config on `NavigationContainer` would let it jump
-straight to a route instead, if that
+slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile by
+waiting on `document.title` (NavigationContainer sets it to the focused route
+name) and text-based taps. Extend it the same way as later phases add more
+reachable real screens; a `linking` config on `NavigationContainer` would let
+it jump straight to a route instead, if that
 becomes worth the setup.
 
 ## Known discrepancy carried from Phase 2 (not fixed here, out of Phase 3's scope)

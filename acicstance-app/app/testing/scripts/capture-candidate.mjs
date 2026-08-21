@@ -69,6 +69,11 @@ async function main() {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, 'rewards.png') });
 
+  // Rewards -> Profile tab.
+  await page.getByRole('button', { name: 'Profile', exact: true }).click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'profile.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }

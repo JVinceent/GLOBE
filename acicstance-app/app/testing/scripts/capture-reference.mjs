@@ -80,6 +80,11 @@ async function main() {
   await page.waitForTimeout(200);
   await frame.screenshot({ path: path.join(outDir, 'rewards.png') });
 
+  // State 10: profile (guest identity, shortcuts, settings incl. dark-mode toggle).
+  await page.locator('#navProfile').click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'profile.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

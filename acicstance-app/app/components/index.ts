@@ -12,3 +12,4 @@ export * from './Toast';
 export * from './EmptyState';
 export * from './ProfileRow';
 export * from './BottomTabBar';
+export * from './Toggle';
