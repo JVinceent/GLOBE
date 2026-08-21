@@ -187,3 +187,65 @@ phase's own development (`Toggle`'s missing `aria-checked`, and `ProfileRow`'s
 default chevron showing on the Log out row) were both already caught and
 fixed during web validation before this device pass ran; this checkpoint
 exists to confirm the same fixes hold natively too, which they do.
+
+---
+
+## Phase 10 native checkpoint (Android, via Expo Go) — ✅ PASS
+
+Migration.md schedules a native checkpoint at Phase 10. Same setup as
+Phases 4/7 (custom-native-build path still blocked, out of scope; no new
+native dependency this phase):
+
+1. Metro (both `--web` and `--android`) had been idle since Phase 7's
+   checkpoint; restarted both fresh for a clean bundle of Phases 8-10's
+   code. The already-running Expo Go instance held a stale socket to the
+   old Metro session and showed a "Cannot connect to Expo CLI" banner on
+   reconnect — force-stopping Expo Go
+   (`adb shell am force-stop host.exp.exponent`) and relaunching it via its
+   own deep link (`adb shell am start -a android.intent.action.VIEW -d
+   "exp://<lan-ip>:8081"`) cleared it. Noted for next time: prefer this
+   over leaving a long-idle Expo Go session and hoping it reconnects.
+2. Interacted on-device via `adb shell input tap/swipe` +
+   `adb shell screencap` + `adb pull` (screencap piped through PowerShell's
+   `>` corrupts the PNG — capture to `/sdcard/` and pull instead), covering
+   Splash -> Auth -> Guest -> Onboarding -> Home -> Inventory (Phase 9,
+   re-verified) -> Category Detail -> Item Detail (Phase 10, new), plus
+   Profile's dark-mode toggle and Log out (Phase 7, re-verified):
+   - **Category Detail (WiFi, `kind:'items'`)**: intro blurb, both item
+     cards (2 LEFT / OUT OF STOCK with "Next available: Aug 28"), and the
+     prototype note all render pixel-correct.
+   - **Item Detail (Globe 5G Connectivity Voucher, `unavailable`)**: status
+     pill, all three detail rows, the "Currently unavailable..." banner,
+     and the "Notify Me" CTA all render correctly; tapping the CTA fired
+     the exact toast — "You'll be notified when Globe 5G Connectivity
+     Voucher is available again." — confirmed on-device via screenshot.
+   - Incidental extra coverage from a couple of mistargeted taps (screen
+     coordinates shift between app states, unlike the source's fixed
+     `.phone-frame`): a second `slots`-kind category with `materials`
+     (School Essentials Borrowing) and a `positive`-status item's Item
+     Detail (Charger/Cable — Status/Quantity rows, "Borrow" CTA, correctly
+     NO unavailable banner) both rendered correctly too, unprompted.
+   - **Dark mode** (Profile's real toggle, Phase 7): re-verified across
+     Home, Inventory, Category Detail, and Item Detail — every screen
+     re-themed correctly and instantly.
+   - **Log out**: re-verified — cleared the session and returned to Auth
+     with the exact "Logged out." toast (triggered incidentally by a
+     mistargeted tap this run, and still correct).
+3. `adb logcat -d --pid=<expo go pid>` review: **zero** `FATAL` or
+   `AndroidRuntime` entries anywhere in the session. Two bursts of
+   `W/Reanimated: ... RetryableMountingLayerException: Unable to find
+   SurfaceMountingManager for tag: [N]` were found (each a few hundred
+   milliseconds long, tied to the Expo Go reload in step 1 and to one fast
+   back-navigation while a press-scale animation was still resolving) —
+   these are warning-level, self-described as "retryable" by React
+   Native's own exception name, and correspond to no visible glitch in any
+   screenshot taken immediately after; this is a known Reanimated +
+   Fabric + React Navigation timing interaction when a view unmounts
+   mid-animation, not something introduced by this phase's code (every
+   screen since Phase 4 uses the same Reanimated press-scale pattern) and
+   out of scope to chase down further here. Everything else in the log
+   (`OpenGLRenderer` format warnings, `expo-updates` disabled-in-dev
+   notice, `expo-screen-capture` permission warnings triggered by my own
+   `adb screencap` calls, Expo Go's own `TaskDescription`/
+   `ActivityManager` reflection probes) is pre-existing harness/emulator
+   noise unrelated to app code, matching Phase 4's checkpoint notes.

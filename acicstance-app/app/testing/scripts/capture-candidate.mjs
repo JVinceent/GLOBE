@@ -88,6 +88,18 @@ async function main() {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, 'inventory.png') });
 
+  // Category Detail — WiFi (kind:'items'). `.first()` since React Navigation
+  // keeps prior screens mounted (see app/testing/README.md's "Investigated,
+  // not a bug" note from Phase 5) — text matches can be non-unique.
+  await page.getByText('WiFi', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'category-detail.png') });
+
+  // Item Detail — Globe 5G Connectivity Voucher (status.type 'unavailable').
+  await page.getByText('Globe 5G Connectivity Voucher', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'item-detail.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }

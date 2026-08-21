@@ -103,6 +103,17 @@ async function main() {
   await page.waitForTimeout(200);
   await frame.screenshot({ path: path.join(outDir, 'inventory.png') });
 
+  // State 13: Category Detail — WiFi (kind:'items'), the first row in the list.
+  await frame.locator('.inv-cat-row').first().click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'category-detail.png') });
+
+  // State 14: Item Detail — the second item card (Globe 5G Connectivity
+  // Voucher, status.type 'unavailable' -> exercises the unavailable-note banner).
+  await frame.locator('.inv-item-card').nth(1).click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'item-detail.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

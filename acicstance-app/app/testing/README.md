@@ -44,8 +44,10 @@ Inbox tab, the second capture after tapping "View all"), `rewards.png`
 via the Profile tab — both captures walk the flow as a guest, so `currentUser`
 is `{name:'Guest', guest:true}` at capture time in both the source and the
 candidate), `services-directory.png` (Phase 8, reached via Home's "View
-More Services" link), and `inventory.png` (Phase 9, reached via Home's Quick
-Access "Inventory" tile).
+More Services" link), `inventory.png` (Phase 9, reached via Home's Quick
+Access "Inventory" tile), `category-detail.png` (Phase 10, WiFi — the first
+category row, `kind:'items'`), and `item-detail.png` (Phase 10, the Globe 5G
+Connectivity Voucher — the second item card, `status.type:'unavailable'`).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -243,12 +245,42 @@ Access "Inventory" tile).
   `items`/`slots`/`materials` arrays (e.g. wifi's "Globe 5G Connectivity
   Voucher" -> `OUT OF STOCK`), which Phase 10's Category Detail will render.
 
+- **Phase 10 (Inventory Category & Item Detail)**:
+  `candidates/category-detail.png` vs the new reference -> **~4% mismatch,
+  the lowest of any screen so far** (WiFi's category body is short — only 2
+  items — so the top-strip offset has little content below it left to shift);
+  `candidates/item-detail.png` -> **~15% mismatch, EXPECTED**, same
+  already-documented gap. Both match exactly once the offset is subtracted.
+  Every `kind` was exercised directly through the UI: `items` (WiFi — one
+  `positive`/`attention`-style item, one `unavailable` one with a `next`
+  date), `slots` with both a `materials` section (Thesis/Capstone Binding)
+  and a `slots` section (Tutoring Program — including "Database Systems",
+  `unavailable` with BOTH `queue` and `next` set, confirming Item Detail
+  shows both as independent rows while Category Detail's list-card "next
+  line" correctly shows only `next`, source's own next-over-queue priority),
+  a summary-only `slots` category with neither array (Printing Service), and
+  `links` (Feedback & Referral Mechanism — "Submit a Concern" correctly
+  reaches the `Feedback` placeholder, "Request a Referral" fires the exact
+  stub toast using the link's own label text). The `donated` tag (Donation
+  Drive) renders correctly. `application` (`contest`/Academic Contest
+  Support) is unreachable through the UI in BOTH the source and this
+  migration — Inventory's own list (Phase 9) special-cases that id straight
+  to its own service screen, exactly like `hygiene-granting`/`reviewer`/
+  `drrm` — verified instead by structural equivalence: `application` renders
+  through the exact same `SummaryCard`-only body already exercised live by
+  Printing Service (`slots`, summary-only), gated by a separate `kind`
+  check confirmed correct by `tsc`. Every action verb was tested end-to-end
+  against the source's exact toast text: Borrow, Request, Reserve, Reserve
+  Binding Slot, Join Queue, Notify Me — all fire with `'success'` type,
+  matching `invPerformAction()`'s `showToast(msg, 'success')` exactly.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
 slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile ->
-Home -> Services Directory -> Home -> Inventory by waiting on
-`document.title` (NavigationContainer sets it to the focused route name) and
-text-based taps. Extend it the same way as later phases add more reachable
-real screens; a `linking` config on `NavigationContainer` would let it jump
+Home -> Services Directory -> Home -> Inventory -> Category Detail -> Item
+Detail by waiting on `document.title` (NavigationContainer sets it to the
+focused route name) and text-based taps. Extend it the same way as later
+phases add more reachable real screens; a `linking` config on
+`NavigationContainer` would let it jump
 straight to a route instead, if that
 becomes worth the setup.
 
