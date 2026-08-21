@@ -1,0 +1,82 @@
+- generic [ref=e2]:
+  - generic [ref=e6]: 9:41
+  - generic [ref=e40]:
+    - img "aCICStance Corner" [ref=e41]
+    - generic [ref=e42]: aCICStance Corner
+  - generic [ref=e43]:
+    - generic [ref=e44]:
+      - generic [ref=e45]:
+        - generic [ref=e46]: aCICSt Points
+        - generic [ref=e47]: 1,240 pts
+      - button "Redeem →" [ref=e48] [cursor=pointer]
+    - generic [ref=e49]: Quick Access
+    - generic [ref=e51]:
+      - button "Inventory" [ref=e52] [cursor=pointer]
+      - button "Reward History" [ref=e58] [cursor=pointer]
+      - button "FAQs" [ref=e64] [cursor=pointer]
+    - generic [ref=e70]:
+      - generic [ref=e71]: Services
+      - button "View More Services" [ref=e72] [cursor=pointer]
+    - generic [ref=e75]:
+      - button "Free Printing Print your requirements at no extra cost — thesis pages, handouts, and more. Tap to open" [ref=e76] [cursor=pointer]:
+        - generic [ref=e80]: Free Printing
+        - generic [ref=e81]: Print your requirements at no extra cost — thesis pages, handouts, and more.
+        - generic [ref=e82]: Tap to open
+      - button "School Supplies Borrow or request everyday supplies when you’re caught without them. Tap to open" [ref=e85] [cursor=pointer]:
+        - generic [ref=e89]: School Supplies
+        - generic [ref=e90]: Borrow or request everyday supplies when you’re caught without them.
+        - generic [ref=e91]: Tap to open
+      - button "Hygiene Kits Basic hygiene essentials, available when you need them most. Tap to open" [ref=e94] [cursor=pointer]:
+        - generic [ref=e98]: Hygiene Kits
+        - generic [ref=e99]: Basic hygiene essentials, available when you need them most.
+        - generic [ref=e100]: Tap to open
+      - button "Reviewer Hub Shared reviewers and study materials passed down from past batches. Tap to open" [ref=e103] [cursor=pointer]:
+        - generic [ref=e108]: Reviewer Hub
+        - generic [ref=e109]: Shared reviewers and study materials passed down from past batches.
+        - generic [ref=e110]: Tap to open
+      - button "Student-to-Student Tutoring (CICSTEM Upgrade) Get paired with a fellow student for extra help in tough subjects. Tap to open" [ref=e113] [cursor=pointer]:
+        - generic [ref=e119]: Student-to-Student Tutoring (CICSTEM Upgrade)
+        - generic [ref=e120]: Get paired with a fellow student for extra help in tough subjects.
+        - generic [ref=e121]: Tap to open
+      - button "Academic Contest Support Limited financial support for students representing CICS in academic competitions. Tap to open" [ref=e124] [cursor=pointer]:
+        - generic [ref=e129]: Academic Contest Support
+        - generic [ref=e130]: Limited financial support for students representing CICS in academic competitions.
+        - generic [ref=e131]: Tap to open
+      - button "DRRM-related Assistance Support and resources tied to disaster preparedness and response. Tap to open" [ref=e134] [cursor=pointer]:
+        - generic [ref=e139]: DRRM-related Assistance
+        - generic [ref=e140]: Support and resources tied to disaster preparedness and response.
+        - generic [ref=e141]: Tap to open
+    - generic [ref=e152]:
+      - generic [ref=e153]:
+        - generic [ref=e154]: Check This Out
+        - button "View More" [ref=e155] [cursor=pointer]
+      - generic [ref=e158]:
+        - button "Class Suspension Announcement Class Suspension With continued heavy rainfall expected due to the storm, face-to-face classes are suspended in all levels tomorrow, August 20, 2026 (Thursday). Classes will shift to online learning. August 20, 2026" [ref=e159] [cursor=pointer]:
+          - img "Class Suspension" [ref=e161]
+          - generic [ref=e162]:
+            - generic [ref=e163]: Announcement
+            - generic [ref=e164]: Class Suspension
+            - generic [ref=e165]: With continued heavy rainfall expected due to the storm, face-to-face classes are suspended in all levels tomorrow, August 20, 2026 (Thursday). Classes will shift to online learning.
+            - generic [ref=e166]: August 20, 2026
+        - button "Opening of LIMA Campus BatStateU Opening of LIMA Campus Day One is officially done, Red Spartans. The campus came alive as players filled the halls, reconnected with familiar faces, met new ones, and settled into a new academic year. From the first login to the last moments of the day, every part of the experience became part of the story. The campaign has begun. What’s your next move? August 17, 2026" [ref=e171] [cursor=pointer]:
+          - img "Opening of LIMA Campus" [ref=e173]
+          - generic [ref=e174]:
+            - generic [ref=e175]: BatStateU
+            - generic [ref=e176]: Opening of LIMA Campus
+            - generic [ref=e177]: Day One is officially done, Red Spartans. The campus came alive as players filled the halls, reconnected with familiar faces, met new ones, and settled into a new academic year. From the first login to the last moments of the day, every part of the experience became part of the story. The campaign has begun. What’s your next move?
+            - generic [ref=e178]: August 17, 2026
+        - button "Globe Empowers Student Innovators Through Launchpad 2026 Globe Launch Pad Globe Empowers Student Innovators Through Launchpad 2026 Globe is strengthening its commitment to the youth and their innovation opportunities through Globe Launchpad 2026, a platform under the Globe Student Program that helps youth-led organizations turn bold ideas into real-world solutions. Bringing together 120 student leaders from 50 organizations nationwide, the program provides mentorship from Globe experts, live pitching opportunities, funding, and access to Globe 5G and AI-enabled tools to help participants create meaningful impact in their campuses and communities. August 4, 2026" [ref=e183] [cursor=pointer]:
+          - img "Globe Empowers Student Innovators Through Launchpad 2026" [ref=e185]
+          - generic [ref=e186]:
+            - generic [ref=e187]: Globe Launch Pad
+            - generic [ref=e188]: Globe Empowers Student Innovators Through Launchpad 2026
+            - generic [ref=e189]: Globe is strengthening its commitment to the youth and their innovation opportunities through Globe Launchpad 2026, a platform under the Globe Student Program that helps youth-led organizations turn bold ideas into real-world solutions. Bringing together 120 student leaders from 50 organizations nationwide, the program provides mentorship from Globe experts, live pitching opportunities, funding, and access to Globe 5G and AI-enabled tools to help participants create meaningful impact in their campuses and communities.
+            - generic [ref=e190]: August 4, 2026
+  - generic [ref=e195]:
+    - button "Home" [ref=e196] [cursor=pointer]
+    - button "Notifications" [ref=e200] [cursor=pointer]: Inbox
+    - button "Open aCICS services" [ref=e204] [cursor=pointer]
+    - button "Rewards" [ref=e205] [cursor=pointer]
+    - button "Profile" [ref=e210] [cursor=pointer]
+  - status:
+    - generic: Continuing as guest.
