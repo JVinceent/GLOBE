@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Candidate capture: Expo Web -> Playwright -> /candidates/*.png
 //
-// Phase 0 has no `linking` config wired up yet (nothing to deep-link to — every
-// route is a PlaceholderScreen), so this only captures whatever the app's initial
-// route renders (currently "Splash"). Once a phase migrates a real screen, extend
-// this script (or add a `linking` config to NavigationContainer) to target it by
-// route instead of relying on the initial screen.
+// Still no `linking` config (nothing to deep-link to for the routes that
+// remain PlaceholderScreens), so this walks the one real flow that exists so
+// far by waiting on the document title (NavigationContainer sets it to the
+// focused route's name): Splash -> (auto hand-off) -> Auth. Extend this as
+// later phases add more real, reachable screens.
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -26,8 +26,12 @@ async function main() {
   await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   // Let Metro finish hydrating / fonts settle before the shot.
   await page.waitForTimeout(1000);
-
   await page.screenshot({ path: path.join(outDir, 'splash.png') });
+
+  // Reduced motion -> Splash hands off at exactly 3000ms, no exit fade.
+  await page.waitForFunction(() => document.title === 'Auth', { timeout: 5000 });
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'auth.png') });
 
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);

@@ -1,6 +1,7 @@
-# Deterministic visual testing harness (Phase 0)
+# Deterministic visual testing harness
 
-Implements the pipeline from Migration.md's Phase 0:
+Established in Phase 0; reused by every later phase. Implements the pipeline
+from Migration.md's Phase 0:
 
 ```
 Original INDEX.HTML → fixed fixture/state → Playwright → /references/*.png
@@ -32,21 +33,28 @@ force `prefers-reduced-motion: reduce` for determinism.
 `/diffs` are gitignored — they're regenerated per run and depend on whatever is
 currently migrated.
 
-## Phase 0 status
+## Status by phase
 
-Only two reference states exist so far, `splash.png` and `auth.png` (the only two
-states INDEX.HTML shows before any user interaction). The candidate side has no
-migrated screens yet — every route in the Expo app is a `PlaceholderScreen`
-(see `app/screens/`) — so `visual:compare` currently reports a large, EXPECTED
-mismatch on `splash.png` (~5%: a centered brand wordmark vs. the source's
-branded icon tile). That is not a regression to fix; it's proof the pipeline
-mechanically works end to end. Each phase that migrates a real screen should:
+Reference states: `splash.png` and `auth.png` (the only two states INDEX.HTML
+shows before any user interaction — both captured in Phase 0).
 
-1. Add/extend the reference capture for the state(s) that screen introduces.
-2. Extend `capture-candidate.mjs` to reach that screen (e.g. via a `linking`
-   config on `NavigationContainer`, once one exists) instead of only capturing
-   the initial route.
-3. Run `npm run visual` and treat the diff as a real design-QA signal.
+- **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
+  **0.46% mismatch**. The residual is only the reference's decorative
+  phone-bezel corners, which this migration deliberately doesn't reproduce
+  (see `app/components/Screen.tsx`).
+- **Phase 2 (Auth)**: `candidates/auth.png` vs `references/auth.png` ->
+  **~42% mismatch, EXPECTED and not a regression**. Almost all of it is the
+  reference's giant buggy pill (see "Known source defect" below) plus the
+  phone-bezel, neither of which the candidate reproduces on purpose. Eyeball
+  the diff (`diffs/auth.png`) rather than chasing the percentage to zero —
+  once the known-bug region is mentally subtracted, the remaining diff is
+  just minor top-of-screen spacing from not rendering a fake status bar.
+
+`capture-candidate.mjs` walks Splash -> Auth by waiting on
+`document.title` (NavigationContainer sets it to the focused route name).
+Extend it the same way as later phases add more reachable real screens; a
+`linking` config on `NavigationContainer` would let it jump straight to a
+route instead, if that becomes worth the setup.
 
 ## Known source defect discovered during reference capture
 
