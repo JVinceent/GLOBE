@@ -10,6 +10,10 @@ interface ScreenProps {
   edges?: Edge[];
   contentStyle?: ViewStyle;
   style?: ViewStyle;
+  /** optional ref to the underlying ScrollView, for screens that need to
+   * `scrollTo` programmatically (e.g. Rewards' `scrollIntoView`-equivalent
+   * quick-redeem button, Migration.md Phase 6). No-op when `scroll` is false. */
+  scrollRef?: React.RefObject<ScrollView | null>;
 }
 
 /**
@@ -20,13 +24,14 @@ interface ScreenProps {
  * themed background, safe-area insets, and (for scrollable views) a hidden
  * scrollbar with the same top/bottom breathing room as `.home-content` etc.
  */
-export function Screen({ children, scroll = false, edges = ['top', 'bottom'], contentStyle, style }: ScreenProps) {
+export function Screen({ children, scroll = false, edges = ['top', 'bottom'], contentStyle, style, scrollRef }: ScreenProps) {
   const { colors } = useTheme();
 
   return (
     <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: colors.bg }, style]}>
       {scroll ? (
         <ScrollView
+          ref={scrollRef}
           style={styles.flex}
           contentContainerStyle={[styles.scrollContent, contentStyle]}
           showsVerticalScrollIndicator={false}

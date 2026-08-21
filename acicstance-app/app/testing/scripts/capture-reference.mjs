@@ -75,6 +75,11 @@ async function main() {
   await page.waitForTimeout(150);
   await frame.screenshot({ path: path.join(outDir, 'inbox-expanded.png') });
 
+  // State 9: rewards (balance, stats, redeem grid, how-to-earn, points ledger).
+  await page.locator('#navRewards').click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'rewards.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

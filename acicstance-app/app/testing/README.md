@@ -38,8 +38,9 @@ currently migrated.
 Reference states: `splash.png`, `auth.png` (Phase 0), `onboarding-0/1/2.png`
 (Phase 3, reached via Guest — Guest/Log In/Sign Up all lead to the same
 `enterOnboarding()`), `home.png` (Phase 4, reached by finishing onboarding via
-Get Started), and `inbox.png`/`inbox-expanded.png` (Phase 5, reached via the
-Inbox tab, the second capture after tapping "View all").
+Get Started), `inbox.png`/`inbox-expanded.png` (Phase 5, reached via the
+Inbox tab, the second capture after tapping "View all"), and `rewards.png`
+(Phase 6, reached via the Rewards tab).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -119,8 +120,36 @@ Inbox tab, the second capture after tapping "View all").
   real, correctly-rendered, differently-purposed elements, not a rendering
   defect — confirmed by inspecting each match's DOM position and ancestry.
 
+- **Phase 6 (Rewards)**: `candidates/rewards.png` vs `references/rewards.png`
+  -> **~34% mismatch, EXPECTED — same root cause as every other tab screen**.
+  Rewards doesn't render the persistent top brand strip either (same Phase 4/5
+  gap — see Inbox above), so its ~90px absence (the reference's fake status
+  bar + brand strip combined) shifts every card below it up relative to the
+  reference; that single offset accounts for nearly all of this diff, visibly
+  confirmed by comparing the two screenshots directly (content lines up
+  exactly once the vertical shift is mentally subtracted). Every value
+  matches exactly: the balance number and its "10 pts = ₱1 · 10:1 conversion
+  to Globe Rewards" subtitle, all three stats (Lifetime/Redeemed/Completed),
+  every `redeemOptions` tile name/cost, the "10 pts = ₱1" rate label, every
+  `earnRules` row and its `+N pts` (green), and the Points ledger rows —
+  including the negative "−30 pts" entry, which the source colors
+  `--text-secondary` (not red/error) and this migration preserves exactly
+  rather than "fixing" it to look more like a typical negative-delta color.
+  Functional checks: tapping a redeem tile or "View More →" fires the exact
+  stub toast text (`Redeem <name> — this screen isn't built yet.` /
+  `Redeem Points — this screen isn't built yet.`) with no wiring to a real
+  transaction; "Redeem points" on the balance card scrolls the redeem card to
+  the top of the viewport, mirroring `#redeemPointsQuickBtn`'s
+  `scrollIntoView` — implemented via `onLayout` captured on a wrapper that is
+  a **direct flex sibling** of the other top-level sections (not nested a
+  level deeper inside `Reveal`'s child), since RN's `onLayout.y` is always
+  relative to the immediate parent — nesting it one level too deep silently
+  reported `y=0` every time during this phase's own testing, caught by
+  patching `scrollTo` to log its calls rather than trusting the screenshot at
+  a glance.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
-slides) -> Home -> Inbox (collapsed then expanded) by waiting on
+slides) -> Home -> Inbox (collapsed then expanded) -> Rewards by waiting on
 `document.title` (NavigationContainer sets it to the focused route name) and
 text-based taps. Extend it the same way as later phases add more reachable
 real screens; a `linking` config on `NavigationContainer` would let it jump
