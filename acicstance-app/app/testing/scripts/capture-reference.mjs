@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+// Reference capture: Original INDEX.HTML -> fixed fixture/state -> Playwright -> /references/*.png
+//
+// Phase 0 establishes this pipeline; it does not by itself produce a pixel-perfect
+// design QA gate (there is no migrated feature UI yet to meaningfully compare
+// against — every route in the Expo app is still PlaceholderScreen-backed). It
+// exists so every later phase can run the SAME two scripts and get a real diff
+// the moment a screen is migrated.
+import { chromium } from '@playwright/test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+import fs from 'node:fs';
+import { VIEWPORT } from './shared.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(__dirname, '../../../../');
+const indexHtmlPath = path.join(repoRoot, 'INDEX.HTML');
+const outDir = path.resolve(__dirname, '../references');
+
+async function main() {
+  if (!fs.existsSync(indexHtmlPath)) {
+    console.error(`Reference source not found: ${indexHtmlPath}`);
+    process.exit(1);
+  }
+  fs.mkdirSync(outDir, { recursive: true });
+
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 900, height: 1000 } });
+
+  // Deterministic fixture: force reduced motion so timers/tweens don't race the
+  // screenshot, matching the source's own `@media (prefers-reduced-motion:
+  // reduce)` fast-path (it kills GSAP animation duration outright).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  await page.goto(pathToFileURL(indexHtmlPath).href, { waitUntil: 'load' });
+
+  const frame = page.locator('#phoneFrame');
+  await frame.waitFor({ state: 'visible', timeout: 10000 });
+
+  // State 1: splash (as-loaded, before the 3s auto-dismiss timer fires).
+  await page.waitForTimeout(150);
+  await frame.screenshot({ path: path.join(outDir, 'splash.png') });
+
+  // State 2: auth (after the source's splash auto-dismiss — 3s timer, +margin).
+  await page.waitForTimeout(3300);
+  await frame.screenshot({ path: path.join(outDir, 'auth.png') });
+
+  await browser.close();
+  console.log(`Reference captures written to ${outDir}`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

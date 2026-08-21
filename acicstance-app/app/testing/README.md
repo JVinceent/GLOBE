@@ -1,0 +1,72 @@
+# Deterministic visual testing harness (Phase 0)
+
+Implements the pipeline from Migration.md's Phase 0:
+
+```
+Original INDEX.HTML → fixed fixture/state → Playwright → /references/*.png
+Expo Web             → Playwright           → /candidates/*.png
+                                             → compare → /diffs/*.png
+```
+
+## Scripts
+
+Run from `acicstance-app/`:
+
+```
+npm run visual:reference   # captures INDEX.HTML -> app/testing/references/*.png
+npm run visual:candidate   # captures the running Expo Web dev server -> app/testing/candidates/*.png
+npm run visual:compare     # pixelmatch diff -> app/testing/diffs/*.png + console report
+npm run visual             # all three, in order
+```
+
+`visual:candidate` requires the web dev server already running (`npm run web`, or
+`expo start --web`) and reachable at `http://localhost:8090` (override with the
+`CANDIDATE_URL` env var).
+
+Viewport for both captures is 390×844 — the exact size of the source's own
+`.phone-frame` (INDEX.HTML `:root`/`.phone-frame` rule) — so reference and
+candidate PNGs are pixel-dimension-compatible for a direct diff. Both captures
+force `prefers-reduced-motion: reduce` for determinism.
+
+`/references` is committed (it's the versioned baseline). `/candidates` and
+`/diffs` are gitignored — they're regenerated per run and depend on whatever is
+currently migrated.
+
+## Phase 0 status
+
+Only two reference states exist so far, `splash.png` and `auth.png` (the only two
+states INDEX.HTML shows before any user interaction). The candidate side has no
+migrated screens yet — every route in the Expo app is a `PlaceholderScreen`
+(see `app/screens/`) — so `visual:compare` currently reports a large, EXPECTED
+mismatch on `splash.png` (~5%: a centered brand wordmark vs. the source's
+branded icon tile). That is not a regression to fix; it's proof the pipeline
+mechanically works end to end. Each phase that migrates a real screen should:
+
+1. Add/extend the reference capture for the state(s) that screen introduces.
+2. Extend `capture-candidate.mjs` to reach that screen (e.g. via a `linking`
+   config on `NavigationContainer`, once one exists) instead of only capturing
+   the initial route.
+3. Run `npm run visual` and treat the diff as a real design-QA signal.
+
+## Known source defect discovered during reference capture
+
+`references/auth.png` shows a large vertical blue "pill" overlapping the Log
+In/Sign Up form. **This is a real, reproducible bug in INDEX.HTML itself**, not
+a capture artifact (verified with `elementFromPoint`, forced-repaint retries,
+and a bounding-box query — see the Phase 0 report). Root cause: `.auth-tabs`
+(INDEX.HTML ~line 160) never declares `position: relative`, so its absolutely
+positioned child `.tab-pill` (meant to be a small sliding indicator sized to
+the tab bar) resolves its `top/left/width/height` against the next positioned
+ancestor up the tree, `.auth-content`, instead — stretching it to nearly the
+full screen height.
+
+Per Migration.md's "migrate what exists, preserve explicit stubs, do not
+invent missing functionality" rule, this reference capture intentionally
+preserves the bug as-is — reference captures must be mechanically faithful to
+the source, not editorially corrected. **When Phase 2 (Authentication) builds
+the real Auth screen, implement the evidently-intended small sliding pill**
+(a rounded indicator sized to the Log In/Sign Up tab bar, per the surrounding
+CSS's `width:calc(50% - 4px)`/`height:calc(100% - 8px)` authored against a
+~44px-tall bar) — do not reproduce the giant-pill bug just to match this
+reference image pixel-for-pixel. Flag this explicitly in that phase's
+validation notes.
