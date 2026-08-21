@@ -26,14 +26,20 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
  * Root navigation graph — see app/navigation/types.ts for the full route -> phase
- * map and the reasoning behind the Tabs-plus-siblings shape. Every screen here is
- * still `PlaceholderScreen`-backed (Phase 0); only the graph itself is real.
+ * map and the reasoning behind the Tabs-plus-siblings shape. Splash (Phase 1) is
+ * real; every other screen here is still `PlaceholderScreen`-backed (Phase 0/2+).
+ *
+ * `initialRouteName` is explicit (not just "first screen wins") because it IS
+ * the source's whole initial-routing decision: every load starts at Splash and
+ * always lands on Auth next — there's no persisted session to branch on (the
+ * source has no localStorage at all, see Migration.md Phase 2's "local fixture
+ * authentication" note).
  */
 export function RootNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator initialRouteName="Splash" screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Splash" component={SplashScreen} />
-      <Stack.Screen name="Auth" component={AuthScreen} />
+      <Stack.Screen name="Auth" component={AuthScreen} options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="Onboarding" component={OnboardingScreen} />
       <Stack.Screen name="Tabs" component={TabNavigator} />
 
