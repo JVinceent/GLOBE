@@ -2,10 +2,11 @@
 // Candidate capture: Expo Web -> Playwright -> /candidates/*.png
 //
 // Still no `linking` config (nothing to deep-link to for the routes that
-// remain PlaceholderScreens), so this walks the one real flow that exists so
-// far by waiting on the document title (NavigationContainer sets it to the
-// focused route's name): Splash -> (auto hand-off) -> Auth. Extend this as
-// later phases add more real, reachable screens.
+// remain PlaceholderScreens), so this walks the real flow that exists so far
+// by waiting on the document title (NavigationContainer sets it to the
+// focused route's name) and text-based taps: Splash -> (auto hand-off) ->
+// Auth -> Guest -> Onboarding (all 3 slides). Extend this as later phases
+// add more real, reachable screens.
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -32,6 +33,20 @@ async function main() {
   await page.waitForFunction(() => document.title === 'Auth', { timeout: 5000 });
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, 'auth.png') });
+
+  // Guest -> Onboarding (reduced motion -> 100ms hand-off, matching the source).
+  await page.getByText('Continue as Guest', { exact: true }).click();
+  await page.waitForFunction(() => document.title === 'Onboarding', { timeout: 3000 });
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(outDir, 'onboarding-0.png') });
+
+  await page.getByText('Next', { exact: true }).click();
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: path.join(outDir, 'onboarding-1.png') });
+
+  await page.getByText('Next', { exact: true }).click();
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: path.join(outDir, 'onboarding-2.png') });
 
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);

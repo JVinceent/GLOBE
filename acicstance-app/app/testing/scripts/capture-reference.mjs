@@ -45,6 +45,21 @@ async function main() {
   await page.waitForTimeout(3300);
   await frame.screenshot({ path: path.join(outDir, 'auth.png') });
 
+  // States 3-5: onboarding slides 0/1/2, reached via Guest (enterOnboarding()'s
+  // reduced-motion hand-off is a 100ms setTimeout — matches the emulated
+  // reducedMotion above).
+  await page.locator('#guestBtn').click();
+  await page.waitForTimeout(250);
+  await frame.screenshot({ path: path.join(outDir, 'onboarding-0.png') });
+
+  await page.locator('#obNext').click();
+  await page.waitForTimeout(100);
+  await frame.screenshot({ path: path.join(outDir, 'onboarding-1.png') });
+
+  await page.locator('#obNext').click();
+  await page.waitForTimeout(100);
+  await frame.screenshot({ path: path.join(outDir, 'onboarding-2.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

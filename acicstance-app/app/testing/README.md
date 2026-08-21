@@ -35,8 +35,9 @@ currently migrated.
 
 ## Status by phase
 
-Reference states: `splash.png` and `auth.png` (the only two states INDEX.HTML
-shows before any user interaction — both captured in Phase 0).
+Reference states: `splash.png`, `auth.png` (Phase 0), and `onboarding-0/1/2.png`
+(the three onboarding slides, added in Phase 3 — reached via Guest, since
+Guest/Log In/Sign Up all lead to the same `enterOnboarding()`).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -49,12 +50,32 @@ shows before any user interaction — both captured in Phase 0).
   the diff (`diffs/auth.png`) rather than chasing the percentage to zero —
   once the known-bug region is mentally subtracted, the remaining diff is
   just minor top-of-screen spacing from not rendering a fake status bar.
+- **Phase 3 (Onboarding)**: `candidates/onboarding-{0,1,2}.png` vs the matching
+  references -> **~6-7.5% mismatch each**. Content (headline/description/icon/
+  dots/button label) matches exactly; the residual is the phone-bezel + fake
+  status bar (as above) plus a small vertical offset in the text block and the
+  `Ambient` glow's exact softness (SVG radial-gradient approximation instead
+  of the source's `filter:blur`, since RN-web doesn't apply that `filter` —
+  see `app/components/Ambient.tsx`).
 
-`capture-candidate.mjs` walks Splash -> Auth by waiting on
-`document.title` (NavigationContainer sets it to the focused route name).
-Extend it the same way as later phases add more reachable real screens; a
-`linking` config on `NavigationContainer` would let it jump straight to a
-route instead, if that becomes worth the setup.
+`capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
+slides) by waiting on `document.title` (NavigationContainer sets it to the
+focused route name) and text-based taps. Extend it the same way as later
+phases add more reachable real screens; a `linking` config on
+`NavigationContainer` would let it jump straight to a route instead, if that
+becomes worth the setup.
+
+## Known discrepancy carried from Phase 2 (not fixed here, out of Phase 3's scope)
+
+While building Phase 3's `Ambient` component (ports INDEX.HTML's `.ambient`
+glow, explicitly documented in the source as shared by "the Auth/Onboarding
+entry experience"), it became clear Phase 2's Auth screen never got this
+background glow — only Onboarding has it now. This is a real, minor visual
+gap in the already-completed Auth screen, left as-is per this phase's
+instructions to not revisit Phase 2 unless Phase 3 directly required it
+(it doesn't — Onboarding renders correctly without touching Auth.tsx).
+Wiring `<Ambient />` into `app/screens/Auth.tsx` is a one-line follow-up
+whenever Phase 2 is revisited.
 
 ## Known source defect discovered during reference capture
 

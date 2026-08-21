@@ -26,9 +26,9 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
  * Root navigation graph — see app/navigation/types.ts for the full route -> phase
- * map and the reasoning behind the Tabs-plus-siblings shape. Splash (Phase 1) and
- * Auth (Phase 2) are real; every other screen here is still `PlaceholderScreen`-
- * backed (Phase 0/3+).
+ * map and the reasoning behind the Tabs-plus-siblings shape. Splash (Phase 1),
+ * Auth (Phase 2), and Onboarding (Phase 3) are real; every other screen here is
+ * still `PlaceholderScreen`-backed (Phase 0/4+).
  *
  * `initialRouteName` is explicit (not just "first screen wins") because it IS
  * the source's whole initial-routing decision: every load starts at Splash and
@@ -36,9 +36,11 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  * source has no localStorage at all, see Migration.md Phase 2's "local fixture
  * authentication" note).
  *
- * Splash->Auth->Onboarding are all one-way hand-offs in the source (no back
- * button, no swipe-back) — each uses `navigation.replace` plus a fade
- * transition with the back-gesture disabled, rather than a push.
+ * Splash->Auth->Onboarding->Tabs are all one-way hand-offs in the source (no
+ * back button, no swipe-back, and the source's own `enterHome()`/
+ * `enterOnboarding()` never restore a previous view) — each uses
+ * `navigation.replace` plus a fade transition with the back-gesture disabled,
+ * rather than a push.
  */
 export function RootNavigator() {
   return (
@@ -46,7 +48,7 @@ export function RootNavigator() {
       <Stack.Screen name="Splash" component={SplashScreen} />
       <Stack.Screen name="Auth" component={AuthScreen} options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ animation: 'fade', gestureEnabled: false }} />
-      <Stack.Screen name="Tabs" component={TabNavigator} />
+      <Stack.Screen name="Tabs" component={TabNavigator} options={{ animation: 'fade', gestureEnabled: false }} />
 
       <Stack.Screen name="ServicesDirectory" component={ServicesDirectoryScreen} />
       <Stack.Screen name="Inventory" component={InventoryScreen} />
