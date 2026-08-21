@@ -35,9 +35,10 @@ currently migrated.
 
 ## Status by phase
 
-Reference states: `splash.png`, `auth.png` (Phase 0), and `onboarding-0/1/2.png`
-(the three onboarding slides, added in Phase 3 — reached via Guest, since
-Guest/Log In/Sign Up all lead to the same `enterOnboarding()`).
+Reference states: `splash.png`, `auth.png` (Phase 0), `onboarding-0/1/2.png`
+(Phase 3, reached via Guest — Guest/Log In/Sign Up all lead to the same
+`enterOnboarding()`), and `home.png` (Phase 4, reached by finishing onboarding
+via Get Started).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -58,10 +59,47 @@ Guest/Log In/Sign Up all lead to the same `enterOnboarding()`).
   of the source's `filter:blur`, since RN-web doesn't apply that `filter` —
   see `app/components/Ambient.tsx`).
 
+- **Phase 4 (Home)**: `candidates/home.png` vs `references/home.png` ->
+  **~47% mismatch, EXPECTED — driven by one already-documented gap, not a new
+  defect**. The reference's "Free Printing" card is a tall photo hero
+  (`.has-photo`, min-height 250px, source-embedded base64 image); the
+  candidate's `ServiceCard` renders the plain-gradient variant instead
+  (Phase 0's documented limitation — no extractable source file for that
+  photo, see `Service['image']` in `app/data/types.ts`). That single card
+  being ~40px shorter cascades into every section below it landing higher on
+  screen than the reference, which is what most of the diff actually is —
+  confirmed by comparing the two screenshots directly rather than trusting
+  the percentage alone. Every other value on the screen (points balance,
+  "4 rewards available" — independently re-derived from the same
+  `redeemOptions`/`userPoints` filter the source itself computes it with —
+  quick access labels, service name/desc, event cards, dots) matches exactly.
+- **Fixed during this phase's own validation**: `ServiceCard`'s icon glyph
+  (and its "Tap to open" arrow) rendered *completely invisible* on Expo Web
+  until this phase — a real bug in the Phase 0 primitive, not a Phase 4 one,
+  caught here because Home is the first screen that actually exercises it
+  with production icons in the shipped app (earlier phases only exercised it
+  indirectly). Root cause: in this environment's Chromium, an `<Svg>` that is
+  a sibling of a preceding `position:absolute` element (the card's background
+  `LinearGradient`) paints nothing unless it — or a wrapper around it —
+  establishes its own stacking context (verified with an isolated repro
+  outside React entirely, no RN/Reanimated/Expo involved). Fixed by wrapping
+  the icon (and the card body generally) in a `position:'relative'` View;
+  see the comment in `app/components/ServiceCard.tsx`. Worth remembering for
+  any future component that layers an `<Svg>` over an absolutely-positioned
+  gradient/image the same way. The fix was applied before this phase's native
+  checkpoint ran, so the *unpatched* state was never tested on-device — but
+  the isolated repro that found the bug (a hand-built page with no RN/
+  Reanimated/Expo involved at all) points squarely at a react-native-web/
+  Chromium-in-this-environment paint quirk, not something that plausibly
+  reproduces in a real native renderer. The patched build renders the icon
+  correctly on the real Android device used for this phase's native
+  checkpoint (see NATIVE_SMOKE_TEST.md), and the `position:'relative'` fix is
+  inert/harmless there regardless.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
-slides) by waiting on `document.title` (NavigationContainer sets it to the
-focused route name) and text-based taps. Extend it the same way as later
-phases add more reachable real screens; a `linking` config on
+slides) -> Home by waiting on `document.title` (NavigationContainer sets it
+to the focused route name) and text-based taps. Extend it the same way as
+later phases add more reachable real screens; a `linking` config on
 `NavigationContainer` would let it jump straight to a route instead, if that
 becomes worth the setup.
 

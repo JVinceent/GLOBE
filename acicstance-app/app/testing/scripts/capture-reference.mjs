@@ -60,6 +60,11 @@ async function main() {
   await page.waitForTimeout(100);
   await frame.screenshot({ path: path.join(outDir, 'onboarding-2.png') });
 
+  // State 6: home (Get Started on the last slide -> enterHome(), no delay).
+  await page.locator('#obNext').click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'home.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

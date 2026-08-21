@@ -48,6 +48,12 @@ async function main() {
   await page.waitForTimeout(100);
   await page.screenshot({ path: path.join(outDir, 'onboarding-2.png') });
 
+  // Get Started -> Tabs/Home (no delay, matching the source's enterHome()).
+  await page.getByText('Get Started', { exact: true }).click();
+  await page.waitForFunction(() => document.title === 'Tabs', { timeout: 3000 });
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'home.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }

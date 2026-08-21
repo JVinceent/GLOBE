@@ -29,10 +29,17 @@ export function ServiceCard({ service, icon, onPress, width = 300 }: ServiceCard
   const openColor = service.hasPhoto ? '#8ecbff' : colors.blueLight;
 
   const body = (
-    <>
+    // `position:relative` here is load-bearing, not decorative: in this
+    // environment's Chromium, an <Svg> that's a sibling of a preceding
+    // `position:absolute` element (the card's background LinearGradient)
+    // paints nothing unless it — or a wrapper around it — establishes its
+    // own stacking context. Verified empirically (isolated repro outside
+    // React entirely); Splash/Onboarding's icon tiles don't hit this
+    // because their icon is a CHILD of the gradient, not a sibling to one.
+    <View style={styles.bodyStack}>
       <View style={[styles.icon, { marginBottom: spacing.lg }]}>
         <LinearGradient colors={service.iconGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        {icon}
+        <View style={styles.iconGlyph}>{icon}</View>
       </View>
       <View style={service.hasPhoto ? styles.photoTextGroup : styles.flexFill}>
         <Text style={{ fontFamily: font.poppinsBold, fontSize: fontSize.lg, color: textColor, marginBottom: 6 }}>
@@ -50,7 +57,7 @@ export function ServiceCard({ service, icon, onPress, width = 300 }: ServiceCard
           </Svg>
         </View>
       </View>
-    </>
+    </View>
   );
 
   return (
@@ -86,7 +93,9 @@ export function ServiceCard({ service, icon, onPress, width = 300 }: ServiceCard
 
 const styles = StyleSheet.create({
   card: { flex: 1 },
-  icon: { width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  bodyStack: { flex: 1, position: 'relative' },
+  icon: { width: 46, height: 46, borderRadius: 12, overflow: 'hidden' },
+  iconGlyph: { position: 'relative', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
   flexFill: { flex: 1 },
   photoTextGroup: { marginTop: 'auto' },
   openRow: { flexDirection: 'row', alignItems: 'center' },

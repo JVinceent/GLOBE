@@ -1,4 +1,4 @@
-# Phase 0 native smoke test — results
+# Native smoke test / checkpoint results (Phase 0, updated Phase 4)
 
 Per Migration.md, Phase 0 must prove the shell boots before any feature screen is
 built: Expo starts, React Navigation works, Reanimated loads, blur works, fonts/
@@ -81,3 +81,60 @@ machine/CI:
 
 No macOS available on this Windows development machine. iOS builds require
 Xcode; not achievable in this environment (documented, not invented around).
+
+---
+
+## Phase 4 native checkpoint (Android, via Expo Go) — ✅ PASS
+
+Migration.md schedules a native checkpoint at Phase 4. The custom-native-build
+path above is still blocked by the same machine-level NDK/CMake issue (kept
+out of scope per instructions — not re-investigated this phase); every native
+dependency used through Phase 4 is a stock Expo SDK package (Reanimated,
+react-native-svg, expo-blur, expo-linear-gradient, AsyncStorage,
+google-fonts), so **Expo Go** — Expo's pre-built native shell — sidesteps the
+blocked custom-build step entirely and gives a genuine on-device result:
+
+1. Booted the same `Small_Phone` AVD (API 33, Google APIs image) used in
+   Phase 0.
+2. `npx expo start --android` (no `android/` folder present, so Expo CLI
+   defaults to Expo Go) auto-installed the SDK-57-matched Expo Go build via
+   `adb` and launched the project inside it.
+3. Interacted directly on the device via `adb shell input tap/swipe` +
+   `adb exec-out screencap`, confirming, all on real Android (not web):
+   - **Splash**: branded gradient tile + logo renders correctly.
+   - **Auth**: tab pill correctly sized (confirms the Phase 2 CSS-bug fix
+     holds natively, not just on web); form fields, gradient button, guest
+     button all render correctly.
+   - **Onboarding**: `Ambient` glow (Phase 3) renders — arguably more
+     faithfully than web, since native doesn't have web's SVG-paint quirk
+     (see below); dots, icon, headline/description, Next/Skip all correct.
+   - **Home**: points card, Quick Access grid, Services carousel — including
+     the printer icon inside `ServiceCard`'s gradient tile, see the icon-bug
+     note below — "Tap to open" arrow, Check This Out event cards with images
+     all render correctly; vertical scroll works.
+   - **Navigation**: tapping a service card pushes the Printing placeholder
+     with a working native-stack back button; the back button returns to
+     Home; bottom-tab switching (Home/Inbox/Rewards/Profile) works.
+   - `adb logcat` filtered to the app's own process showed no JS
+     exceptions — the only errors/warnings present are Expo Go's own
+     boilerplate startup noise (`expo-updates` disabled in dev mode,
+     bridgeless-mode notices) and unrelated system-app noise (Conscrypt,
+     TapAndPay, YouTube Music, etc.), not app code.
+
+**Bug found and fixed during this checkpoint's lead-up** (on web, before the
+device test — see `app/testing/README.md` for the full write-up):
+`ServiceCard`'s icon (and its "Tap to open" arrow) rendered completely
+invisible on Expo Web. Root cause, confirmed with an isolated repro outside
+React entirely: in this environment's Chromium, an `<Svg>` that's a sibling
+of a preceding `position:absolute` element paints nothing unless it — or a
+wrapper around it — gets its own stacking context. Fixed by wrapping the icon
+in a `position:'relative'` View. The fix was already applied before this
+device test ran, so the *unpatched* state was never itself verified on
+native — but the bug's own repro (zero RN/Reanimated/Expo involved) points at
+a web-rendering-environment quirk, not a cross-platform one, and the patched
+build renders correctly on-device either way.
+
+This does not close out the custom-native-build blocker above (Expo Go is
+not a substitute for proving a real dev-client/production build compiles) —
+but it does give Phase 4 a genuine, on-device functional and visual
+validation, which is what the checkpoint is for.
