@@ -65,6 +65,16 @@ async function main() {
   await page.waitForTimeout(200);
   await frame.screenshot({ path: path.join(outDir, 'home.png') });
 
+  // State 7: notifications/inbox (Now Serving + progress tracker + tx history).
+  await page.locator('#navInbox').click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'inbox.png') });
+
+  // State 8: notifications with Transaction History expanded ("View all").
+  await page.locator('#txToggle').click();
+  await page.waitForTimeout(150);
+  await frame.screenshot({ path: path.join(outDir, 'inbox-expanded.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

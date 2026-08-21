@@ -37,8 +37,9 @@ currently migrated.
 
 Reference states: `splash.png`, `auth.png` (Phase 0), `onboarding-0/1/2.png`
 (Phase 3, reached via Guest — Guest/Log In/Sign Up all lead to the same
-`enterOnboarding()`), and `home.png` (Phase 4, reached by finishing onboarding
-via Get Started).
+`enterOnboarding()`), `home.png` (Phase 4, reached by finishing onboarding via
+Get Started), and `inbox.png`/`inbox-expanded.png` (Phase 5, reached via the
+Inbox tab, the second capture after tapping "View all").
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -96,11 +97,34 @@ via Get Started).
   checkpoint (see NATIVE_SMOKE_TEST.md), and the `position:'relative'` fix is
   inert/harmless there regardless.
 
+- **Phase 5 (Inbox)**: `candidates/inbox.png` / `inbox-expanded.png` vs the
+  matching references -> **~15-16% mismatch each, EXPECTED**. Same root cause
+  as the rest of the tab screens: this screen doesn't render the persistent
+  top brand strip (`#homeTopStrip`), which Phase 4 scoped to the Home screen
+  specifically rather than building it as shared tab-shell chrome (see the
+  Phase 4 report) — its ~50px absence shifts everything below it up relative
+  to the reference, which is most of this diff. Now Serving, the progress
+  tracker (including the active stage's ring, done/active/pending segment
+  colors), and every transaction row's date/name/id/points/status color match
+  exactly, both collapsed and expanded.
+- **Investigated, not a bug**: a `getByText('Free Printing').count()`
+  sanity check during this phase's validation returned 3 instead of 1 after
+  switching Home -> Inbox -> Home, which looked alarming at first. Root
+  cause: React Navigation's bottom-tabs keeps inactive tab screens mounted
+  (not unmounted) for fast switching, so once Inbox has been visited its
+  Transaction History stays in the DOM in the background — and the source's
+  own fixture data reuses service names as transaction names ("Free
+  Printing" appears once in `txDefault` and again in `txMore`; same for
+  School Supplies, Hygiene Kits, Reviewer Hub, DRRM). All 3 matches were
+  real, correctly-rendered, differently-purposed elements, not a rendering
+  defect — confirmed by inspecting each match's DOM position and ancestry.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
-slides) -> Home by waiting on `document.title` (NavigationContainer sets it
-to the focused route name) and text-based taps. Extend it the same way as
-later phases add more reachable real screens; a `linking` config on
-`NavigationContainer` would let it jump straight to a route instead, if that
+slides) -> Home -> Inbox (collapsed then expanded) by waiting on
+`document.title` (NavigationContainer sets it to the focused route name) and
+text-based taps. Extend it the same way as later phases add more reachable
+real screens; a `linking` config on `NavigationContainer` would let it jump
+straight to a route instead, if that
 becomes worth the setup.
 
 ## Known discrepancy carried from Phase 2 (not fixed here, out of Phase 3's scope)

@@ -54,6 +54,16 @@ async function main() {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, 'home.png') });
 
+  // Home -> Inbox tab.
+  await page.getByText('Inbox', { exact: true }).click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'inbox.png') });
+
+  // Transaction History expanded ("View all").
+  await page.getByText('View all', { exact: true }).click();
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(outDir, 'inbox-expanded.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }
