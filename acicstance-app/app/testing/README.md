@@ -46,8 +46,10 @@ is `{name:'Guest', guest:true}` at capture time in both the source and the
 candidate), `services-directory.png` (Phase 8, reached via Home's "View
 More Services" link), `inventory.png` (Phase 9, reached via Home's Quick
 Access "Inventory" tile), `category-detail.png` (Phase 10, WiFi — the first
-category row, `kind:'items'`), and `item-detail.png` (Phase 10, the Globe 5G
-Connectivity Voucher — the second item card, `status.type:'unavailable'`).
+category row, `kind:'items'`), `item-detail.png` (Phase 10, the Globe 5G
+Connectivity Voucher — the second item card, `status.type:'unavailable'`),
+and `printing.png`/`printing-editor.png` (Phase 11, reached via Home's first
+carousel card — the second capture after tapping the Print Settings pencil).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -274,12 +276,60 @@ Connectivity Voucher — the second item card, `status.type:'unavailable'`).
   Binding Slot, Join Queue, Notify Me — all fire with `'success'` type,
   matching `invPerformAction()`'s `showToast(msg, 'success')` exactly.
 
+- **Phase 11 (Free Printing)**: `candidates/printing.png` vs the new
+  reference -> **~41% mismatch**, `candidates/printing-editor.png` -> **~32%
+  mismatch** — both EXPECTED and larger than most other screens for a
+  specific, already-understood reason: the reference's hero shows the
+  source's actual embedded photo (INDEX.HTML's base64 data URI, rendered
+  faithfully since the reference capture loads the real file), while the
+  candidate shows the documented gradient fallback (no extractable photo
+  asset — see `Service['image']` in `app/data/types.ts`, unchanged from
+  Phase 4/8/9's own printing-hero appearances) — the exact same
+  already-accepted gap `home.png` has carried since Phase 4, now visible
+  here too since the hero reuses `ServiceCard`'s `has-photo` treatment
+  directly. Once that (plus the usual top-strip offset) is subtracted,
+  every other pixel matches closely — confirmed by direct comparison, not
+  just the percentage: back button position, printer icon, name/desc,
+  upload box, the full Print Settings summary and editor (including the
+  paper-size preview's dog-ear notch and rotated label, and every tile
+  grid's selected-state highlight), and the total/points card all align.
+  The one visible, deliberate deviation is the edit-pencil's active-state
+  background: the source uses a two-tone gradient
+  (`--blue-mid`->`--blue-deep`), this reuses the shared `IconButton`
+  component's solid `--blue-light` active state instead of building a
+  bespoke one-off control — a minor, consciously-accepted approximation.
+  **Calculation fidelity**: `updatePrintTotal()`'s formula
+  (`max(0.5, paperRate + qualityAdd + colorAdd) * copies`, points =
+  `round(total * 10)`) was verified against multiple combinations live in
+  the browser, matching the source exactly at every step (e.g. Legal +
+  Draft + Black & White -> ₱1.75/18 pts; Short Bond Paper + Draft + Black &
+  White -> ₱0.75/8 pts, the cheapest reachable combination — the `max(0.5,
+  ...)` floor is never actually triggered by any combination of the
+  source's own fixture values, matching the source exactly, not a gap in
+  this port). **A real bug was found and fixed during this phase's own
+  testing**: the "Custom Pages" tile's auto-focus (source's
+  `justSwitchedToCustom`, ~line 2216) initially never focused the input —
+  calling `.focus()` synchronously right after triggering the state change
+  raced React's render, since the `TextInput` only mounts once `pagesIdx`
+  actually becomes `1`. Fixed by deferring the focus call to a `useEffect`
+  keyed on `pagesIdx`, confirmed working via `document.activeElement`.
+  File selection was exercised with a real file through Playwright's file
+  chooser (not simulated): the upload button correctly switches to its
+  "has-file" state with the picked filename, and submitting without a file
+  first correctly blocks with the exact `'error'`-type toast text ("Select
+  a file to print first."); submitting with a file shows the exact
+  `'success'`-type ticket toast (`Sent to print — ticket #24-NNNN.`) and
+  returns to Home. `expo-document-picker` (this phase's one new
+  dependency, a stock Expo SDK package) is used for the "local file
+  selection" the phase requires — no backend printing was added anywhere.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
 slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile ->
 Home -> Services Directory -> Home -> Inventory -> Category Detail -> Item
-Detail by waiting on `document.title` (NavigationContainer sets it to the
-focused route name) and text-based taps. Extend it the same way as later
-phases add more reachable real screens; a `linking` config on
+Detail -> Home -> Free Printing (settings editor expanded) by waiting on
+`document.title` (NavigationContainer sets it to the focused route name) and
+text-based taps. Extend it the same way as later phases add more reachable
+real screens; a `linking` config on
 `NavigationContainer` would let it jump
 straight to a route instead, if that
 becomes worth the setup.

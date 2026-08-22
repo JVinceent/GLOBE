@@ -270,3 +270,28 @@ export interface FeedbackSubmission {
   contact?: string;
   referenceNumber: string;
 }
+
+// ---------------------------------------------------------------------------
+// Free Printing (Phase 11). Ported from `paperTypes`/`qualities`/`arrangements`/
+// `colorTypes`/`pagesOptions` in INDEX.HTML (~line 2174-2196) — every tile grid
+// in the print settings editor renders one of these arrays via the same
+// generic `renderTileGrid()` template, keyed only by `name` for display.
+// Front-end only: file selection, price/points math, and submission are all
+// local — there is no backend printing service (Migration.md Phase 11).
+// ---------------------------------------------------------------------------
+
+export interface PrintTileOption {
+  name: string;
+}
+
+/** `rate` is the base ₱/page price for this paper size. */
+export interface PrintPaperType extends PrintTileOption {
+  size: string;
+  rate: number;
+}
+
+/** `add` is a ₱/page price delta applied on top of the paper's base rate
+ * (can be negative, e.g. Draft quality, Black & White). */
+export interface PrintPriceModifier extends PrintTileOption {
+  add: number;
+}

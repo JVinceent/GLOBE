@@ -114,6 +114,22 @@ async function main() {
   await page.waitForTimeout(200);
   await frame.screenshot({ path: path.join(outDir, 'item-detail.png') });
 
+  // State 15: Free Printing, reached via the first Home carousel card.
+  await page.locator('#itemDetailBack').click();
+  await page.waitForTimeout(150);
+  await page.locator('#categoryDetailBack').click();
+  await page.waitForTimeout(150);
+  await page.locator('#inventoryBack').click();
+  await page.waitForTimeout(150);
+  await frame.locator('.service-card').first().click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'printing.png') });
+
+  // State 16: Free Printing with the settings editor expanded.
+  await page.locator('#printEditBtn').click();
+  await page.waitForTimeout(450); // matches the editor's own max-height transition
+  await frame.screenshot({ path: path.join(outDir, 'printing-editor.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

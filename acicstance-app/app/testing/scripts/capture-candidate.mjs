@@ -100,6 +100,23 @@ async function main() {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, 'item-detail.png') });
 
+  // Back out to Home (Item Detail -> Category Detail -> Inventory -> Home),
+  // then Free Printing via the first Home carousel card.
+  await page.getByLabel('Back', { exact: true }).first().click();
+  await page.waitForTimeout(150);
+  await page.getByLabel('Back to Inventory').first().click();
+  await page.waitForTimeout(150);
+  await page.getByLabel('Back to Home').first().click();
+  await page.waitForTimeout(150);
+  await page.getByText('Free Printing', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'printing.png') });
+
+  // Free Printing with the settings editor expanded.
+  await page.getByLabel('Edit print settings').click();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: path.join(outDir, 'printing-editor.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }
