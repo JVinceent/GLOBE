@@ -130,6 +130,20 @@ async function main() {
   await page.waitForTimeout(450); // matches the editor's own max-height transition
   await frame.screenshot({ path: path.join(outDir, 'printing-editor.png') });
 
+  // State 17: School Supplies, reached via the second Home carousel card
+  // (openServiceByIndex i===1 -> openSchoolSupplies(), ~line 1889).
+  await page.locator('#printBack').click();
+  await page.waitForTimeout(150);
+  await frame.locator('.service-card').nth(1).click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'school-supplies.png') });
+
+  // State 18: School Supplies with an item added to the cart (Selected Items
+  // card populated, replacing the empty-state note).
+  await frame.locator('.ss-add-btn').first().click();
+  await page.waitForTimeout(150);
+  await frame.screenshot({ path: path.join(outDir, 'school-supplies-cart.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

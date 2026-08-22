@@ -48,8 +48,11 @@ More Services" link), `inventory.png` (Phase 9, reached via Home's Quick
 Access "Inventory" tile), `category-detail.png` (Phase 10, WiFi — the first
 category row, `kind:'items'`), `item-detail.png` (Phase 10, the Globe 5G
 Connectivity Voucher — the second item card, `status.type:'unavailable'`),
-and `printing.png`/`printing-editor.png` (Phase 11, reached via Home's first
-carousel card — the second capture after tapping the Print Settings pencil).
+`printing.png`/`printing-editor.png` (Phase 11, reached via Home's first
+carousel card — the second capture after tapping the Print Settings pencil),
+and `school-supplies.png`/`school-supplies-cart.png` (Phase 12, reached via
+Home's second carousel card — the second capture after adding the first
+Granting item, Ballpen, to the cart).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -323,13 +326,58 @@ carousel card — the second capture after tapping the Print Settings pencil).
   dependency, a stock Expo SDK package) is used for the "local file
   selection" the phase requires — no backend printing was added anywhere.
 
+- **Phase 12 (School Supplies)**: `candidates/school-supplies.png` vs the
+  new reference -> **~11% mismatch**, `candidates/school-supplies-cart.png`
+  -> **~11% mismatch** — both EXPECTED and in line with the smaller,
+  offset-only diffs already seen on similarly-proportioned screens
+  (`inventory.png` ~10%, `services-directory.png` ~11%): confirmed by direct
+  screenshot comparison, not just the percentage, that the entire mismatch is
+  the already-documented top-strip vertical offset — mode cards, item rows,
+  icons, status colors, and stepper/button states all align once that's
+  subtracted. **State separation** was exercised live, not just read from
+  source: Scissors (`avail: 2`) was quantity-bumped to its ceiling and added
+  in Granting mode, then Borrowing mode was selected — its item list and
+  "No items selected yet" empty state rendered completely independently
+  (Scissors' cart entry did not leak across modes); switching back to
+  Granting showed Scissors still `✓ Added` at qty 2, confirming `ssQty`/
+  `ssAdded`'s per-mode separation (~line 2373) holds. **Boundary behavior**:
+  quantity steppers correctly disable at both `min:1` and `max:avail` in both
+  the browse list and the Selected Items cart (verified on Scissors, `avail:
+  2`); out-of-stock items (Folder, Correction Tape, Extra Bag) render frozen
+  at `0` with a disabled "Unavailable" pill in both stat colors and controls;
+  low-stock items (Scissors, Charger/Cable, Stapler — all `avail <=
+  SS_LOW_STOCK`) show the amber "· Low stock" suffix. **Cart lifecycle**:
+  Remove correctly deletes both the quantity and added-state for that item,
+  reverting its row to a fresh, unlocked "Add Item" state (qty back to `1`);
+  "+ Add another item" scrolls the item list back into view (verified via
+  the ScrollView's actual `scrollTop`, not just a click); Continue fires the
+  exact mode-specific toast text (`Request sent for 1 item type — pick up at
+  the CICS help desk.` for Granting, `Borrow request sent for 1 item type —
+  you'll be notified once it's ready.` for Borrowing, pluralizing "item
+  types" correctly) and clears only the current mode's cart, leaving the
+  other mode's in-progress cart untouched. **Shared destination**: reached
+  identically from Home's carousel and the Services Directory (Phase 8's
+  `openService()`, unchanged). **Entry-point back-button note**: like
+  Printing (Phase 11), this screen's back button is pushed onto the root
+  stack on top of whichever screen opened it — reached via the Services
+  Directory, `goBack()` returns to the Directory rather than Home, even
+  though the label reads "Back to Home". This is not a Phase 12 regression:
+  it reproduces identically for Printing (verified live) and is rooted
+  entirely in Phase 8's `openService()`/navigation-stack architecture, which
+  Phase 12 does not touch — flagged here for whichever future phase
+  addresses the shared navigation helper, not fixed in this one. Dark mode
+  was verified via the real Settings toggle (not the old pre-Phase-7
+  `themeStore.ts` trick) — surfaces, status colors, the mode-card gradient
+  wash, and the cart card all re-themed correctly with zero console errors.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
 slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile ->
 Home -> Services Directory -> Home -> Inventory -> Category Detail -> Item
-Detail -> Home -> Free Printing (settings editor expanded) by waiting on
-`document.title` (NavigationContainer sets it to the focused route name) and
-text-based taps. Extend it the same way as later phases add more reachable
-real screens; a `linking` config on
+Detail -> Home -> Free Printing (settings editor expanded) -> Home -> School
+Supplies (with an item added to the cart) by waiting on `document.title`
+(NavigationContainer sets it to the focused route name) and text-based taps.
+Extend it the same way as later phases add more reachable real screens; a
+`linking` config on
 `NavigationContainer` would let it jump
 straight to a route instead, if that
 becomes worth the setup.

@@ -117,6 +117,18 @@ async function main() {
   await page.waitForTimeout(450);
   await page.screenshot({ path: path.join(outDir, 'printing-editor.png') });
 
+  // Back to Home -> School Supplies via the second Home carousel card.
+  await page.getByLabel('Back to Home').first().click();
+  await page.waitForTimeout(150);
+  await page.getByText('School Supplies', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'school-supplies.png') });
+
+  // School Supplies with an item added to the cart (Selected Items card populated).
+  await page.getByText('Add Item', { exact: true }).first().click();
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(outDir, 'school-supplies-cart.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }
