@@ -313,3 +313,27 @@ export interface SchoolSupplyItem {
   /** units currently available; 0 = out of stock */
   avail: number;
 }
+
+// ---------------------------------------------------------------------------
+// Resource Request (Phase 13). The shared "compact item-selection/request"
+// list+cart system reused by Hygiene Essentials Granting and Reviewer Hub —
+// structurally identical to School Supplies' single-mode item list (ssItems/
+// ssQty/ssAdded vs hgItems/hgQty/hgAdded vs rhItems/rhQty/rhAdded in the
+// source), generalized here since this phase explicitly builds it to be
+// shared by two screens at once (Migration.md's "why combined" for Phase 13:
+// "they exercise the same reusable resource-request component system").
+// ---------------------------------------------------------------------------
+
+export interface ResourceItem {
+  name: string;
+  /** icon key into the shared resource-request icon set (SS_ICON in the source) */
+  icon: string;
+  /** units currently available; 0 = out of stock */
+  avail: number;
+  /** CTA verb shown before adding; defaults to 'Add Item' (School Supplies/
+   * Hygiene style) when omitted. Reviewer Hub overrides per-item ('Borrow'
+   * for physical materials, 'Receive' for the digital lecture-access item). */
+  action?: string;
+  /** label shown once added; defaults to '✓ Added' when omitted. */
+  addedLabel?: string;
+}

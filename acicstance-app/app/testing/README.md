@@ -50,9 +50,14 @@ category row, `kind:'items'`), `item-detail.png` (Phase 10, the Globe 5G
 Connectivity Voucher — the second item card, `status.type:'unavailable'`),
 `printing.png`/`printing-editor.png` (Phase 11, reached via Home's first
 carousel card — the second capture after tapping the Print Settings pencil),
-and `school-supplies.png`/`school-supplies-cart.png` (Phase 12, reached via
+`school-supplies.png`/`school-supplies-cart.png` (Phase 12, reached via
 Home's second carousel card — the second capture after adding the first
-Granting item, Ballpen, to the cart).
+Granting item, Ballpen, to the cart), and `hygiene.png`/`hygiene-cart.png` /
+`reviewer-hub.png`/`reviewer-hub-cart.png` (Phase 13, reached via Home's
+third/fourth carousel cards — the second capture of each after adding an
+item, Reviewer Hub's specifically the digital "Recorded Lecture Access
+Codes / Links" item to exercise its non-default 'Receive'/'✓ Received' verb
+pair).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -370,12 +375,66 @@ Granting item, Ballpen, to the cart).
   `themeStore.ts` trick) — surfaces, status colors, the mode-card gradient
   wash, and the cart card all re-themed correctly with zero console errors.
 
+- **Phase 13 (Hygiene Essentials & Reviewer Hub)**: `candidates/hygiene.png`
+  vs the new reference -> **~6% mismatch**, `candidates/hygiene-cart.png` ->
+  **~7%**, `candidates/reviewer-hub.png` -> **~6%**,
+  `candidates/reviewer-hub-cart.png` -> **~7%** — all EXPECTED and smaller
+  than School Supplies' ~11% for the same reason `category-detail.png` (WiFi)
+  was Phase 10's lowest: neither screen has a mode toggle, so there's less
+  content below the top-strip offset left to shift. Confirmed by direct
+  screenshot comparison that the entire mismatch is that same offset — item
+  rows, icons, status colors, and the "✓ Received" added-state on the one
+  digital item all align once it's subtracted. Both screens share one new
+  component system this phase builds (`app/screens/resourceRequest/`:
+  `ResourceItemRow`, `ResourceCart`, `useResourceRequestList`, `icons.tsx`),
+  per Migration.md's explicit framing of why the two are one phase — verified
+  they're genuinely shared, not just visually similar, by exercising the one
+  real difference between them live: Reviewer Hub's per-item CTA verb
+  (`item.action`/`item.addedLabel`) — "Borrow"/"✓ Borrowed" on the four
+  physical items, "Receive"/"✓ Received" on the one digital item (Recorded
+  Lecture Access Codes / Links) — while Hygiene's fixture omits both fields
+  and correctly falls back to the shared default "Add Item"/"✓ Added".
+  **Boundary behavior**: quantity steppers disable at both `min:1` and
+  `max:avail` (verified on Hygiene's Toothbrush & Toothpaste, `avail: 3`,
+  bumped to its ceiling, added, and confirmed locked in both the row and the
+  cart); out-of-stock items (Alcohol/Sanitizer, Face Masks, Modules) render
+  frozen at `0` with "Unavailable"; low-stock items (Toothbrush & Toothpaste,
+  Recorded Lecture Access Codes / Links) show the amber suffix. **Cart
+  lifecycle**: Remove reverts a row to a fresh unlocked state; Continue fires
+  each screen's own exact toast text — Hygiene's `Request sent for 1 item
+  type — pick up at the CICS help desk.` (identical wording to School
+  Supplies Granting) vs Reviewer Hub's `Request sent for 2 resource types —
+  the CICS help desk will process this shortly.` (deliberately different
+  noun and tail, verified with 2 items added to confirm the plural form) —
+  and clears the cart. **Two-entry-point back navigation** (`fromHome`) was
+  the real design work this phase: the source's `hgReturnTo`/`rhReturnTo`
+  unconditionally lands on Home when `fromHome` regardless of how many
+  screens are actually on top of it (Home's `showShellView()` doesn't care
+  what was showing before), so `navigation.popToTop()` is used instead of a
+  plain `goBack()` for that branch — verified live via both screens' Home
+  carousel card AND their Inventory row, confirming `popToTop()` always
+  lands on Home while `goBack()` (used when NOT `fromHome`, since Inventory
+  is guaranteed the immediate stack parent then) always lands on Inventory.
+  This is a more faithful reproduction of the source than Phase 11/12's
+  Printing/School Supplies, whose shared `goBack()`-only back buttons can
+  land on the Services Directory instead of Home when reached that way (see
+  Phase 12's note above) — not backported to those two locked phases, since
+  neither directly required the change, but worth revisiting together if a
+  future cleanup phase touches the shared navigation helper. Back-button
+  aria-labels were preserved exactly as the source authors them — Hygiene's
+  static "Back to Inventory" and Reviewer Hub's plain "Back" — regardless of
+  `fromHome`, matching the source's own never-updates-the-label behavior.
+  Dark and light mode both verified via the real Settings toggle, zero
+  console errors throughout.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
 slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile ->
 Home -> Services Directory -> Home -> Inventory -> Category Detail -> Item
 Detail -> Home -> Free Printing (settings editor expanded) -> Home -> School
-Supplies (with an item added to the cart) by waiting on `document.title`
-(NavigationContainer sets it to the focused route name) and text-based taps.
+Supplies (with an item added to the cart) -> Home -> Hygiene Essentials
+Granting (with an item added) -> Home -> Reviewer Hub (with the digital item
+added) by waiting on `document.title` (NavigationContainer sets it to the
+focused route name) and text-based taps.
 Extend it the same way as later phases add more reachable real screens; a
 `linking` config on
 `NavigationContainer` would let it jump

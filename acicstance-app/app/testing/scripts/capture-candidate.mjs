@@ -129,6 +129,32 @@ async function main() {
   await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(outDir, 'school-supplies-cart.png') });
 
+  // Back to Home -> Hygiene Essentials Granting via the third Home carousel card.
+  await page.getByLabel('Back to Home').first().click();
+  await page.waitForTimeout(150);
+  await page.getByText('Hygiene Kits', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'hygiene.png') });
+
+  // Hygiene with an item added to the cart.
+  await page.getByText('Add Item', { exact: true }).first().click();
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(outDir, 'hygiene-cart.png') });
+
+  // Back to Home (Hygiene's back button always pops to Home when reached via
+  // the Home carousel) -> Reviewer Hub via the fourth Home carousel card.
+  await page.getByLabel('Back to Inventory').first().click();
+  await page.waitForTimeout(150);
+  await page.getByText('Reviewer Hub', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'reviewer-hub.png') });
+
+  // Reviewer Hub with the digital item added to the cart (exercises the
+  // non-default 'Receive'/'✓ Received' verb pair).
+  await page.getByText('Receive', { exact: true }).first().click();
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(outDir, 'reviewer-hub-cart.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }

@@ -139,10 +139,42 @@ async function main() {
   await frame.screenshot({ path: path.join(outDir, 'school-supplies.png') });
 
   // State 18: School Supplies with an item added to the cart (Selected Items
-  // card populated, replacing the empty-state note).
-  await frame.locator('.ss-add-btn').first().click();
+  // card populated, replacing the empty-state note). Scoped to this view's
+  // own container — every "compact item-selection" view shares the same
+  // `.ss-add-btn`/`.ss-item-row` classes and all coexist in the DOM at once
+  // (only toggled via `.active`, never removed), so an unscoped `.first()`/
+  // `.last()` can silently resolve to a DIFFERENT, currently-inactive view's
+  // (possibly already-added, and therefore invisible) button instead.
+  await page.locator('#schoolSuppliesView .ss-add-btn').first().click();
   await page.waitForTimeout(150);
   await frame.screenshot({ path: path.join(outDir, 'school-supplies-cart.png') });
+
+  // State 19: Hygiene Essentials Granting, reached via the third Home
+  // carousel card (openServiceByIndex i===2 -> openHygieneGranting(true), ~line 1890).
+  await page.locator('#schoolSuppliesBack').click();
+  await page.waitForTimeout(150);
+  await frame.locator('.service-card').nth(2).click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'hygiene.png') });
+
+  // State 20: Hygiene with an item added to the cart.
+  await page.locator('#hygieneGrantingView .ss-add-btn').first().click();
+  await page.waitForTimeout(150);
+  await frame.screenshot({ path: path.join(outDir, 'hygiene-cart.png') });
+
+  // State 21: Reviewer Hub, reached via the fourth Home carousel card
+  // (openServiceByIndex i===3 -> openReviewerHub(true), ~line 1891).
+  await page.locator('#hygieneGrantingBack').click();
+  await page.waitForTimeout(150);
+  await frame.locator('.service-card').nth(3).click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'reviewer-hub.png') });
+
+  // State 22: Reviewer Hub with the digital item added to the cart (exercises
+  // the non-default 'Receive'/'✓ Received' verb pair).
+  await page.locator('#reviewerHubView .ss-add-btn').last().click();
+  await page.waitForTimeout(150);
+  await frame.screenshot({ path: path.join(outDir, 'reviewer-hub-cart.png') });
 
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
