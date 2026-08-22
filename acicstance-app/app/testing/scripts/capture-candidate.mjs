@@ -171,6 +171,33 @@ async function main() {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(outDir, 'drrm.png') });
 
+  // Back to Home -> FAQs via the Quick Access tile.
+  await page.getByLabel('Back', { exact: true }).first().click();
+  await page.waitForTimeout(150);
+  await page.getByText('FAQs', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'faqs.png') });
+
+  // FAQs with the first question expanded.
+  await page.getByText('What is aCICStance Corner?', { exact: true }).first().click();
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: path.join(outDir, 'faqs-expanded.png') });
+
+  // Back to Home -> All Events via "Check This Out" -> "View More".
+  await page.getByLabel('Back to Home', { exact: true }).first().click();
+  await page.waitForTimeout(150);
+  await page.getByText('View More', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'events-list.png') });
+
+  // Event Detail, reached from All Events (fromList: true — closes back to
+  // this list, not Home). `.last()` here, not `.first()` — Home's own
+  // "Check This Out" carousel card for the same event stays mounted (tab
+  // persistence) and resolves first in DOM order this time.
+  await page.getByText('Class Suspension', { exact: true }).last().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'event-detail.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }

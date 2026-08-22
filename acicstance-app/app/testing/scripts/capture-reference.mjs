@@ -193,6 +193,31 @@ async function main() {
   await page.waitForTimeout(200);
   await frame.screenshot({ path: path.join(outDir, 'drrm.png') });
 
+  // State 25: FAQs, reached via Home's Quick Access "FAQs" tile.
+  await page.locator('#drrmBack').click();
+  await page.waitForTimeout(150);
+  await page.locator('#qaFaqsBtn').click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'faqs.png') });
+
+  // State 26: FAQs with the first question expanded.
+  await frame.locator('.faq-q').first().click();
+  await page.waitForTimeout(350); // matches the answer's own max-height transition
+  await frame.screenshot({ path: path.join(outDir, 'faqs-expanded.png') });
+
+  // State 27: All Events, reached via Home's "Check This Out" -> "View More".
+  await page.locator('#faqsBack').click();
+  await page.waitForTimeout(150);
+  await page.locator('#eventsViewMoreBtn').click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'events-list.png') });
+
+  // State 28: Event Detail, reached from All Events (fromList: true —
+  // closes back to this list, not Home).
+  await frame.locator('#eventsListBody .event-card').first().click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'event-detail.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

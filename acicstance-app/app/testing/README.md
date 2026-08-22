@@ -57,9 +57,13 @@ Granting item, Ballpen, to the cart), `hygiene.png`/`hygiene-cart.png` /
 third/fourth carousel cards — the second capture of each after adding an
 item, Reviewer Hub's specifically the digital "Recorded Lecture Access
 Codes / Links" item to exercise its non-default 'Receive'/'✓ Received' verb
-pair), and `academic-contest.png`/`drrm.png` (Phase 14, reached via Home's
+pair), `academic-contest.png`/`drrm.png` (Phase 14, reached via Home's
 sixth/seventh carousel cards — single captures, since neither screen has an
-"added"/cart state to exercise a second time).
+"added"/cart state to exercise a second time), `faqs.png`/`faqs-expanded.png`
+(Phase 15, reached via Home's Quick Access "FAQs" tile — the second capture
+after expanding the first question), and `events-list.png`/`event-detail.png`
+(Phase 15, reached via Home's "Check This Out" → "View More" — Event Detail
+captured from the list, exercising the `fromList: true` return path).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -470,6 +474,49 @@ sixth/seventh carousel cards — single captures, since neither screen has an
   both (no destination noun), preserved exactly. Dark and light mode both
   verified via the real Settings toggle, zero console errors throughout.
 
+- **Phase 15 (FAQs & Events)**: `candidates/faqs.png` vs the new reference
+  -> **~5% mismatch**, `candidates/faqs-expanded.png` -> **~6%**,
+  `candidates/event-detail.png` -> **~5%** — all EXPECTED and small, in line
+  with the compact list screens, confirmed by direct screenshot comparison
+  to be entirely the top-strip offset (the expand/collapse animation and
+  90deg chevron rotation match exactly once it's subtracted).
+  `candidates/events-list.png` -> **~56% mismatch, EXPECTED and much larger
+  than any other screen so far, for an understood reason**: verified by
+  direct comparison that all three events, photos, badges, and text
+  genuinely match — the same top-strip offset that costs low-content
+  screens a few percent costs this one far more because the content being
+  shifted is three real photos (high-frequency, high-contrast pixel data)
+  rather than flat icons/text, so the same few tens of pixels of vertical
+  misalignment produces a disproportionately large pixel-diff percentage.
+  **FAQ accordion**: verified each question opens/closes fully
+  independently (no source behavior closes siblings) by expanding two
+  non-adjacent questions simultaneously and confirming both stayed open
+  with the other four untouched, then collapsing one and confirming only
+  that one closed. **Event Detail's dynamic title**: verified with the
+  longest event name (`Globe Empowers Student Innovators Through
+  Launchpad 2026`), which wraps to two lines correctly next to the back
+  button rather than overflowing — the one screen in this migration whose
+  header title isn't static. **The "different return behavior" Migration.md
+  calls out** was the real design work this phase: `fromList` (inverse of
+  the `fromHome` pattern) was verified for BOTH directions live — opening
+  the same event from Home's carousel closes back to Home (`popToTop()`,
+  `fromList: false`), while opening it from the All Events list closes back
+  to that list instead (`goBack()`, `fromList: true`, confirmed to land on
+  the list and NOT Home). **Shared `EventCard`**: extracted out of
+  `home/EventsSection.tsx` (Phase 4) into `screens/events/EventCard.tsx`
+  with a `variant: 'carousel' | 'full'` prop — justified the same way
+  Phase 11 extended `ServiceCard`, by the source's own CSS naming
+  (`.event-card.full` is the literal same class, just width-overridden,
+  ~line 454) rather than a separate component — verified Home's carousel
+  is visually unaffected by the extraction (full-page screenshot, zero
+  diff). **A real, previously-documented data gap was resolved this
+  phase**: the Globe Launchpad event's description was left incomplete in
+  `events.ts` since Phase 4 (the source line is too long to grep normally,
+  containing an inline base64 image); Phase 15 re-extracted the full
+  paragraph via a targeted search and the fixture now carries the complete,
+  verified text. Dark and light mode both verified via the real Settings
+  toggle across all three new screens, zero console errors throughout.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
 slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile ->
 Home -> Services Directory -> Home -> Inventory -> Category Detail -> Item
@@ -477,8 +524,10 @@ Detail -> Home -> Free Printing (settings editor expanded) -> Home -> School
 Supplies (with an item added to the cart) -> Home -> Hygiene Essentials
 Granting (with an item added) -> Home -> Reviewer Hub (with the digital item
 added) -> Home -> Academic Contest Support -> Home -> DRRM-Related Assistance
-by waiting on `document.title` (NavigationContainer sets it to the
-focused route name) and text-based taps.
+-> Home -> FAQs (first question expanded) -> Home -> All Events -> Event
+Detail (reached from the list, exercising `fromList: true`) by waiting on
+`document.title` (NavigationContainer sets it to the focused route name)
+and text-based taps.
 Extend it the same way as later phases add more reachable real screens; a
 `linking` config on
 `NavigationContainer` would let it jump

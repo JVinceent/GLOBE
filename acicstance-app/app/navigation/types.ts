@@ -35,7 +35,11 @@ export type RootStackParamList = {
   Drrm: { fromHome: boolean }; // Phase 14
   Faqs: undefined; // Phase 15
   EventsList: undefined; // Phase 15
-  EventDetail: { eventId: string }; // Phase 15
+  // `fromList` mirrors the `fromHome` pattern (Phase 13/14) but inverted: it's
+  // Event Detail's own back-button target — `true` when opened from the All
+  // Events list (closes back to that list), `false` when opened directly from
+  // Home's "Check This Out" row (closes back to Home).
+  EventDetail: { eventId: string; fromList: boolean }; // Phase 15
   Feedback: undefined; // Phase 16
 };
 

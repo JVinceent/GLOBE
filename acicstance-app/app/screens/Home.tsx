@@ -49,7 +49,9 @@ export function HomeScreen() {
   // from either entry point" rule.
   const openServiceAtIndex = (index: number) => openService(navigation, services[index]);
 
-  const openEvent = (event: EventItem) => navigation.navigate('EventDetail', { eventId: event.id });
+  // `fromList: false` — opened directly from Home's own "Check This Out"
+  // row, not the All Events list (Phase 15's `fromList` back-target param).
+  const openEvent = (event: EventItem) => navigation.navigate('EventDetail', { eventId: event.id, fromList: false });
 
   return (
     <Screen scroll edges={['top']} contentStyle={{ paddingBottom: 110 }}>
