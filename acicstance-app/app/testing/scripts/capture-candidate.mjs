@@ -155,6 +155,22 @@ async function main() {
   await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(outDir, 'reviewer-hub-cart.png') });
 
+  // Back to Home (Reviewer Hub's back button is the plain, static "Back" —
+  // no destination noun) -> Academic Contest Support via the sixth Home
+  // carousel card.
+  await page.getByLabel('Back', { exact: true }).first().click();
+  await page.waitForTimeout(150);
+  await page.getByText('Academic Contest Support', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'academic-contest.png') });
+
+  // Back to Home -> DRRM-Related Assistance via the seventh Home carousel card.
+  await page.getByLabel('Back', { exact: true }).first().click();
+  await page.waitForTimeout(150);
+  await page.getByText('DRRM-related Assistance', { exact: true }).first().click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outDir, 'drrm.png') });
+
   await browser.close();
   console.log(`Candidate capture written to ${outDir}`);
 }

@@ -176,6 +176,23 @@ async function main() {
   await page.waitForTimeout(150);
   await frame.screenshot({ path: path.join(outDir, 'reviewer-hub-cart.png') });
 
+  // State 23: Academic Contest Support, reached via the sixth Home carousel
+  // card (openServiceByIndex i===5 -> openAcademicContest(true), ~line 1892).
+  // Purely informational — no cart, no "added" state to exercise here.
+  await page.locator('#reviewerHubBack').click();
+  await page.waitForTimeout(150);
+  await frame.locator('.service-card').nth(5).click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'academic-contest.png') });
+
+  // State 24: DRRM-Related Assistance, reached via the seventh Home carousel
+  // card (openServiceByIndex i===6 -> openDrrm(true), ~line 1893).
+  await page.locator('#academicContestBack').click();
+  await page.waitForTimeout(150);
+  await frame.locator('.service-card').nth(6).click();
+  await page.waitForTimeout(200);
+  await frame.screenshot({ path: path.join(outDir, 'drrm.png') });
+
   await browser.close();
   console.log(`Reference captures written to ${outDir}`);
 }

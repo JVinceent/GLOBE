@@ -337,3 +337,33 @@ export interface ResourceItem {
   /** label shown once added; defaults to '✓ Added' when omitted. */
   addedLabel?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Academic Contest Support (Phase 14). Explicitly informational per
+// Migration.md: no quantity, no cart, no tracking — a static list plus one
+// request action, deliberately NOT another inventory workflow.
+// ---------------------------------------------------------------------------
+
+export interface SupportItem {
+  name: string;
+  desc: string;
+  /** icon key into the shared support/DRRM icon set (SS_ICON in the source) */
+  icon: string;
+}
+
+// ---------------------------------------------------------------------------
+// DRRM-Related Assistance (Phase 14). "Action-first": the emergency CTA and
+// notice render above everything else; Quick Actions are explicit prototype
+// stubs (toast only, no destination screens); the resource grid is a plain
+// reference list, not another cart.
+// ---------------------------------------------------------------------------
+
+export interface QuickActionItem {
+  label: string;
+  icon: string;
+}
+
+export interface DrrmResourceItem {
+  name: string;
+  icon: string;
+}

@@ -52,12 +52,14 @@ Connectivity Voucher — the second item card, `status.type:'unavailable'`),
 carousel card — the second capture after tapping the Print Settings pencil),
 `school-supplies.png`/`school-supplies-cart.png` (Phase 12, reached via
 Home's second carousel card — the second capture after adding the first
-Granting item, Ballpen, to the cart), and `hygiene.png`/`hygiene-cart.png` /
+Granting item, Ballpen, to the cart), `hygiene.png`/`hygiene-cart.png` /
 `reviewer-hub.png`/`reviewer-hub-cart.png` (Phase 13, reached via Home's
 third/fourth carousel cards — the second capture of each after adding an
 item, Reviewer Hub's specifically the digital "Recorded Lecture Access
 Codes / Links" item to exercise its non-default 'Receive'/'✓ Received' verb
-pair).
+pair), and `academic-contest.png`/`drrm.png` (Phase 14, reached via Home's
+sixth/seventh carousel cards — single captures, since neither screen has an
+"added"/cart state to exercise a second time).
 
 - **Phase 1 (Splash)**: `candidates/splash.png` vs `references/splash.png` ->
   **0.46% mismatch**. The residual is only the reference's decorative
@@ -427,13 +429,55 @@ pair).
   Dark and light mode both verified via the real Settings toggle, zero
   console errors throughout.
 
+- **Phase 14 (Academic Contest Support & DRRM Assistance)**:
+  `candidates/academic-contest.png` vs the new reference -> **~14%
+  mismatch**, `candidates/drrm.png` -> **~17%** — both EXPECTED and larger
+  than the compact list screens for a specific, understood reason: these two
+  screens have enough content (6 support rows + promo + button; an emergency
+  CTA + notice + 3 quick actions + 11 resource chips) that the already-
+  documented top-strip offset pushes the reference's fixed-height frame
+  capture to cut off content the candidate's scrollable capture still shows
+  in full (the Request Assistance button on Academic Contest; the last two
+  resource chips on DRRM) — confirmed by direct screenshot comparison that
+  every pixel actually visible in both matches: icons, text, colors, the
+  emergency button's red gradient and warning-triangle icon, the notice
+  box's tint, and the 2-column resource-chip grid's row-pairing all align.
+  **Academic Contest Support** is deliberately, verifiably NOT another
+  inventory workflow (Migration.md's explicit warning): `acsItems` render
+  through a plain, non-interactive `SupportRow` (no `StatusPill`, no
+  stepper, no per-item CTA — confirmed by inspecting the rendered tree, not
+  just the source) with exactly ONE screen-level action, "Request
+  Assistance", which fires the exact toast (`Assistance request sent — the
+  CICS Student Council will follow up.`) and was verified tappable
+  repeatedly with no lock/"added" state change anywhere — there is
+  genuinely no quantity, cart, or tracking concept on this screen at all.
+  **DRRM** was verified "action-first" end to end: the emergency button
+  (`GET EMERGENCY ASSISTANCE →`) fires its exact error-type toast
+  (`Connecting you to the ACICStance Corner emergency support team — this
+  screen isn't built yet.`); all three Quick Actions (Get Emergency Kit,
+  View Evacuation Routes, Emergency Contacts) were each tapped and verified
+  to fire their own exact stub toast (`<label> — this screen isn't built
+  yet.`, default toast type) — per Migration.md, none of these were given
+  real destinations. The resource chip grid (11 items) was confirmed
+  non-interactive, matching the source's own lack of a click handler on
+  `.drrm-resource-chip`. **Two-entry-point back navigation**: both screens
+  reuse the exact `fromHome`-driven `popToTop()`/`goBack()` split this phase
+  inherited from Phase 13's more careful source reading (`acsReturnTo`/
+  `drrmReturnTo`, both present in the source despite Academic Contest not
+  being grep-obvious under a differently-named variable) — verified live via
+  both screens' Home carousel card AND their Inventory row for both
+  screens. Back-button aria-labels are the source's plain, static "Back" for
+  both (no destination noun), preserved exactly. Dark and light mode both
+  verified via the real Settings toggle, zero console errors throughout.
+
 `capture-candidate.mjs` walks Splash -> Auth -> Guest -> Onboarding (all 3
 slides) -> Home -> Inbox (collapsed then expanded) -> Rewards -> Profile ->
 Home -> Services Directory -> Home -> Inventory -> Category Detail -> Item
 Detail -> Home -> Free Printing (settings editor expanded) -> Home -> School
 Supplies (with an item added to the cart) -> Home -> Hygiene Essentials
 Granting (with an item added) -> Home -> Reviewer Hub (with the digital item
-added) by waiting on `document.title` (NavigationContainer sets it to the
+added) -> Home -> Academic Contest Support -> Home -> DRRM-Related Assistance
+by waiting on `document.title` (NavigationContainer sets it to the
 focused route name) and text-based taps.
 Extend it the same way as later phases add more reachable real screens; a
 `linking` config on
