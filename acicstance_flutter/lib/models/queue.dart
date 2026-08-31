@@ -1,0 +1,49 @@
+/// Transactions (Phase 5 — Notifications / Transaction History) and the "Now
+/// Serving" queue ticket + progress tracker. Ported from acicstance-app's
+/// `app/data/types.ts`.
+library;
+
+import 'request.dart';
+
+class Transaction {
+  const Transaction({
+    required this.id,
+    required this.name,
+    required this.date,
+    required this.pts,
+    required this.status,
+    required this.label,
+  });
+
+  final String id;
+  final String name;
+  final String date;
+  final String pts;
+  final RequestStatus status;
+  final String label;
+}
+
+enum QueueStageState { done, active, pending }
+
+class QueueStage {
+  const QueueStage({required this.label, required this.state});
+
+  final String label;
+  final QueueStageState state;
+}
+
+class QueueTicket {
+  const QueueTicket({
+    required this.nowServingNumber,
+    required this.myTicketNumber,
+    required this.aheadCount,
+    required this.waitMinutesLabel,
+    required this.stages,
+  });
+
+  final String nowServingNumber;
+  final String myTicketNumber;
+  final int aheadCount;
+  final String waitMinutesLabel;
+  final List<QueueStage> stages;
+}

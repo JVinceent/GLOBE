@@ -1,0 +1,13 @@
+{
+  "name": "acicstance-flutter-visual-testing",
+  "private": true,
+  "type": "module",
+  "description": "Visual-parity compare script for the Flutter migration. Diffs Flutter golden-test PNG exports (../candidates) against the reference screenshots already established by acicstance-app's Playwright harness (the same INDEX.HTML source of truth) — see scripts/compare.mjs.",
+  "scripts": {
+    "visual:compare": "node scripts/compare.mjs"
+  },
+  "devDependencies": {
+    "pixelmatch": "^7.2.0",
+    "pngjs": "^7.0.0"
+  }
+}
