@@ -1,14 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../data/fixtures/events.dart' as events_fixture;
+import '../data/fixtures/inventory.dart' as inventory_fixture;
 import '../data/fixtures/services.dart' as services_fixture;
+import '../models/models.dart';
+import '../screens/academic_contest_screen.dart';
 import '../screens/auth_screen.dart';
+import '../screens/category_detail_screen.dart';
+import '../screens/drrm_screen.dart';
+import '../screens/event_detail_screen.dart';
+import '../screens/events_list_screen.dart';
+import '../screens/faqs_screen.dart';
+import '../screens/feedback_screen.dart';
 import '../screens/home_screen.dart';
+import '../screens/hygiene_screen.dart';
 import '../screens/inbox_screen.dart';
+import '../screens/inventory_screen.dart';
+import '../screens/item_detail_screen.dart';
 import '../screens/onboarding_screen.dart';
-import '../screens/placeholder_screen.dart';
+import '../screens/printing_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/reviewer_hub_screen.dart';
+import '../screens/school_supplies_screen.dart';
 import '../screens/rewards_screen.dart';
+import '../screens/services_directory_screen.dart';
 import '../screens/splash_screen.dart';
 import '../state/toast_store.dart';
 import '../widgets/bottom_tab_bar.dart';
@@ -30,8 +46,8 @@ import 'open_service.dart';
 ///    hides `.bottom-nav` while one is open — a go_router route outside the
 ///    shell does the same for free.
 ///
-/// Screens not yet migrated are wired to [PlaceholderScreen] until their
-/// owning phase — see the phase comment on each route.
+/// All routes are now implemented as of Phase 16 — no [PlaceholderScreen]
+/// routes remain.
 class AppRoutes {
   const AppRoutes._();
 
@@ -164,84 +180,207 @@ GoRouter buildAppRouter() {
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.servicesDirectory,
-        builder: (context, state) => const PlaceholderScreen(title: 'Services Directory', phase: 'Phase 8'),
+        builder: (context, state) => ServicesDirectoryScreen(onBack: () => Navigator.of(context).pop()),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.inventory,
-        builder: (context, state) => const PlaceholderScreen(title: 'Inventory', phase: 'Phase 9'),
+        builder: (context, state) => InventoryScreen(
+          onBack: () => Navigator.of(context).pop(),
+          onOpenCategory: (category) => _openInventoryCategory(context, category),
+        ),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.categoryDetail,
-        builder: (context, state) => PlaceholderScreen(
-          title: 'Category Detail (${state.pathParameters['categoryId']})',
-          phase: 'Phase 10',
-        ),
+        builder: (context, state) {
+          final categoryId = state.pathParameters['categoryId'];
+          final category = _firstWhereOrNull(inventory_fixture.inventoryCategories, (c) => c.id == categoryId);
+          // Mirrors the source's `if (!category) return null;` — an
+          // unknown/stale categoryId renders nothing rather than a crash or
+          // an invented fallback.
+          if (category == null) return const SizedBox.shrink();
+
+          return CategoryDetailScreen(
+            category: category,
+            onBack: () => Navigator.of(context).pop(),
+            onOpenItem: (item) => context.push('/inventory/$categoryId/${Uri.encodeComponent(item.name)}'),
+            onOpenSummary: () {
+              final summary = category.summary;
+              if (summary == null) return;
+              context.push('/inventory/$categoryId/${Uri.encodeComponent(summary.title)}');
+            },
+            onOpenFeedback: () => context.push(AppRoutes.feedback),
+          );
+        },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.itemDetail,
-        builder: (context, state) => PlaceholderScreen(
-          title: 'Item Detail (${state.pathParameters['itemName']})',
-          phase: 'Phase 10',
-        ),
+        builder: (context, state) {
+          final categoryId = state.pathParameters['categoryId'];
+          final itemName = state.pathParameters['itemName'];
+          final category = _firstWhereOrNull(inventory_fixture.inventoryCategories, (c) => c.id == categoryId);
+
+          // Looked up by {categoryId, itemName} rather than passed the whole
+          // object (route params must be serializable) — matches against
+          // items/materials/slots, or synthesizes an item from `summary`
+          // when itemName matches summary.title (mirrors the source's
+          // Object.assign({name:summary.title,...}, summary)).
+          final item = _firstWhereOrNull(category?.items, (i) => i.name == itemName) ??
+              _firstWhereOrNull(category?.materials, (i) => i.name == itemName) ??
+              _firstWhereOrNull(category?.slots, (i) => i.name == itemName) ??
+              (category?.summary != null && category!.summary!.title == itemName
+                  ? InventoryItem(
+                      name: category.summary!.title,
+                      sub: category.summary!.sub,
+                      status: category.summary!.status,
+                      action: category.summary!.action,
+                      info: category.summary!.info,
+                    )
+                  : null);
+
+          // Mirrors the source's `if (!category || !item) return null;`.
+          if (category == null || item == null) return const SizedBox.shrink();
+
+          final isService = category.kind == InventoryKind.slots || category.kind == InventoryKind.application;
+
+          return ItemDetailScreen(
+            item: item,
+            isService: isService,
+            onBack: () => Navigator.of(context).pop(),
+          );
+        },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.printing,
-        builder: (context, state) => const PlaceholderScreen(title: 'Free Printing', phase: 'Phase 11'),
+        builder: (context, state) => PrintingScreen(onBack: () => Navigator.of(context).pop()),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.schoolSupplies,
-        builder: (context, state) => const PlaceholderScreen(title: 'School Supplies', phase: 'Phase 12'),
+        builder: (context, state) => SchoolSuppliesScreen(onBack: () => Navigator.of(context).pop()),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.hygiene,
-        builder: (context, state) => const PlaceholderScreen(title: 'Hygiene Essentials', phase: 'Phase 13'),
-      ),
-      GoRoute(
-        parentNavigatorKey: _rootNavigatorKey,
-        path: AppRoutes.reviewerHub,
-        builder: (context, state) => const PlaceholderScreen(title: 'Reviewer Hub', phase: 'Phase 13'),
-      ),
-      GoRoute(
-        parentNavigatorKey: _rootNavigatorKey,
-        path: AppRoutes.academicContest,
-        builder: (context, state) => const PlaceholderScreen(title: 'Academic Contest Support', phase: 'Phase 14'),
-      ),
-      GoRoute(
-        parentNavigatorKey: _rootNavigatorKey,
-        path: AppRoutes.drrm,
-        builder: (context, state) => const PlaceholderScreen(title: 'DRRM-related Assistance', phase: 'Phase 14'),
-      ),
-      GoRoute(
-        parentNavigatorKey: _rootNavigatorKey,
-        path: AppRoutes.faqs,
-        builder: (context, state) => const PlaceholderScreen(title: 'FAQs', phase: 'Phase 15'),
-      ),
-      GoRoute(
-        parentNavigatorKey: _rootNavigatorKey,
-        path: AppRoutes.eventsList,
-        builder: (context, state) => const PlaceholderScreen(title: 'All Events', phase: 'Phase 15'),
-      ),
-      GoRoute(
-        parentNavigatorKey: _rootNavigatorKey,
-        path: AppRoutes.eventDetail,
-        builder: (context, state) => PlaceholderScreen(
-          title: 'Event Detail (${state.pathParameters['eventId']})',
-          phase: 'Phase 15',
+        builder: (context, state) => HygieneScreen(
+          fromHome: state.uri.queryParameters['fromHome'] == 'true',
+          onBack: () => Navigator.of(context).pop(),
+          onBackToHome: () => context.go(AppRoutes.home),
         ),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.reviewerHub,
+        builder: (context, state) => ReviewerHubScreen(
+          fromHome: state.uri.queryParameters['fromHome'] == 'true',
+          onBack: () => Navigator.of(context).pop(),
+          onBackToHome: () => context.go(AppRoutes.home),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.academicContest,
+        builder: (context, state) => AcademicContestScreen(
+          fromHome: state.uri.queryParameters['fromHome'] == 'true',
+          onBack: () => Navigator.of(context).pop(),
+          onBackToHome: () => context.go(AppRoutes.home),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.drrm,
+        builder: (context, state) => DrrmScreen(
+          fromHome: state.uri.queryParameters['fromHome'] == 'true',
+          onBack: () => Navigator.of(context).pop(),
+          onBackToHome: () => context.go(AppRoutes.home),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.faqs,
+        builder: (context, state) => FaqsScreen(onBack: () => context.go(AppRoutes.home)),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.eventsList,
+        builder: (context, state) => EventsListScreen(
+          onBack: () => context.go(AppRoutes.home),
+          onOpenEvent: (event) => context.push(
+            Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'true'}).toString(),
+          ),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.eventDetail,
+        builder: (context, state) {
+          final eventId = state.pathParameters['eventId'];
+          EventItem? event;
+          for (final e in events_fixture.events) {
+            if (e.id == eventId) {
+              event = e;
+              break;
+            }
+          }
+          // Mirrors the source's `if (!event) return null;`.
+          if (event == null) return const SizedBox.shrink();
+
+          return EventDetailScreen(
+            event: event,
+            fromList: state.uri.queryParameters['fromList'] == 'true',
+            onBackToList: () => Navigator.of(context).pop(),
+            onBackToHome: () => context.go(AppRoutes.home),
+          );
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.feedback,
-        builder: (context, state) => const PlaceholderScreen(title: 'Feedback & Referral', phase: 'Phase 16'),
+        builder: (context, state) => FeedbackScreen(onBack: () => Navigator.of(context).pop()),
       ),
     ],
   );
+}
+
+/// A minimal `firstWhereOrNull` — Dart's core `Iterable` has no null-safe
+/// find, and adding `package:collection` as a direct dependency for one
+/// helper isn't worth it here (it's already a transitive dependency via
+/// flutter_test, not declared directly in pubspec.yaml).
+T? _firstWhereOrNull<T>(Iterable<T>? items, bool Function(T) test) {
+  if (items == null) return null;
+  for (final item in items) {
+    if (test(item)) return item;
+  }
+  return null;
+}
+
+/// Mirrors the source's `openCategory()` switch (~line 3298 of INDEX.HTML,
+/// via acicstance-app's `app/screens/Inventory.tsx`): four categories route
+/// straight to their own existing service screens with `fromHome: false`
+/// (their OWN back button returns to Inventory, not Home — see
+/// `open_service.dart`'s doc comment on the same param from the opposite
+/// direction), everything else opens CategoryDetail (Phase 10) with the
+/// category's id.
+void _openInventoryCategory(BuildContext context, InventoryCategory category) {
+  switch (category.id) {
+    case 'hygiene-granting':
+      context.push('${AppRoutes.hygiene}?fromHome=false');
+      return;
+    case 'reviewer':
+      context.push('${AppRoutes.reviewerHub}?fromHome=false');
+      return;
+    case 'contest':
+      context.push('${AppRoutes.academicContest}?fromHome=false');
+      return;
+    case 'drrm':
+      context.push('${AppRoutes.drrm}?fromHome=false');
+      return;
+    default:
+      context.push('/inventory/${category.id}');
+  }
 }
 
 void _goToTab(BuildContext context, String tabPath) {

@@ -1,22 +1,40 @@
-// Phase 0/1/2/3/4/5/6/7 smoke test: the app boots to Splash and every other
-// not-yet-migrated route in the go_router tree resolves to a
-// PlaceholderScreen (see lib/router/app_router.dart). Mirrors the RN
-// project's own Phase 0 exit condition: "router smoke-navigates every
-// route." Auth (Phase 2), Onboarding (Phase 3), Home (Phase 4), Inbox
-// (Phase 5), Rewards (Phase 6), and Profile (Phase 7) are checked
-// separately below since they're real now.
+// Phase 0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16 smoke test: the app boots
+// to Splash and every route in the go_router tree resolves to a real
+// widget (see lib/router/app_router.dart) — no PlaceholderScreen routes
+// remain as of Phase 16. Mirrors the RN project's own Phase 0 exit
+// condition: "router smoke-navigates every route." Auth (Phase 2),
+// Onboarding (Phase 3), Home (Phase 4), Inbox (Phase 5), Rewards (Phase 6),
+// Profile (Phase 7), Services Directory (Phase 8), Inventory (Phase 9),
+// Category/Item Detail (Phase 10), Free Printing (Phase 11), School
+// Supplies (Phase 12), Hygiene/Reviewer Hub (Phase 13), Academic
+// Contest/DRRM (Phase 14), FAQs/Events (Phase 15), and Feedback (Phase 16)
+// are each checked separately below.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:acicstance_flutter/data/fixtures/events.dart' as events_fixture;
 import 'package:acicstance_flutter/main.dart';
 import 'package:acicstance_flutter/router/app_router.dart';
+import 'package:acicstance_flutter/screens/academic_contest_screen.dart';
 import 'package:acicstance_flutter/screens/auth_screen.dart';
+import 'package:acicstance_flutter/screens/category_detail_screen.dart';
+import 'package:acicstance_flutter/screens/drrm_screen.dart';
+import 'package:acicstance_flutter/screens/event_detail_screen.dart';
+import 'package:acicstance_flutter/screens/events_list_screen.dart';
+import 'package:acicstance_flutter/screens/faqs_screen.dart';
+import 'package:acicstance_flutter/screens/feedback_screen.dart';
 import 'package:acicstance_flutter/screens/home_screen.dart';
+import 'package:acicstance_flutter/screens/hygiene_screen.dart';
 import 'package:acicstance_flutter/screens/inbox_screen.dart';
+import 'package:acicstance_flutter/screens/inventory_screen.dart';
+import 'package:acicstance_flutter/screens/item_detail_screen.dart';
 import 'package:acicstance_flutter/screens/onboarding_screen.dart';
-import 'package:acicstance_flutter/screens/placeholder_screen.dart';
+import 'package:acicstance_flutter/screens/printing_screen.dart';
 import 'package:acicstance_flutter/screens/profile_screen.dart';
+import 'package:acicstance_flutter/screens/reviewer_hub_screen.dart';
 import 'package:acicstance_flutter/screens/rewards_screen.dart';
+import 'package:acicstance_flutter/screens/school_supplies_screen.dart';
+import 'package:acicstance_flutter/screens/services_directory_screen.dart';
 import 'package:acicstance_flutter/screens/splash_screen.dart';
 
 void main() {
@@ -107,36 +125,172 @@ void main() {
     expect(find.byType(ProfileScreen), findsOneWidget);
   });
 
-  testWidgets('Every not-yet-migrated route resolves to a widget', (WidgetTester tester) async {
-    final routesToCheck = <String>[
-      AppRoutes.servicesDirectory,
-      AppRoutes.inventory,
-      AppRoutes.printing,
-      AppRoutes.schoolSupplies,
-      AppRoutes.hygiene,
-      AppRoutes.reviewerHub,
-      AppRoutes.academicContest,
-      AppRoutes.drrm,
-      AppRoutes.faqs,
-      AppRoutes.eventsList,
-      AppRoutes.feedback,
-    ];
+  testWidgets('Services Directory route resolves to ServicesDirectoryScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
 
-    // Drive navigation through the real app shell (AcicstanceApp), not a
-    // bare MaterialApp.router — screens read the design system via
-    // AppThemeScope, which only AcicstanceApp installs. Start from Auth
-    // (routesToCheck[0]) rather than pumpAndSettle-ing through Splash's
-    // multi-second timeline.
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push(AppRoutes.servicesDirectory);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ServicesDirectoryScreen), findsOneWidget);
+  });
+
+  testWidgets('Inventory route resolves to InventoryScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push(AppRoutes.inventory);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InventoryScreen), findsOneWidget);
+  });
+
+  testWidgets('Category Detail route resolves to CategoryDetailScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push('/inventory/wifi');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategoryDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('Item Detail route resolves to ItemDetailScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push('/inventory/wifi/${Uri.encodeComponent('Pocket WiFi Unit')}');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ItemDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('Printing route resolves to PrintingScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push(AppRoutes.printing);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PrintingScreen), findsOneWidget);
+  });
+
+  testWidgets('School Supplies route resolves to SchoolSuppliesScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push(AppRoutes.schoolSupplies);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SchoolSuppliesScreen), findsOneWidget);
+  });
+
+  testWidgets('Hygiene route resolves to HygieneScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push('${AppRoutes.hygiene}?fromHome=true');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HygieneScreen), findsOneWidget);
+  });
+
+  testWidgets('Reviewer Hub route resolves to ReviewerHubScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push('${AppRoutes.reviewerHub}?fromHome=true');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReviewerHubScreen), findsOneWidget);
+  });
+
+  testWidgets('Academic Contest route resolves to AcademicContestScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push('${AppRoutes.academicContest}?fromHome=true');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AcademicContestScreen), findsOneWidget);
+  });
+
+  testWidgets('DRRM route resolves to DrrmScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push('${AppRoutes.drrm}?fromHome=true');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DrrmScreen), findsOneWidget);
+  });
+
+  testWidgets('FAQs route resolves to FaqsScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push(AppRoutes.faqs);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FaqsScreen), findsOneWidget);
+  });
+
+  testWidgets('Events List route resolves to EventsListScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push(AppRoutes.eventsList);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EventsListScreen), findsOneWidget);
+  });
+
+  testWidgets('Event Detail route resolves to EventDetailScreen', (WidgetTester tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    final eventId = events_fixture.events.first.id;
+    GoRouter.of(tester.element(find.byType(HomeScreen)))
+        .push(Uri(path: '/events/$eventId', queryParameters: const {'fromList': 'false'}).toString());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EventDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('Feedback route resolves to FeedbackScreen', (WidgetTester tester) async {
     await tester.pumpWidget(const AcicstanceApp());
     await tester.pump();
 
     final context = tester.element(find.byType(SplashScreen));
-    final router = GoRouter.of(context);
+    GoRouter.of(context).go(AppRoutes.feedback);
+    await tester.pumpAndSettle();
 
-    for (final route in routesToCheck) {
-      router.go(route);
-      await tester.pumpAndSettle();
-      expect(find.byType(PlaceholderScreen), findsOneWidget, reason: 'route $route did not resolve');
-    }
+    expect(find.byType(FeedbackScreen), findsOneWidget);
   });
 }

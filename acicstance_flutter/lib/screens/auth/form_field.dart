@@ -17,6 +17,8 @@ class AppFormField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.autocorrect = true,
     this.onChanged,
+    this.minLines,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -33,6 +35,12 @@ class AppFormField extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final bool autocorrect;
   final ValueChanged<String>? onChanged;
+
+  /// For a `<textarea>`-equivalent field (e.g. Feedback's concern
+  /// description, ports `<textarea rows="5">`) — leave both at their
+  /// single-line defaults for a plain `<input>`-equivalent field.
+  final int? minLines;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +69,8 @@ class AppFormField extends StatelessWidget {
                 textCapitalization: textCapitalization,
                 autocorrect: autocorrect,
                 onChanged: onChanged,
+                minLines: minLines,
+                maxLines: maxLines,
                 style: AppFont.interMedium(fontSize: AppFontSize.lg, color: colors.textPrimary),
                 decoration: InputDecoration(
                   hintText: placeholder,

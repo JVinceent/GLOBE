@@ -24,6 +24,27 @@ enum InventoryAction {
   access,
 }
 
+/// The source's `InventoryAction` is a plain string union (`'Borrow'`,
+/// `'Reserve Printing Slot'`, ...) used directly as both the CTA button
+/// label and the `invPerformAction()` message-map lookup key — this getter
+/// is that same literal string, ported 1:1 (`lib/screens/inventory/
+/// actions.dart` builds the toast messages off of it).
+extension InventoryActionLabel on InventoryAction {
+  String get label => switch (this) {
+        InventoryAction.borrow => 'Borrow',
+        InventoryAction.request => 'Request',
+        InventoryAction.reserve => 'Reserve',
+        InventoryAction.reservePrintingSlot => 'Reserve Printing Slot',
+        InventoryAction.reserveBindingSlot => 'Reserve Binding Slot',
+        InventoryAction.reserveTutoringSlot => 'Reserve Tutoring Slot',
+        InventoryAction.joinQueue => 'Join Queue',
+        InventoryAction.notifyMe => 'Notify Me',
+        InventoryAction.requestSupport => 'Request Support',
+        InventoryAction.receive => 'Receive',
+        InventoryAction.access => 'Access',
+      };
+}
+
 class InventoryItem {
   const InventoryItem({
     required this.name,

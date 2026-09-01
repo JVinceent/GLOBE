@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/models.dart';
+import '../state/toast_store.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_button.dart';
+import '../widgets/back_button.dart';
+import '../widgets/screen.dart';
+import '../widgets/status_pill.dart';
+import 'inventory/actions.dart';
+import 'inventory/detail_row.dart';
+import 'inventory/icons.dart' show InfoIcon;
+import 'inventory/proto_note.dart';
+
+/// Phase 10 — Inventory Item Detail.
+///
+/// Ports INDEX.HTML's `openItemDetail()` (~line 3409): status pill, info
+/// text, a key/value detail list (Status/Quantity/Slots/Current
+/// queue/Next availability — each row conditional on the field being
+/// present, all four independently, unlike Category Detail's list-card
+/// "next line" which only shows one of `next`/`queue`), an "unavailable"
+/// explanation banner whose copy depends on whether the category is a
+/// service (slots/application) or physical stock, and the action CTA
+/// (`invPerformAction()`, preserved verbatim as a prototype toast), via
+/// acicstance-app's `app/screens/ItemDetail.tsx`.
+///
+/// Looked up by `{categoryId, itemName}` rather than passed the whole
+/// object (route params must be serializable) — [item] here is resolved by
+/// the router the same way the source resolves it: against the category's
+/// `items`/`materials`/`slots`, or synthesized from `summary` when
+/// `itemName` matches `summary.title` (mirrors the source's
+/// `Object.assign({name:summary.title,...}, summary)`).
+class ItemDetailScreen extends StatelessWidget {
+  const ItemDetailScreen({
+    super.key,
+    required this.item,
+    required this.isService,
+    required this.onBack,
+  });
+
+  final InventoryItem item;
+
+  /// True when the owning category's `kind` is `slots` or `application` —
+  /// selects which "unavailable" copy to show.
+  final bool isService;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.of(context).colors;
+
+    final rows = <(String, String)>[
+      ('Status', item.status.label),
+      if (item.sub != null) ('Quantity / Slots', item.sub!),
+      if (item.queue != null) ('Current queue', item.queue!),
+      if (item.next != null) ('Next availability', item.next!),
+    ];
+
+    final unavailableNote = item.status.type == StatusType.unavailable
+        ? (isService
+            ? 'No slots available right now. You can check back later or view the next available schedule.'
+            : 'Currently unavailable. You can check back later — availability will be updated when items are returned or new stock becomes available.')
+        : null;
+
+    return Screen(
+      scroll: true,
+      bottom: false,
+      padding: EdgeInsets.only(bottom: 26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
+            child: Row(
+              children: [
+                AppBackButton(onPressed: onBack, semanticLabel: 'Back'),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    item.name,
+                    style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Align(alignment: Alignment.centerLeft, child: StatusPill(data: item.status)),
+                const SizedBox(height: 16),
+                Text(
+                  item.info,
+                  style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.55),
+                ),
+                const SizedBox(height: 16),
+                DetailList(rows: rows),
+                if (unavailableNote != null) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: colors.blueLight.withValues(alpha: 0.1),
+                      border: Border.all(color: colors.blueLight.withValues(alpha: 0.22)),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(padding: const EdgeInsets.only(top: 1), child: InfoIcon(color: colors.blueLight)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            unavailableNote,
+                            style: AppFont.interSemiBold(fontSize: AppFontSize.base, color: colors.blueLight)
+                                .copyWith(height: 1.4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                AppButton(
+                  label: item.action.label,
+                  onPressed: () => performInventoryAction(context.read<ToastStore>(), item),
+                ),
+                const SizedBox(height: 16),
+                const Center(child: ProtoNote()),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

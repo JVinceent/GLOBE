@@ -34,32 +34,41 @@ class SelectField extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.md)),
       ),
+      // Scroll-controlled + height-capped: some callers (e.g. Feedback's
+      // concern-type list) use much longer option text than Auth's original
+      // program picker, which can overflow a short viewport otherwise.
+      isScrollControlled: true,
       builder: (sheetContext) {
         return SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.all(AppSpacing.xl),
-                child: Text(label, style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary)),
-              ),
-              for (final opt in options)
-                InkWell(
-                  onTap: () => Navigator.of(sheetContext).pop(opt),
-                  child: Container(
-                    decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.border))),
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 22),
-                    child: Text(
-                      opt,
-                      style: opt == value
-                          ? AppFont.interBold(fontSize: AppFontSize.lg, color: colors.blueLight)
-                          : AppFont.interRegular(fontSize: AppFontSize.lg, color: colors.textPrimary),
-                    ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(sheetContext).size.height * 0.8),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(AppSpacing.xl),
+                    child: Text(label, style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary)),
                   ),
-                ),
-            ],
+                  for (final opt in options)
+                    InkWell(
+                      onTap: () => Navigator.of(sheetContext).pop(opt),
+                      child: Container(
+                        decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.border))),
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 22),
+                        child: Text(
+                          opt,
+                          style: opt == value
+                              ? AppFont.interBold(fontSize: AppFontSize.lg, color: colors.blueLight)
+                              : AppFont.interRegular(fontSize: AppFontSize.lg, color: colors.textPrimary),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         );
       },
