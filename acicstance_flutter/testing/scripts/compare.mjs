@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 // Compares every ../candidates/*.png (Flutter golden captures, exported as
-// PNG) against its counterpart in acicstance-app/app/testing/references —
-// the SAME reference screenshots the RN migration already established
-// against INDEX.HTML (Phase 0's visual-parity source of truth). We do not
-// duplicate those PNGs here; both the RN and Flutter apps compare against
-// one shared references folder so there is exactly one artifact to
-// regenerate when the HTML prototype changes.
+// PNG) against its counterpart in ../references — reference screenshots
+// captured against INDEX.HTML (the visual-parity source of truth). These
+// were originally established by acicstance-app's own Playwright harness
+// during the RN migration and copied here once acicstance-app was removed
+// post-migration, so this folder is now the sole copy — regenerate by
+// re-running a Playwright capture against INDEX.HTML if the prototype ever
+// changes.
 //
-// Mirrors acicstance-app/app/testing/scripts/compare.mjs's behavior and
-// output shape. Does NOT fail the process on a high mismatch count — visual
-// regression is a judgment call for the phase's own validation step to make
-// (see Migration.md's "Fix only discrepancies identified during
-// validation"), not a hard CI gate at this stage of the migration.
+// Does NOT fail the process on a high mismatch count — visual regression is
+// a judgment call for the phase's own validation step to make (see
+// Migration.md's "Fix only discrepancies identified during validation"),
+// not a hard CI gate at this stage of the migration.
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const referencesDir = path.resolve(__dirname, '../../../acicstance-app/app/testing/references');
+const referencesDir = path.resolve(__dirname, '../references');
 const candidatesDir = path.resolve(__dirname, '../candidates');
 const diffDir = path.resolve(__dirname, '../diffs');
 
@@ -31,7 +31,7 @@ function main() {
   fs.mkdirSync(diffDir, { recursive: true });
 
   if (!fs.existsSync(referencesDir)) {
-    console.error(`Reference dir not found: ${referencesDir}. Run acicstance-app's visual:reference first.`);
+    console.error(`Reference dir not found: ${referencesDir}.`);
     process.exit(1);
   }
 

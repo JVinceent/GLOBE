@@ -4,3 +4,7 @@
 
 # Local JDK
 oracleJdk-26/
+
+# Claude Code local state (per-machine, not shared with the team)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
