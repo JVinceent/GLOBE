@@ -41,13 +41,17 @@ class Service {
   /// Hex pair for the icon tile gradient (--service-icon-grad equivalent).
   final (int, int) iconGrad;
 
-  /// True for the one photo-backed hero card (Free Printing).
+  /// The source (`INDEX.HTML`'s `services` array, ~line 1851) gives every
+  /// service a photo — `.has-photo` is applied uniformly by
+  /// `services.forEach()`, with Free Printing's detail-screen hero
+  /// (`.print-hero`) explicitly documented as reusing the exact same
+  /// component, not a special case. True whenever [imageAsset] is set.
   final bool hasPhoto;
 
-  /// The source embeds this photo as an inline base64 data URI with no
-  /// standalone file in the repo, so it could not be extracted during
-  /// migration (documented limitation — see fixtures/services.dart). The
-  /// service card degrades gracefully to gradient-only when this is absent;
-  /// supply a real asset path in a later phase.
+  /// The source embeds each photo as an inline base64 data URI with no
+  /// standalone file in the repo, so most could not be extracted during
+  /// migration — see `fixtures/services.dart` for which services currently
+  /// have a real asset wired in (sourced separately, post-migration) vs.
+  /// which still degrade gracefully to gradient-only pending a real photo.
   final String? imageAsset;
 }

@@ -4,10 +4,13 @@ import '../theme/app_theme.dart';
 
 enum ServiceCardVariant { carousel, hero }
 
-/// Ports `.service-card` (+ `.has-photo` for Free Printing's photo hero
-/// card), via acicstance-app's `app/components/ServiceCard.tsx`. Same
-/// per-service two-color wash technique as the source: a dark-family
-/// gradient by default, swapped for the light family in light mode.
+/// Ports `.service-card` (+ `.has-photo`, general-purpose — see
+/// `INDEX.HTML:1897-1916`'s `services.forEach()`, which applies it to every
+/// service that has an `image`, not just one), via acicstance-app's
+/// `app/components/ServiceCard.tsx`. A `hasPhoto` service without a photo
+/// falls back to the same per-service two-color gradient wash every other
+/// card uses: a dark-family gradient by default, swapped for the light
+/// family in light mode.
 class ServiceCard extends StatefulWidget {
   const ServiceCard({
     super.key,
@@ -110,19 +113,73 @@ class _ServiceCardState extends State<ServiceCard> {
         ? EdgeInsets.only(top: safeTop + 56, bottom: AppSpacing.xl, left: AppSpacing.xl, right: AppSpacing.xl)
         : EdgeInsets.all(AppSpacing.xl);
 
+    final hasImage = service.hasPhoto && service.imageAsset != null;
+
+    // Ports `.service-card.has-photo` (INDEX.HTML:334-342) — a photo
+    // background (`background-position:center 28%`, i.e. cropped a bit
+    // above dead-center so faces/subjects near the top of the frame stay in
+    // view) with a 5-stop dark scrim on top so the white text at the bottom
+    // of the card stays legible. The scrim's stops differ between dark and
+    // light app themes (INDEX.HTML:340-344) — both quoted verbatim below.
+    final scrimStops = isDark
+        ? const [
+            Color(0x1A050C1A), // rgba(5,12,26,.10) 0%
+            Color(0x38050C1A), // rgba(5,12,26,.22) 38%
+            Color(0x9E050C1A), // rgba(5,12,26,.62) 60%
+            Color(0xED050C1A), // rgba(5,12,26,.93) 80%
+            Color(0xFC050C1A), // rgba(5,12,26,.99) 100%
+          ]
+        : const [
+            Color(0x14DBEAFE), // rgba(219,234,254,.08) 0%
+            Color(0x33DBEAFE), // rgba(219,234,254,.20) 38%
+            Color(0x94DBEAFE), // rgba(219,234,254,.58) 60%
+            Color(0xE6DBEAFE), // rgba(219,234,254,.90) 80%
+            Color(0xFCDBEAFE), // rgba(219,234,254,.99) 100%
+          ];
+    const scrimTops = [0.0, 0.38, 0.60, 0.80, 1.0];
+
+    final minHeight = _isHero ? 230.0 : (service.hasPhoto ? 250.0 : 210.0);
+
     final card = Container(
       width: _isHero ? double.infinity : widget.width,
-      constraints: BoxConstraints(minHeight: _isHero ? 230 : (service.hasPhoto ? 250 : 210)),
-      padding: padding,
+      // A plain gradient card sizes to its (min-height-constrained) content
+      // via the Column below, but the photo path needs a definite height
+      // for Stack(fit: StackFit.expand) to fill — minHeight alone doesn't
+      // give the Stack anything to expand into, so it collapses to zero and
+      // the image never paints. Use a fixed `height` only for that path;
+      // the plain path keeps its original min-height-only sizing.
+      height: hasImage ? minHeight : null,
+      constraints: hasImage ? null : BoxConstraints(minHeight: minHeight),
       decoration: BoxDecoration(
         borderRadius: cardRadius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(grad.$1), Color(grad.$2)],
-        ),
+        gradient: hasImage
+            ? null
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(grad.$1), Color(grad.$2)],
+              ),
       ),
-      child: body,
+      clipBehavior: hasImage ? Clip.antiAlias : Clip.none,
+      child: hasImage
+          ? Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(service.imageAsset!, fit: BoxFit.cover, alignment: const Alignment(0, -0.44)),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: scrimStops,
+                      stops: scrimTops,
+                    ),
+                  ),
+                ),
+                Padding(padding: padding, child: body),
+              ],
+            )
+          : Padding(padding: padding, child: body),
     );
 
     final content = Container(

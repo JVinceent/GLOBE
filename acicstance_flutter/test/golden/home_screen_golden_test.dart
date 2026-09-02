@@ -35,6 +35,13 @@ void main() {
     // run. Safe here (unlike Ambient) since Reveal's animations are
     // one-shot, not infinite loops.
     await tester.pumpAndSettle();
+    // The carousel's photo-backed cards (ServiceCard's `Image.asset`) decode
+    // via the real dart:ui codec, which TestWidgetsFlutterBinding's
+    // fake-async clock never advances — pumpAndSettle alone leaves them
+    // unpainted. A short runAsync delay lets the real event loop tick so
+    // the decode completes, then one more (fake-clock) pump paints it.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
 
     await expectLater(find.byType(HomeScreen), matchesGoldenFile('home_screen_light.png'));
   });
@@ -42,6 +49,8 @@ void main() {
   testWidgets('HomeScreen matches the settled state in dark mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.dark));
     await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
 
     await expectLater(find.byType(HomeScreen), matchesGoldenFile('home_screen_dark.png'));
   });

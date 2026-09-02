@@ -29,6 +29,8 @@ final List<Service> services = [
     iconGrad: (0xFF3B82F6, 0xFF6366F1),
     gradLight: (0xFFDBEAFE, 0xFFE0E7FF),
     gradDark: (0xFF131C34, 0xFF171B3E),
+    hasPhoto: true,
+    imageAsset: 'assets/services/school-supplies.jpg',
   ),
   const Service(
     id: 'hygiene',
@@ -47,6 +49,8 @@ final List<Service> services = [
     iconGrad: (0xFFA78BFA, 0xFF7C3AED),
     gradLight: (0xFFEDE9FE, 0xFFF3E8FF),
     gradDark: (0xFF201531, 0xFF251937),
+    hasPhoto: true,
+    imageAsset: 'assets/services/reviewer-hub.jpg',
   ),
   const Service(
     id: 'tutoring',
@@ -58,6 +62,8 @@ final List<Service> services = [
     iconGrad: (0xFF10B981, 0xFF3B82F6),
     gradLight: (0xFFDCFCE7, 0xFFDBEAFE),
     gradDark: (0xFF102A22, 0xFF142640),
+    hasPhoto: true,
+    imageAsset: 'assets/services/tutoring.jpg',
   ),
   const Service(
     id: 'academicContest',
@@ -76,5 +82,7 @@ final List<Service> services = [
     iconGrad: (0xFF0EA5E9, 0xFF22D3EE),
     gradLight: (0xFFE0F2FE, 0xFFCFFAFE),
     gradDark: (0xFF0D2230, 0xFF0F2A36),
+    hasPhoto: true,
+    imageAsset: 'assets/services/drrm.jpg',
   ),
 ];
