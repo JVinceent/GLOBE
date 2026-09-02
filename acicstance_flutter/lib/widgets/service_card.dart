@@ -54,9 +54,40 @@ class _ServiceCardState extends State<ServiceCard> {
     final service = widget.service;
     final isDark = colors.mode == ThemeMode2.dark;
     final grad = isDark ? service.gradDark : service.gradLight;
-    final textColor = service.hasPhoto ? Colors.white : colors.textPrimary;
-    final descColor = service.hasPhoto ? const Color(0xE0FFFFFF) : colors.textSecondary;
-    final openColor = service.hasPhoto ? const Color(0xFF8ECBFF) : colors.blueLight;
+
+    // Ports `.service-card.has-photo .service-name/.service-desc/.service-open`
+    // (INDEX.HTML:349-354) — theme-aware, not a fixed white-on-photo look:
+    // "dark app theme -> dark scrim -> needs light text. light app theme ->
+    // light scrim -> needs dark text." (INDEX.HTML:346-348's own comment),
+    // each with a soft text-shadow of the *opposite* tone (name gets a
+    // slightly stronger shadow than desc/open, matching the source) for
+    // extra contrast insurance right where the scrim is still settling in.
+    final Color textColor;
+    final Color descColor;
+    final Color openColor;
+    final List<Shadow> nameShadow;
+    final List<Shadow> smallShadow; // desc + "Tap to open"
+    if (service.hasPhoto) {
+      if (isDark) {
+        textColor = Colors.white;
+        descColor = const Color(0xE0FFFFFF);
+        openColor = const Color(0xFF8ECBFF);
+        nameShadow = const [Shadow(color: Color(0x73000000), offset: Offset(0, 2), blurRadius: 10)];
+        smallShadow = const [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 6)];
+      } else {
+        textColor = const Color(0xFF172033);
+        descColor = const Color(0xFF3D4A5C);
+        openColor = const Color(0xFF0F5F9C);
+        nameShadow = const [Shadow(color: Color(0x99FFFFFF), offset: Offset(0, 1), blurRadius: 4)];
+        smallShadow = nameShadow;
+      }
+    } else {
+      textColor = colors.textPrimary;
+      descColor = colors.textSecondary;
+      openColor = colors.blueLight;
+      nameShadow = const [];
+      smallShadow = const [];
+    }
 
     final body = Stack(
       children: [
@@ -80,11 +111,15 @@ class _ServiceCardState extends State<ServiceCard> {
               child: widget.icon,
             ),
             if (!_isHero) const Spacer(),
-            Text(service.name, style: AppFont.poppinsBold(fontSize: AppFontSize.lg, color: textColor)),
+            Text(
+              service.name,
+              style: AppFont.poppinsBold(fontSize: AppFontSize.lg, color: textColor).copyWith(shadows: nameShadow),
+            ),
             const SizedBox(height: 6),
             Text(
               service.desc,
-              style: AppFont.interRegular(fontSize: AppFontSize.base, color: descColor).copyWith(height: 1.45),
+              style: AppFont.interRegular(fontSize: AppFontSize.base, color: descColor)
+                  .copyWith(height: 1.45, shadows: smallShadow),
             ),
             // The hero doesn't get a "Tap to open" row — it's a static
             // header, not a nav card.
@@ -94,7 +129,11 @@ class _ServiceCardState extends State<ServiceCard> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Tap to open', style: AppFont.interBold(fontSize: AppFontSize.sm, color: openColor)),
+                    Text(
+                      'Tap to open',
+                      style: AppFont.interBold(fontSize: AppFontSize.sm, color: openColor)
+                          .copyWith(shadows: smallShadow),
+                    ),
                     const SizedBox(width: 5),
                     Icon(Icons.chevron_right, size: 17, color: openColor),
                   ],

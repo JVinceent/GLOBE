@@ -73,6 +73,8 @@ final List<Service> services = [
     iconGrad: (0xFFFBBF24, 0xFFFB7185),
     gradLight: (0xFFFFEDD5, 0xFFFCE7D6),
     gradDark: (0xFF2A1B10, 0xFF2E1D16),
+    hasPhoto: true,
+    imageAsset: 'assets/services/academic-contest.jpg',
   ),
   const Service(
     id: 'drrm',

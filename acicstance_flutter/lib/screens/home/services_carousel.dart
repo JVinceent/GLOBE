@@ -6,9 +6,17 @@ import 'icons.dart';
 
 /// Ports `#carousel` + `#dots` (~line 1107-1108) — one full-width service
 /// card per "page", swipeable, with a pagination dot per service. The
-/// active dot tracks the closest card to the current scroll offset, same as
-/// the source's scroll listener, via acicstance-app's
-/// `app/screens/home/ServicesCarousel.tsx`.
+/// active dot tracks the current page, same as the source's scroll
+/// listener, via acicstance-app's `app/screens/home/ServicesCarousel.tsx`.
+///
+/// Uses `PageView.builder` + `PageController`, not a plain `ScrollController`
+/// — `PageScrollPhysics` only computes a real snap-to-boundary target
+/// against a `PageController`-backed scroll position (it queries
+/// page/viewportFraction state a plain position doesn't have); paired with
+/// a bare `ScrollController` it degrades to generic fling-based scrolling
+/// with no reliable snap point, so cards could rest mid-drag instead of
+/// snapping cleanly — this ports `.carousel{scroll-snap-type:x mandatory}`
+/// (INDEX.HTML:283-291)'s native browser snap behavior faithfully.
 class ServicesCarousel extends StatefulWidget {
   const ServicesCarousel({super.key, required this.services, required this.onOpen});
 
@@ -20,27 +28,32 @@ class ServicesCarousel extends StatefulWidget {
 }
 
 class _ServicesCarouselState extends State<ServicesCarousel> {
-  final _controller = ScrollController();
+  PageController? _controller;
   int _activeIndex = 0;
 
-  double get _cardWidth => MediaQuery.sizeOf(context).width - AppSpacing.xxl * 2;
-  double get _cardStep => _cardWidth + AppSpacing.lg;
+  // The carousel is inset by `AppSpacing.xxl` on each side (screen-edge
+  // gutter, ports `.carousel{padding:2px 22px 4px}`) — a card fills the
+  // remaining width, with `AppSpacing.lg` reserved as the gap to its
+  // neighbor (ports `.carousel{gap:14px}`). `_cardStep` is one full
+  // "page" — card + gap — which PageController's `viewportFraction` needs
+  // expressed as a fraction of the PageView's own width (already inset by
+  // the xxl padding below), not the full screen width.
+  double get _screenWidth => MediaQuery.sizeOf(context).width;
+  double get _viewportWidth => _screenWidth - AppSpacing.xxl * 2;
+  double get _cardWidth => _viewportWidth - AppSpacing.lg;
+  double get _viewportFraction => _viewportWidth > 0 ? (_cardWidth + AppSpacing.lg) / _viewportWidth : 1;
 
-  void _onScroll() {
-    final index = (_controller.offset / _cardStep).round().clamp(0, widget.services.length - 1);
+  void _onPageChange() {
+    final page = _controller?.page;
+    if (page == null) return;
+    final index = page.round().clamp(0, widget.services.length - 1);
     if (index != _activeIndex) setState(() => _activeIndex = index);
   }
 
   @override
-  void initState() {
-    super.initState();
-    _controller.addListener(_onScroll);
-  }
-
-  @override
   void dispose() {
-    _controller.removeListener(_onScroll);
-    _controller.dispose();
+    _controller?.removeListener(_onPageChange);
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -48,26 +61,36 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
 
+    // viewportFraction depends on MediaQuery, which isn't available at
+    // initState — build the controller once, lazily, on first build
+    // (screen width/orientation don't change mid-session for this app).
+    final controller = _controller ??= PageController(viewportFraction: _viewportFraction)
+      ..addListener(_onPageChange);
+
     return Column(
       children: [
         SizedBox(
           height: 250,
-          child: ListView.separated(
-            controller: _controller,
-            scrollDirection: Axis.horizontal,
-            physics: const PageScrollPhysics(),
+          child: Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-            itemCount: widget.services.length,
-            separatorBuilder: (context, index) => SizedBox(width: AppSpacing.lg),
-            itemBuilder: (context, i) {
-              final service = widget.services[i];
-              return ServiceCard(
-                service: service,
-                icon: serviceIcon(service.id),
-                width: _cardWidth,
-                onPressed: () => widget.onOpen(i),
-              );
-            },
+            child: PageView.builder(
+              controller: controller,
+              physics: const PageScrollPhysics(),
+              itemCount: widget.services.length,
+              itemBuilder: (context, i) {
+                final service = widget.services[i];
+                final isLast = i == widget.services.length - 1;
+                return Padding(
+                  padding: EdgeInsets.only(right: isLast ? 0 : AppSpacing.lg),
+                  child: ServiceCard(
+                    service: service,
+                    icon: serviceIcon(service.id),
+                    width: _cardWidth,
+                    onPressed: () => widget.onOpen(i),
+                  ),
+                );
+              },
+            ),
           ),
         ),
         Padding(
