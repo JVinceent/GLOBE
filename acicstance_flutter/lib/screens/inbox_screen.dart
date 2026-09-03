@@ -1,27 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../data/fixtures/my_requests.dart' as my_requests_fixture;
 import '../data/fixtures/transactions.dart' as transactions_fixture;
+import '../router/app_router.dart';
 import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_button.dart';
 import '../widgets/screen.dart';
 import 'home/reveal.dart';
-import 'inbox/now_serving_card.dart';
-import 'inbox/progress_card.dart';
+import 'inbox/active_request_card.dart';
+import 'inbox/in_line_panel.dart';
+import 'inbox/my_requests_card.dart';
 import 'inbox/transaction_history.dart';
 
-/// Phase 5 — Notifications, Queue & Transaction History.
-///
-/// Ports INDEX.HTML's `#notificationsView` (~line 1122): the "Now Serving"
-/// queue ticket, its progress tracker, and Transaction History with its
-/// View all/Show less toggle, via acicstance-app's `app/screens/Inbox.tsx`.
-/// Entirely front-end simulation over fixture data
-/// (`lib/data/fixtures/transactions.dart`, ported in Phase 0) — there is no
-/// live queue backend, matching Migration.md Phase 5 exactly.
-///
-/// [Reveal] is Phase 4's mount-entrance primitive (screens/home/reveal.dart)
-/// — reused as-is rather than duplicated, per Migration.md's "don't
-/// duplicate shared components" rule.
+/// Phase 5 — Activity (Queue & Transaction History).
 class InboxScreen extends StatelessWidget {
   const InboxScreen({super.key});
 
@@ -35,29 +27,36 @@ class InboxScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Reveal(
-            child: NowServingCard(ticket: transactions_fixture.queueTicket),
-          ),
-          Reveal(
             delay: 60,
-            child: ProgressCard(
-              waitLabel: transactions_fixture.queueTicket.waitMinutesLabel,
-              stages: transactions_fixture.queueTicket.stages,
+            child: ActiveRequestCard(
+              ticket: transactions_fixture.queueTicket,
+              onViewRequest: () => context
+                  .read<ToastStore>()
+                  .show('View Request — this screen isn’t built yet.'),
+              onCancel: () => context
+                  .read<ToastStore>()
+                  .show('Cancel Request — this screen isn’t built yet.'),
             ),
           ),
           Reveal(
             delay: 120,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(bottom: AppSpacing.lg),
-              child: AppButton(
-                label: 'Add Transaction',
-                onPressed: () => context
-                    .read<ToastStore>()
-                    .show('Add Transaction — this screen isn’t built yet.'),
-              ),
-            ),
+            child: InLinePanel(aheadCount: transactions_fixture.queueTicket.aheadCount),
           ),
           Reveal(
             delay: 180,
+            child: MyRequestsCard(
+              requestStatusCount: my_requests_fixture.requestStatusItems.length,
+              inProgressCount: my_requests_fixture.inProgressItems.length,
+              toReceiveCount: my_requests_fixture.toReceiveItems.length,
+              toRateCount: my_requests_fixture.toRateItems.length,
+              onRequestStatusPressed: () => context.push(AppRoutes.requestStatus),
+              onInProgressPressed: () => context.push(AppRoutes.inProgress),
+              onToReceivePressed: () => context.push(AppRoutes.toReceive),
+              onToRatePressed: () => context.push(AppRoutes.toRate),
+            ),
+          ),
+          Reveal(
+            delay: 240,
             child: TransactionHistory(
               defaultItems: transactions_fixture.txDefault,
               moreItems: transactions_fixture.txMore,

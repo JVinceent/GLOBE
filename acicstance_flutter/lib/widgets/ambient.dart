@@ -1,69 +1,89 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-
-/// Ports `.ambient` — three soft, slowly-drifting glows behind the
-/// Auth/Onboarding entry experience (INDEX.HTML ~line 140: "reserved for the
+ 
+/// Ports `.ambient` — soft, slowly-drifting glows behind the Auth/Onboarding
+/// entry experience (INDEX.HTML ~line 140: "reserved for the
 /// Auth/Onboarding entry experience only, fades out on Home"), via
 /// acicstance-app's `app/components/Ambient.tsx`. Purely decorative —
 /// [IgnorePointer] so it never intercepts touches.
 ///
+/// Two large, softly-diffused glows anchored at opposite corners — a blue
+/// wash top-left, a cyan wash bottom-right — both fading into white well
+/// before their edges, producing a smooth diagonal gradient rather than
+/// visible blob outlines.
+///
 /// The source draws these as solid circles + `filter:blur(60px)`. Flutter's
 /// [BackdropFilter]/blur doesn't compose the same way behind sibling content
-/// here either, so — matching the RN port's own reasoning — this uses a
-/// [RadialGradient]-filled circle (opaque center fading to transparent edge)
-/// instead, reproducing the same soft-glow look without relying on blur.
+/// here either, so — matching the RN port's own reasoning — this uses
+/// [RadialGradient]-filled circles (opaque center fading to transparent
+/// edge, with extra stops for a smoother falloff) instead of relying on
+/// blur.
 ///
 /// Under reduced motion the source keeps the glow but stops the drift; this
 /// does the same rather than hiding it.
 class Ambient extends StatelessWidget {
   const Ambient({super.key});
-
+ 
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-
+ 
     return IgnorePointer(
       child: ClipRect(
         child: Stack(
           children: [
-            _Blob(size: 260, top: -90, left: -70, color: colors.blueMid, duration: const Duration(milliseconds: 16000), reverse: false),
-            _Blob(size: 220, bottom: 60, right: -80, color: colors.cyan, duration: const Duration(milliseconds: 20000), reverse: true),
-            _Blob(size: 180, bottom: -100, left: 40, color: colors.blueDeep, duration: const Duration(milliseconds: 24000), reverse: true),
+            // Top-left corner wash.
+            Positioned(
+              top: -220,
+              left: -220,
+              child: _Glow(
+                size: 620,
+                color: colors.blueMid,
+                peakAlpha: 0.30,
+                duration: const Duration(milliseconds: 18000),
+              ),
+            ),
+            // Bottom-right corner wash.
+            Positioned(
+              bottom: -240,
+              right: -200,
+              child: _Glow(
+                size: 640,
+                color: colors.cyan,
+                peakAlpha: 0.28,
+                duration: const Duration(milliseconds: 22000),
+                reverse: true,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 }
-
-class _Blob extends StatefulWidget {
-  const _Blob({
+ 
+class _Glow extends StatefulWidget {
+  const _Glow({
     required this.size,
     required this.color,
     required this.duration,
-    required this.reverse,
-    this.top,
-    this.left,
-    this.right,
-    this.bottom,
+    this.peakAlpha = 0.3,
+    this.reverse = false,
   });
-
+ 
   final double size;
   final Color color;
   final Duration duration;
+  final double peakAlpha;
   final bool reverse;
-  final double? top;
-  final double? left;
-  final double? right;
-  final double? bottom;
-
+ 
   @override
-  State<_Blob> createState() => _BlobState();
+  State<_Glow> createState() => _GlowState();
 }
-
-class _BlobState extends State<_Blob> with SingleTickerProviderStateMixin {
+ 
+class _GlowState extends State<_Glow> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-
+ 
   @override
   void initState() {
     super.initState();
@@ -73,46 +93,43 @@ class _BlobState extends State<_Blob> with SingleTickerProviderStateMixin {
       _controller.repeat(reverse: true);
     }
   }
-
+ 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
-
+ 
   @override
   Widget build(BuildContext context) {
-    final dx = widget.reverse ? -25.0 : 30.0;
-    final dy = widget.reverse ? -15.0 : 20.0;
-    final peakScale = widget.reverse ? 1.05 : 1.08;
+    final dx = widget.reverse ? -16.0 : 18.0;
+    final dy = widget.reverse ? -12.0 : 14.0;
+    final peakScale = widget.reverse ? 1.04 : 1.05;
     final curved = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
-
-    return Positioned(
-      top: widget.top,
-      left: widget.left,
-      right: widget.right,
-      bottom: widget.bottom,
-      width: widget.size,
-      height: widget.size,
-      child: AnimatedBuilder(
-        animation: curved,
-        builder: (context, child) {
-          final t = curved.value;
-          return Transform.translate(
-            offset: Offset(t * dx, t * dy),
-            child: Transform.scale(scale: 1 + t * (peakScale - 1), child: child),
-          );
-        },
+ 
+    return AnimatedBuilder(
+      animation: curved,
+      builder: (context, child) {
+        final t = curved.value;
+        return Transform.translate(
+          offset: Offset(t * dx, t * dy),
+          child: Transform.scale(scale: 1 + t * (peakScale - 1), child: child),
+        );
+      },
+      child: SizedBox(
+        width: widget.size,
+        height: widget.size,
         child: DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: RadialGradient(
               colors: [
-                widget.color.withValues(alpha: 0.42),
-                widget.color.withValues(alpha: 0.22),
+                widget.color.withValues(alpha: widget.peakAlpha),
+                widget.color.withValues(alpha: widget.peakAlpha * 0.75),
+                widget.color.withValues(alpha: widget.peakAlpha * 0.32),
                 widget.color.withValues(alpha: 0),
               ],
-              stops: const [0, 0.6, 1],
+              stops: const [0, 0.35, 0.68, 1],
             ),
           ),
         ),

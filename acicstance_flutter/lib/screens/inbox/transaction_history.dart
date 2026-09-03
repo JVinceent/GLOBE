@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../models/queue.dart';
-import '../../models/request.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
 
@@ -48,7 +47,7 @@ class _TransactionHistoryState extends State<TransactionHistory> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Transaction History',
+                  'Activity History',
                   style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl - 3, color: colors.textPrimary),
                 ),
                 if (widget.moreItems.isNotEmpty)
@@ -58,13 +57,13 @@ class _TransactionHistoryState extends State<TransactionHistory> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          _expanded ? 'Show less ' : 'View all ',
+                          _expanded ? 'Show less ' : 'View All ',
                           style: AppFont.interBold(fontSize: AppFontSize.sm, color: colors.blueLight),
                         ),
                         AnimatedRotation(
                           turns: _expanded ? 0.5 : 0,
                           duration: const Duration(milliseconds: 250),
-                          child: Icon(Icons.keyboard_arrow_down, size: 16, color: colors.blueLight),
+                          child: Icon(Icons.arrow_forward, size: 14, color: colors.blueLight),
                         ),
                       ],
                     ),
@@ -113,20 +112,6 @@ class _TransactionHistoryState extends State<TransactionHistory> {
   }
 }
 
-/// Status dot+label color, ~line 543. `pending` is a fixed amber (#fbbf24)
-/// in the source — NOT the theme's `--warning` token — so it's hardcoded
-/// here too rather than mapped to `colors.warning`.
-Color _statusColor(RequestStatus status, ThemeColors colors) {
-  switch (status) {
-    case RequestStatus.completed:
-      return colors.success;
-    case RequestStatus.queue:
-      return colors.blueLight;
-    case RequestStatus.pending:
-      return const Color(0xFFFBBF24);
-  }
-}
-
 class _TxRow extends StatelessWidget {
   const _TxRow({required this.tx, required this.isLast});
 
@@ -139,7 +124,6 @@ class _TxRow extends StatelessWidget {
     final parts = tx.date.split(' ');
     final month = parts.isNotEmpty ? parts[0] : '';
     final day = parts.length > 1 ? parts[1] : '';
-    final color = _statusColor(tx.status, colors);
 
     return Container(
       padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
@@ -183,13 +167,9 @@ class _TxRow extends StatelessWidget {
               Text(tx.pts, style: AppFont.interBold(fontSize: AppFontSize.sm, color: colors.textSecondary)),
               Padding(
                 padding: const EdgeInsets.only(top: 5),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                    const SizedBox(width: 5),
-                    Text(tx.label, style: AppFont.interBold(fontSize: AppFontSize.sm, color: color)),
-                  ],
+                child: Text(
+                  tx.label,
+                  style: AppFont.interSemiBold(fontSize: AppFontSize.sm, color: colors.textTertiary),
                 ),
               ),
             ],

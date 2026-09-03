@@ -16,6 +16,7 @@ final List<Transaction> txMore = [
 
 /// Ported from the "Now Serving" card + progress tracker in INDEX.HTML.
 final QueueTicket queueTicket = QueueTicket(
+  serviceName: 'Free Printing',
   nowServingNumber: '#24-01047',
   myTicketNumber: '#24-01059',
   aheadCount: 3,

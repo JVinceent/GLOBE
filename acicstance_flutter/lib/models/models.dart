@@ -12,6 +12,7 @@ export 'status.dart';
 export 'service.dart';
 export 'inventory.dart';
 export 'request.dart';
+export 'my_requests.dart';
 export 'queue.dart';
 export 'rewards.dart';
 export 'event.dart';

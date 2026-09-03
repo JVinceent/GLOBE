@@ -18,6 +18,10 @@ import '../screens/hygiene_screen.dart';
 import '../screens/inbox_screen.dart';
 import '../screens/inventory_screen.dart';
 import '../screens/item_detail_screen.dart';
+import '../screens/my_requests/in_progress_screen.dart';
+import '../screens/my_requests/request_status_screen.dart';
+import '../screens/my_requests/to_receive_screen.dart';
+import '../screens/my_requests/to_rate_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/printing_screen.dart';
 import '../screens/profile_screen.dart';
@@ -76,6 +80,12 @@ class AppRoutes {
   static const eventsList = '/events'; // Phase 15
   static const eventDetail = '/events/:eventId'; // Phase 15
   static const feedback = '/feedback'; // Phase 16
+
+  // My Requests drill-downs (pushed from the Activity screen's My Requests grid)
+  static const requestStatus = '/inbox/request-status';
+  static const inProgress = '/inbox/in-progress';
+  static const toReceive = '/inbox/to-receive';
+  static const toRate = '/inbox/to-rate';
 }
 
 /// `fromHome` mirrors the source's fixed-`true` param the RN app documents
@@ -341,6 +351,26 @@ GoRouter buildAppRouter() {
         path: AppRoutes.feedback,
         builder: (context, state) => FeedbackScreen(onBack: () => Navigator.of(context).pop()),
       ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.requestStatus,
+        builder: (context, state) => RequestStatusScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.inProgress,
+        builder: (context, state) => InProgressScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.toReceive,
+        builder: (context, state) => ToReceiveScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.toRate,
+        builder: (context, state) => ToRateScreen(onBack: () => Navigator.of(context).pop()),
+      ),
     ],
   );
 }
@@ -409,6 +439,7 @@ class _TabShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: navigationShell,
       bottomNavigationBar: BottomTabBar(
         currentIndex: navigationShell.currentIndex,

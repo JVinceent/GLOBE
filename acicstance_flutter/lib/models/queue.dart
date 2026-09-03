@@ -34,6 +34,7 @@ class QueueStage {
 
 class QueueTicket {
   const QueueTicket({
+    required this.serviceName,
     required this.nowServingNumber,
     required this.myTicketNumber,
     required this.aheadCount,
@@ -41,6 +42,9 @@ class QueueTicket {
     required this.stages,
   });
 
+  /// The request/service this ticket is for (e.g. "Free Printing") — shown
+  /// as the Active Request card's title.
+  final String serviceName;
   final String nowServingNumber;
   final String myTicketNumber;
   final int aheadCount;
