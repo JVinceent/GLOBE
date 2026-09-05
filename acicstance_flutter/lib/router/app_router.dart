@@ -33,6 +33,7 @@ import '../screens/splash_screen.dart';
 import '../state/toast_store.dart';
 import '../widgets/bottom_tab_bar.dart';
 import 'open_service.dart';
+import '../screens/activity_history_screen.dart';
 
 /// Route paths, ported from acicstance-app's `app/navigation/types.ts`
 /// (`RootStackParamList` / `TabParamList`). Mirrors INDEX.HTML's own
@@ -83,6 +84,7 @@ class AppRoutes {
 
   // My Requests drill-downs (pushed from the Activity screen's My Requests grid)
   static const requestStatus = '/inbox/request-status';
+  static const activityHistory = '/inbox/history';
   static const inProgress = '/inbox/in-progress';
   static const toReceive = '/inbox/to-receive';
   static const toRate = '/inbox/to-rate';
@@ -370,6 +372,11 @@ GoRouter buildAppRouter() {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.toRate,
         builder: (context, state) => ToRateScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.activityHistory,
+        builder: (context, state) => ActivityHistoryScreen(onBack: () => Navigator.of(context).pop()),
       ),
     ],
   );

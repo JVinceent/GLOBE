@@ -95,9 +95,9 @@ class _ServiceCardState extends State<ServiceCard> {
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: _isHero ? MainAxisSize.min : MainAxisSize.max,
+          mainAxisSize: MainAxisSize.max,
           children: [
-            if (!_isHero) const Spacer(),
+            const Spacer(),
             Text(
               service.name,
               style: AppFont.poppinsBold(fontSize: AppFontSize.lg, color: textColor).copyWith(shadows: nameShadow),
@@ -158,8 +158,8 @@ class _ServiceCardState extends State<ServiceCard> {
         : const [
             Color(0x14DBEAFE), // rgba(219,234,254,.08) 0%
             Color(0x33DBEAFE), // rgba(219,234,254,.20) 38%
-            Color(0x94DBEAFE), // rgba(219,234,254,.58) 60%
-            Color(0xE6DBEAFE), // rgba(219,234,254,.90) 80%
+            Color(0xC2DBEAFE), // rgba(219,234,254,.76) 60% — was .58, too thin right where the description text sits
+            Color(0xF2DBEAFE), // rgba(219,234,254,.95) 80% — was .90
             Color(0xFCDBEAFE), // rgba(219,234,254,.99) 100%
           ];
     const scrimTops = [0.0, 0.38, 0.60, 0.80, 1.0];

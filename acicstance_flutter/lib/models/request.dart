@@ -7,7 +7,7 @@ library;
 
 import 'inventory.dart';
 
-enum RequestStatus { completed, queue, pending }
+enum RequestStatus { completed, queue, pending, cancelled }
 
 class RequestRecord {
   const RequestRecord({

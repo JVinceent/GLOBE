@@ -39,7 +39,7 @@ class EventCard extends StatelessWidget {
       onTap: onPressed,
       child: Container(
         width: isFull ? double.infinity : width,
-        height: 270,
+        height: 310,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: colors.surface,
@@ -50,7 +50,7 @@ class EventCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              height: 108, // 40% of 270
+              height: 148,// 40% of 270
               child: Container(
                 color: colors.surface2,
                 child: event.imageAsset != null

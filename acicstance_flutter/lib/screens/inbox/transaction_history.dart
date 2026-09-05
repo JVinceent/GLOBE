@@ -1,31 +1,32 @@
 import 'package:flutter/material.dart';
 import '../../models/queue.dart';
+import '../../models/request.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
+import 'transaction_row.dart';
 
-/// Ports `.tx-history` + `renderTx()`/the `#txToggle` handler (~line 3024),
-/// via acicstance-app's `app/screens/inbox/TransactionHistory.tsx`. "View
-/// all" reveals `moreItems` with a max-height expand + fade-in; the toggle
-/// label swaps to "Show less " (source's own trailing space, kept verbatim)
-/// and its chevron rotates 180deg.
-class TransactionHistory extends StatefulWidget {
-  const TransactionHistory({super.key, required this.defaultItems, required this.moreItems});
+/// The Activity screen's inline "Activity History" card. Deliberately
+/// shows only resolved activity (Completed/Cancelled) — Pending/In Queue
+/// items are still visible elsewhere (the Active Request card at the top
+/// of Activity, and My Requests' Request Status/In Progress screens), so
+/// surfacing them again here would be noise, not signal. "View All"
+/// navigates to a dedicated full-history screen (with an All/Completed/
+/// Cancelled filter) rather than expanding in place.
+class TransactionHistory extends StatelessWidget {
+  const TransactionHistory({super.key, required this.items, required this.onViewAll, this.previewCount = 3});
 
-  final List<Transaction> defaultItems;
-  final List<Transaction> moreItems;
+  final List<Transaction> items;
+  final VoidCallback onViewAll;
+  final int previewCount;
 
-  @override
-  State<TransactionHistory> createState() => _TransactionHistoryState();
-}
-
-class _TransactionHistoryState extends State<TransactionHistory> {
-  bool _expanded = false;
+  static const _resolvedStatuses = {RequestStatus.completed, RequestStatus.cancelled};
 
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
     final colors = theme.colors;
-    final isEmpty = widget.defaultItems.isEmpty && widget.moreItems.isEmpty;
+    final resolved = items.where((t) => _resolvedStatuses.contains(t.status)).toList();
+    final preview = resolved.take(previewCount).toList();
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(bottom: AppSpacing.lg),
@@ -50,130 +51,35 @@ class _TransactionHistoryState extends State<TransactionHistory> {
                   'Activity History',
                   style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl - 3, color: colors.textPrimary),
                 ),
-                if (widget.moreItems.isNotEmpty)
+                if (resolved.isNotEmpty)
                   GestureDetector(
-                    onTap: () => setState(() => _expanded = !_expanded),
+                    onTap: onViewAll,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          _expanded ? 'Show less ' : 'View All ',
-                          style: AppFont.interBold(fontSize: AppFontSize.sm, color: colors.blueLight),
-                        ),
-                        AnimatedRotation(
-                          turns: _expanded ? 0.5 : 0,
-                          duration: const Duration(milliseconds: 250),
-                          child: Icon(Icons.arrow_forward, size: 14, color: colors.blueLight),
-                        ),
+                        Text('View All ', style: AppFont.interBold(fontSize: AppFontSize.sm, color: colors.blueLight)),
+                        Icon(Icons.arrow_forward, size: 14, color: colors.blueLight),
                       ],
                     ),
                   ),
               ],
             ),
           ),
-          if (isEmpty)
+          if (preview.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
               child: const EmptyState(
-                title: 'No transactions yet',
-                subtitle: 'Completed and queued requests will show up here.',
+                title: 'No completed or cancelled activity yet',
+                subtitle: 'Finished and cancelled requests will show up here.',
               ),
             )
-          else ...[
+          else
             Column(
               children: [
-                for (var i = 0; i < widget.defaultItems.length; i++)
-                  _TxRow(
-                    tx: widget.defaultItems[i],
-                    isLast: i == widget.defaultItems.length - 1 && widget.moreItems.isEmpty,
-                  ),
+                for (var i = 0; i < preview.length; i++)
+                  TransactionRow(tx: preview[i], isLast: i == preview.length - 1),
               ],
             ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 400),
-              curve: Curves.easeOut,
-              alignment: Alignment.topCenter,
-              child: !_expanded
-                  ? const SizedBox(width: double.infinity, height: 0)
-                  : Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < widget.moreItems.length; i++)
-                            _TxRow(tx: widget.moreItems[i], isLast: i == widget.moreItems.length - 1),
-                        ],
-                      ),
-                    ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _TxRow extends StatelessWidget {
-  const _TxRow({required this.tx, required this.isLast});
-
-  final Transaction tx;
-  final bool isLast;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppTheme.of(context).colors;
-    final parts = tx.date.split(' ');
-    final month = parts.isNotEmpty ? parts[0] : '';
-    final day = parts.length > 1 ? parts[1] : '';
-
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-      decoration: BoxDecoration(
-        border: isLast ? null : Border(bottom: BorderSide(color: colors.border)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 38,
-            child: Column(
-              children: [
-                Text(
-                  month.toUpperCase(),
-                  style: AppFont.interBold(fontSize: 9.5, color: colors.textTertiary),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: Text(day, style: AppFont.poppinsExtraBold(fontSize: AppFontSize.lg, color: colors.textPrimary)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(tx.name, style: AppFont.interBold(fontSize: AppFontSize.md, color: colors.textPrimary)),
-                Text(tx.id, style: AppFont.interSemiBold(fontSize: 10.5, color: colors.textTertiary)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(tx.pts, style: AppFont.interBold(fontSize: AppFontSize.sm, color: colors.textSecondary)),
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Text(
-                  tx.label,
-                  style: AppFont.interSemiBold(fontSize: AppFontSize.sm, color: colors.textTertiary),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );

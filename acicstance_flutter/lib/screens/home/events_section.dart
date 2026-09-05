@@ -53,7 +53,7 @@ class EventsSection extends StatelessWidget {
             onTint: true,
           ),
           SizedBox(
-            height: 270,
+            height: 310,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.symmetric(horizontal: _listPadding),

@@ -58,8 +58,8 @@ class InboxScreen extends StatelessWidget {
           Reveal(
             delay: 240,
             child: TransactionHistory(
-              defaultItems: transactions_fixture.txDefault,
-              moreItems: transactions_fixture.txMore,
+              items: transactions_fixture.allTransactions,
+              onViewAll: () => context.push(AppRoutes.activityHistory),
             ),
           ),
         ],
