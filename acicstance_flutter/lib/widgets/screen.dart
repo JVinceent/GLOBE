@@ -18,6 +18,7 @@ class Screen extends StatelessWidget {
     this.bottom = true,
     this.padding,
     this.background,
+    this.controller,
   });
 
   final Widget child;
@@ -34,12 +35,17 @@ class Screen extends StatelessWidget {
   /// (Ambient already wraps itself in IgnorePointer).
   final Widget? background;
 
+  /// Optional [ScrollController] for [scroll] screens that need to read or
+  /// drive the scroll offset themselves — e.g. Home's "Back to Top" action.
+  final ScrollController? controller;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
 
     final body = scroll
         ? SingleChildScrollView(
+            controller: controller,
             padding: (padding ?? EdgeInsets.zero).add(const EdgeInsets.only(bottom: 20)),
             child: child,
           )

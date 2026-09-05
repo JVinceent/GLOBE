@@ -10,7 +10,10 @@ import 'school_supplies/icons.dart';
 import 'school_supplies/mode_card.dart';
 import 'school_supplies/selected_items_card.dart';
 import 'school_supplies/supply_item_row.dart';
+import '../widgets/service_card.dart';
+import 'home/icons.dart';
 
+final _schoolSuppliesService = services.firstWhere((s) => s.id == 'schoolSupplies');
 /// Per-mode pending quantity + committed cart, kept entirely separate so
 /// switching modes never touches the other mode's in-progress state — ports
 /// `ssQty = {granting:{}, borrowing:{}}` / `ssAdded = {granting:{}, borrowing:{}}`
@@ -132,18 +135,14 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
-            child: Row(
-              children: [
-                AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
-                const SizedBox(width: 12),
-                Text('School Supplies', style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary)),
-              ],
-            ),
+          ServiceCard(
+            service: _schoolSuppliesService,
+            icon: serviceIcon('schoolSupplies'),
+            variant: ServiceCardVariant.hero,
+            topOverlay: AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

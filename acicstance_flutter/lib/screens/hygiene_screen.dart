@@ -8,6 +8,10 @@ import '../widgets/screen.dart';
 import 'resource_request/resource_cart.dart';
 import 'resource_request/resource_item_row.dart';
 import 'resource_request/resource_request_controller.dart';
+import '../widgets/service_card.dart';
+import 'home/icons.dart';
+
+final _hygieneService = services.firstWhere((s) => s.id == 'hygiene');
 
 /// Phase 13 — Hygiene Essentials Granting.
 ///
@@ -99,21 +103,14 @@ class _HygieneScreenState extends State<HygieneScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
-                child: Row(
-                  children: [
-                    AppBackButton(onPressed: _handleBack, semanticLabel: 'Back to Inventory'),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Hygiene Essentials Granting',
-                      style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
-                    ),
-                  ],
-                ),
+              ServiceCard(
+                service: _hygieneService,
+                icon: serviceIcon('hygiene'),
+                variant: ServiceCardVariant.hero,
+                topOverlay: AppBackButton(onPressed: _handleBack, semanticLabel: 'Back to Inventory'),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

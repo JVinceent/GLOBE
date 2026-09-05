@@ -9,6 +9,10 @@ import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
+import '../widgets/service_card.dart';
+import 'home/icons.dart';
+
+final _drrmService = services.firstWhere((s) => s.id == 'drrm');
 
 /// Phase 14 — DRRM-Related Assistance.
 ///
@@ -65,21 +69,14 @@ class DrrmScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
-            child: Row(
-              children: [
-                AppBackButton(onPressed: _handleBack),
-                const SizedBox(width: 12),
-                Text(
-                  'DRRM-Related Assistance',
-                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
-                ),
-              ],
-            ),
+          ServiceCard(
+            service: _drrmService,
+            icon: serviceIcon('drrm'),
+            variant: ServiceCardVariant.hero,
+            topOverlay: AppBackButton(onPressed: _handleBack),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

@@ -3,7 +3,7 @@ import '../../models/service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/service_card.dart';
 import 'icons.dart';
-
+ 
 /// Ports `#carousel` + `#dots` (~line 1107-1108) — one full-width service
 /// card per "page", swipeable, with a pagination dot per service. The
 /// active dot tracks the current page, same as the source's scroll
@@ -19,18 +19,18 @@ import 'icons.dart';
 /// (INDEX.HTML:283-291)'s native browser snap behavior faithfully.
 class ServicesCarousel extends StatefulWidget {
   const ServicesCarousel({super.key, required this.services, required this.onOpen});
-
+ 
   final List<Service> services;
   final ValueChanged<int> onOpen;
-
+ 
   @override
   State<ServicesCarousel> createState() => _ServicesCarouselState();
 }
-
+ 
 class _ServicesCarouselState extends State<ServicesCarousel> {
   PageController? _controller;
   int _activeIndex = 0;
-
+ 
   // The carousel is inset by `AppSpacing.xxl` on each side (screen-edge
   // gutter, ports `.carousel{padding:2px 22px 4px}`) — a card fills the
   // remaining width, with `AppSpacing.lg` reserved as the gap to its
@@ -40,52 +40,58 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
   // the xxl padding below), not the full screen width.
   double get _screenWidth => MediaQuery.sizeOf(context).width;
   double get _viewportWidth => _screenWidth - AppSpacing.xxl * 2;
-  double get _cardWidth => _viewportWidth - AppSpacing.lg;
+ 
+  /// Sliver of the next card left visible at the right edge by default, so
+  /// it reads as "swipe for more" the moment Home loads — matches the
+  /// reference's peeking second card.
+  static const _peek = 48.0;
+  double get _cardWidth => _viewportWidth - AppSpacing.lg - _peek;
   double get _viewportFraction => _viewportWidth > 0 ? (_cardWidth + AppSpacing.lg) / _viewportWidth : 1;
-
+ 
   void _onPageChange() {
     final page = _controller?.page;
     if (page == null) return;
     final index = page.round().clamp(0, widget.services.length - 1);
     if (index != _activeIndex) setState(() => _activeIndex = index);
   }
-
+ 
   @override
   void dispose() {
     _controller?.removeListener(_onPageChange);
     _controller?.dispose();
     super.dispose();
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-
+ 
     // viewportFraction depends on MediaQuery, which isn't available at
     // initState — build the controller once, lazily, on first build
     // (screen width/orientation don't change mid-session for this app).
     final controller = _controller ??= PageController(viewportFraction: _viewportFraction)
       ..addListener(_onPageChange);
-
+ 
     return Column(
       children: [
         SizedBox(
-          height: 250,
+          height: 320,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
             child: PageView.builder(
               controller: controller,
               physics: const PageScrollPhysics(),
+              padEnds: false,
               itemCount: widget.services.length,
               itemBuilder: (context, i) {
                 final service = widget.services[i];
-                final isLast = i == widget.services.length - 1;
                 return Padding(
-                  padding: EdgeInsets.only(right: isLast ? 0 : AppSpacing.lg),
+                  padding: EdgeInsets.only(right: AppSpacing.lg),
                   child: ServiceCard(
                     service: service,
                     icon: serviceIcon(service.id),
                     width: _cardWidth,
+                    height: 320,
                     onPressed: () => widget.onOpen(i),
                   ),
                 );
@@ -94,7 +100,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
           ),
         ),
         Padding(
-          padding: EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xxl - 8),
+          padding: EdgeInsets.only(top: AppSpacing.xl, bottom: 40),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

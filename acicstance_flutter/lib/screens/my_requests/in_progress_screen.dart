@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import '../../data/fixtures/my_requests.dart' as my_requests_fixture;
 import '../../models/my_requests.dart';
-import '../../models/status.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/app_card.dart';
 import '../../widgets/back_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/screen.dart';
-import '../../widgets/status_pill.dart';
+import '../inbox/queue_stepper.dart';
+import 'in_progress_detail_screen.dart';
 
-/// My Requests -> In Progress: additional ongoing requests beyond the
-/// single Active Request already surfaced at the top of the Activity
-/// screen — `my_requests_fixture.inProgressItems` is intentionally kept
-/// disjoint from `queueTicket` so nothing is duplicated here.
+/// My Requests -> In Progress: other requests currently being processed,
+/// deliberately excluding the single Active Request already shown at the
+/// top of the Activity screen. Each card is deliberately minimal — service
+/// name, queue count, and progress only. Transaction id, date, and any
+/// per-service detail line (pages, materials, etc.) live one tap away on
+/// [InProgressDetailScreen] via "View", not on the list itself.
 class InProgressScreen extends StatelessWidget {
   const InProgressScreen({super.key, required this.onBack});
 
@@ -43,11 +44,11 @@ class InProgressScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
             child: items.isEmpty
                 ? const EmptyState(
-                    title: 'Nothing else in progress',
-                    subtitle: 'Other ongoing requests will show up here once submitted.',
+                    title: 'No other requests in progress',
+                    subtitle: 'Your current request is already shown in the Active Request card.',
                   )
                 : Column(
-                    children: [for (final item in items) _InProgressRow(item: item)],
+                    children: [for (final item in items) _InProgressCard(item: item)],
                   ),
           ),
         ],
@@ -56,32 +57,91 @@ class InProgressScreen extends StatelessWidget {
   }
 }
 
-class _InProgressRow extends StatelessWidget {
-  const _InProgressRow({required this.item});
+/// A clean, minimal card — service name + "View" (which alone opens
+/// [InProgressDetailScreen] for the full details), the "N people ahead of
+/// you" panel, and the shared [QueueStepper]. Works for any service; there
+/// is nothing here specific to Printing, School Supplies, etc.
+class _InProgressCard extends StatelessWidget {
+  const _InProgressCard({required this.item});
 
   final InProgressItem item;
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppTheme.of(context).colors;
+    final theme = AppTheme.of(context);
+    final colors = theme.colors;
 
-    return AppCard(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Row(
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        boxShadow: theme.shadows.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  item.serviceName,
+                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl - 2, color: colors.textPrimary),
+                ),
+              ),
+              const SizedBox(width: 10),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => InProgressDetailScreen(
+                      item: item,
+                      onBack: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('View Details', style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.blueLight)),
+                    const SizedBox(width: 4),
+                    Icon(Icons.arrow_forward, size: 15, color: colors.blueLight),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              color: colors.surface2,
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(item.serviceName, style: AppFont.interBold(fontSize: AppFontSize.md, color: colors.textPrimary)),
-                const SizedBox(height: 3),
-                Text(item.ticketNumber, style: AppFont.interSemiBold(fontSize: 10.5, color: colors.textTertiary)),
+                Text(
+                  '${item.aheadCount}',
+                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xxl, color: colors.textPrimary),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'people ahead of you',
+                  style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary),
+                ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          StatusPill(data: StatusPillData(label: item.stageLabel, type: StatusType.informational)),
+          const SizedBox(height: 18),
+          QueueStepper(stages: item.stages),
         ],
       ),
     );

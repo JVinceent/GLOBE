@@ -7,6 +7,8 @@
 /// entry (transactions.dart's Transaction).
 library;
 
+import 'queue.dart';
+
 /// Request Status tab — requests still awaiting approval/review.
 enum ApprovalStatus { pending, approved, rejected }
 
@@ -24,20 +26,30 @@ class RequestStatusItem {
   final ApprovalStatus status;
 }
 
-/// In Progress tab — additional ongoing requests, NOT the Active Request
-/// already shown at the top of the Activity screen.
+/// In Progress tab — other requests currently being processed, distinct
+/// from the single Active Request already shown at the top of the
+/// Activity screen. Each item carries everything needed to render its own
+/// mini Active-Request-style card: a status pill, queue count, and its own
+/// [QueueStage] stepper.
 class InProgressItem {
   const InProgressItem({
     required this.id,
     required this.serviceName,
-    required this.ticketNumber,
-    required this.stageLabel,
+    required this.date,
+    required this.detailLine,
+    required this.aheadCount,
+    required this.stages,
   });
 
   final String id;
   final String serviceName;
-  final String ticketNumber;
-  final String stageLabel;
+  final String date;
+
+  /// A short descriptive line under the txn/date row, e.g. "Soft cover ·
+  /// 120 pages" or "Processing request".
+  final String detailLine;
+  final int aheadCount;
+  final List<QueueStage> stages;
 }
 
 /// To Receive tab — completed requests ready for pickup/claim.

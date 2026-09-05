@@ -11,11 +11,23 @@ enum EventCardVariant { carousel, full }
 /// Home's "Check This Out" carousel (Phase 4) and the All Events list
 /// (Phase 15).
 class EventCard extends StatelessWidget {
-  const EventCard({super.key, required this.event, required this.onPressed, this.variant = EventCardVariant.carousel});
+  const EventCard({
+    super.key,
+    required this.event,
+    required this.onPressed,
+    this.variant = EventCardVariant.carousel,
+    this.width = 210,
+  });
 
   final EventItem event;
   final VoidCallback onPressed;
   final EventCardVariant variant;
+
+  /// Fixed width for the Home carousel; ignored (full-bleed) when
+  /// [variant] is [EventCardVariant.full]. The carousel now computes this
+  /// per-screen so exactly one card is fully visible with the next one
+  /// peeking in — see [EventsSection].
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -26,8 +38,8 @@ class EventCard extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        width: isFull ? double.infinity : 210,
-        height: 240,
+        width: isFull ? double.infinity : width,
+        height: 270,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: colors.surface,
@@ -38,7 +50,7 @@ class EventCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              height: 96, // 40% of 240
+              height: 108, // 40% of 270
               child: Container(
                 color: colors.surface2,
                 child: event.imageAsset != null

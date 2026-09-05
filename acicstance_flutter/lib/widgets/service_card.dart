@@ -20,6 +20,7 @@ class ServiceCard extends StatefulWidget {
     this.width = 300,
     this.variant = ServiceCardVariant.carousel,
     this.topOverlay,
+    this.height,
   });
 
   final Service service;
@@ -38,6 +39,7 @@ class ServiceCard extends StatefulWidget {
   /// topOverlay (the back button) floating over the image.
   final ServiceCardVariant variant;
   final Widget? topOverlay;
+  final double? height;
 
   @override
   State<ServiceCard> createState() => _ServiceCardState();
@@ -95,21 +97,6 @@ class _ServiceCardState extends State<ServiceCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: _isHero ? MainAxisSize.min : MainAxisSize.max,
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              margin: EdgeInsets.only(bottom: AppSpacing.lg),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(service.iconGrad.$1), Color(service.iconGrad.$2)],
-                ),
-              ),
-              alignment: Alignment.center,
-              child: widget.icon,
-            ),
             if (!_isHero) const Spacer(),
             Text(
               service.name,
@@ -177,7 +164,8 @@ class _ServiceCardState extends State<ServiceCard> {
           ];
     const scrimTops = [0.0, 0.38, 0.60, 0.80, 1.0];
 
-    final minHeight = _isHero ? 230.0 : (service.hasPhoto ? 250.0 : 210.0);
+    final minHeight = widget.height ?? (_isHero ? 230.0 : (service.hasPhoto ? 250.0 : 210.0));
+    final forceExactHeight = hasImage || widget.height != null; 
 
     final card = Container(
       width: _isHero ? double.infinity : widget.width,
@@ -187,8 +175,8 @@ class _ServiceCardState extends State<ServiceCard> {
       // give the Stack anything to expand into, so it collapses to zero and
       // the image never paints. Use a fixed `height` only for that path;
       // the plain path keeps its original min-height-only sizing.
-      height: hasImage ? minHeight : null,
-      constraints: hasImage ? null : BoxConstraints(minHeight: minHeight),
+      height: forceExactHeight ? minHeight : null,
+      constraints: forceExactHeight ? null : BoxConstraints(minHeight: minHeight),
       decoration: BoxDecoration(
         borderRadius: cardRadius,
         gradient: hasImage
@@ -222,6 +210,7 @@ class _ServiceCardState extends State<ServiceCard> {
     );
 
     final content = Container(
+      width: _isHero ? double.infinity : widget.width,
       decoration: BoxDecoration(borderRadius: cardRadius, boxShadow: theme.shadows.card),
       clipBehavior: Clip.antiAlias,
       child: Stack(

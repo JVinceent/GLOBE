@@ -8,6 +8,10 @@ import '../widgets/screen.dart';
 import 'resource_request/resource_cart.dart';
 import 'resource_request/resource_item_row.dart';
 import 'resource_request/resource_request_controller.dart';
+import '../widgets/service_card.dart';
+import 'home/icons.dart';
+
+final _reviewerHubService = services.firstWhere((s) => s.id == 'reviewerHub');
 
 /// Phase 13 — Reviewer Hub.
 ///
@@ -96,18 +100,14 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
-                child: Row(
-                  children: [
-                    AppBackButton(onPressed: _handleBack),
-                    const SizedBox(width: 12),
-                    Text('Reviewer Hub', style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary)),
-                  ],
-                ),
+              ServiceCard(
+                service: _reviewerHubService,
+                icon: serviceIcon('reviewerHub'),
+                variant: ServiceCardVariant.hero,
+                topOverlay: AppBackButton(onPressed: _handleBack),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

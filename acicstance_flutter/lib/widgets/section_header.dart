@@ -40,7 +40,7 @@ class SectionHeader extends StatelessWidget {
         : AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: titleColor);
 
     return Padding(
-      padding: EdgeInsets.only(left: AppSpacing.xxl, right: AppSpacing.xxl, top: AppSpacing.sm, bottom: 10),
+      padding: EdgeInsets.only(left: AppSpacing.xxl, right: AppSpacing.xxl, top: AppSpacing.xxl, bottom: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

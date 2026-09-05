@@ -8,6 +8,10 @@ import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
+import '../widgets/service_card.dart';
+import 'home/icons.dart';
+
+final _academicContestService = services.firstWhere((s) => s.id == 'academicContest');
 
 /// Phase 14 — Academic Contest Support.
 ///
@@ -61,21 +65,14 @@ class AcademicContestScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
-            child: Row(
-              children: [
-                AppBackButton(onPressed: _handleBack),
-                const SizedBox(width: 12),
-                Text(
-                  'Academic Contest Support',
-                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
-                ),
-              ],
-            ),
+          ServiceCard(
+            service: _academicContestService,
+            icon: serviceIcon('academicContest'),
+            variant: ServiceCardVariant.hero,
+            topOverlay: AppBackButton(onPressed: _handleBack),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+                        padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

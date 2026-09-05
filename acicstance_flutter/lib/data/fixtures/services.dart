@@ -15,11 +15,8 @@ final List<Service> services = [
     iconGrad: (0xFF38C4F0, 0xFF0A6DD8),
     gradLight: (0xFFFCE7F3, 0xFFEDE9FE),
     gradDark: (0xFF1E1730, 0xFF241A38),
-    // hasPhoto: true — the source's Free Printing card is photo-backed, but
-    // that photo is an inline base64 data URI with no extractable source
-    // file (see Service.imageAsset doc comment). Left as a gradient card
-    // until a real asset is supplied; the service card widget renders
-    // either shape correctly.
+    hasPhoto: true,
+    imageAsset: 'assets/services/printing.jpg',
   ),
   const Service(
     id: 'schoolSupplies',
@@ -40,6 +37,8 @@ final List<Service> services = [
     iconGrad: (0xFF14B8A6, 0xFF22D3EE),
     gradLight: (0xFFCCFBF1, 0xFFDFF7F2),
     gradDark: (0xFF0E2420, 0xFF122A26),
+    hasPhoto: true,
+    imageAsset: 'assets/services/hygiene.jpg',
   ),
   const Service(
     id: 'reviewerHub',

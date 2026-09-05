@@ -1,4 +1,5 @@
 import '../../models/my_requests.dart';
+import '../../models/queue.dart';
 
 /// Ported alongside `transactions.dart` — fixture data for the Activity
 /// screen's "My Requests" quick-actions grid. Kept disjoint by design: no
@@ -12,9 +13,36 @@ final List<RequestStatusItem> requestStatusItems = [
   const RequestStatusItem(id: 'REQ-0226', serviceName: 'Academic Contest Support', date: 'Dec 09', status: ApprovalStatus.rejected),
 ];
 
+/// Deliberately does NOT include "Free Printing" (queueTicket.serviceName)
+/// — that's the Active Request, already shown at the top of the Activity
+/// screen, so it must never also appear here.
 final List<InProgressItem> inProgressItems = [
-  const InProgressItem(id: 'TXN-0515', serviceName: 'Hygiene Kits', ticketNumber: '#24-01052', stageLabel: 'Preparing'),
-  const InProgressItem(id: 'TXN-0513', serviceName: 'School Supplies', ticketNumber: '#24-01049', stageLabel: 'Packing'),
+  InProgressItem(
+    id: 'TXN-0515',
+    serviceName: 'Thesis Binding',
+    date: 'Dec 16, 2024',
+    detailLine: 'Soft cover \u00b7 120 pages',
+    aheadCount: 5,
+    stages: const [
+      QueueStage(label: 'Uploaded', state: QueueStageState.done),
+      QueueStage(label: 'Queued', state: QueueStageState.done),
+      QueueStage(label: 'Printing', state: QueueStageState.active),
+      QueueStage(label: 'Ready', state: QueueStageState.pending),
+    ],
+  ),
+  InProgressItem(
+    id: 'TXN-0513',
+    serviceName: 'School Supplies',
+    date: 'Dec 15, 2024',
+    detailLine: 'Processing request',
+    aheadCount: 2,
+    stages: const [
+      QueueStage(label: 'Uploaded', state: QueueStageState.done),
+      QueueStage(label: 'Queued', state: QueueStageState.active),
+      QueueStage(label: 'Printing', state: QueueStageState.pending),
+      QueueStage(label: 'Ready', state: QueueStageState.pending),
+    ],
+  ),
 ];
 
 final List<ToReceiveItem> toReceiveItems = [
