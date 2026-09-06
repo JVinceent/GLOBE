@@ -4,6 +4,45 @@ import 'package:flutter/material.dart';
 /// INDEX.HTML), via acicstance-app's `app/screens/home/icons.tsx`. Drawn
 /// with [CustomPainter] rather than pulling in a full SVG dependency for
 /// simple 22-27px glyphs.
+class NotificationBellIcon extends StatelessWidget {
+  const NotificationBellIcon({super.key, required this.color, this.size = 22});
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size(size, size), painter: _BellPainter(color));
+}
+
+class _BellPainter extends CustomPainter {
+  _BellPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 24;
+    final paint = _stroke(color, 1.8, scale);
+    final body = Path()
+      ..moveTo(5 * scale, 16 * scale)
+      ..lineTo(5 * scale, 10.5 * scale)
+      ..cubicTo(5 * scale, 6.9 * scale, 8.13 * scale, 4 * scale, 12 * scale, 4 * scale)
+      ..cubicTo(15.87 * scale, 4 * scale, 19 * scale, 6.9 * scale, 19 * scale, 10.5 * scale)
+      ..lineTo(19 * scale, 16 * scale)
+      ..lineTo(21 * scale, 18.5 * scale)
+      ..lineTo(3 * scale, 18.5 * scale)
+      ..close();
+    canvas.drawPath(body, paint);
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(12 * scale, 20.5 * scale), radius: 2 * scale),
+      0,
+      3.14159,
+      false,
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _BellPainter old) => old.color != color;
+}
 
 Paint _stroke(Color color, double width, double scale) => Paint()
   ..color = color
@@ -325,7 +364,29 @@ class _StarPainter extends CustomPainter {
   bool shouldRepaint(covariant _StarPainter old) => old.color != color;
 }
 
-/// A right-pointing chevron, used by "View More"-style action rows.
+class NotificationBadge extends StatelessWidget {
+  const NotificationBadge({super.key, required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = count > 9 ? '9+' : '$count';
+    return Container(
+      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0071E3),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 1.5),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700, height: 1.2),
+      ),
+    );
+  }
+}
 class ChevronRightIcon extends StatelessWidget {
   const ChevronRightIcon({super.key, required this.color, this.size = 13});
   final Color color;

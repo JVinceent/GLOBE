@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../data/fixtures/events.dart' as events_fixture;
 import '../data/fixtures/rewards.dart' as rewards_fixture;
 import '../data/fixtures/services.dart' as services_fixture;
 import '../models/event.dart';
+import '../state/notifications_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/screen.dart';
 import '../widgets/section_header.dart';
 import 'home/events_section.dart';
 import 'home/points_card.dart';
+import 'home/icons.dart';
 import 'home/quick_access.dart';
 import 'home/reveal.dart';
 import 'home/rewards_footer.dart';
@@ -35,6 +38,7 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenService,
     required this.onOpenEvent,
     required this.onGoToEventsList,
+    this.onTapNotifications,
   });
  
   final VoidCallback onGoToRewards;
@@ -52,6 +56,11 @@ class HomeScreen extends StatefulWidget {
   /// row, not the All Events list (Phase 15's `fromList` back-target param).
   final ValueChanged<EventItem> onOpenEvent;
   final VoidCallback onGoToEventsList;
+
+  /// Notification bell in the top strip, upper-right, aligned with the logo.
+  /// Optional since no dedicated notifications screen exists yet — pass a
+  /// callback once one does.
+  final VoidCallback? onTapNotifications;
  
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -85,17 +94,46 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Reveal(
+                    Reveal(
             fromY: -8,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: 6, bottom: 10),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: 6, bottom: 22),
               child: Row(
                 children: [
                   Image.asset('assets/brand/logo-mark.png', width: 26, height: 26, fit: BoxFit.contain),
                   const SizedBox(width: 9),
-                  Text(
-                    'aCICStance Corner',
-                    style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary),
+                  Expanded(
+                    child: Text(
+                      'aCICStance Corner',
+                      style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary),
+                    ),
+                  ),
+                                    Consumer<NotificationsStore>(
+                    builder: (context, notificationsStore, _) {
+                      final unreadCount = notificationsStore.unreadCount;
+                      return Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: widget.onTapNotifications,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                NotificationBellIcon(color: colors.blueLight, size: 22),
+                                if (unreadCount > 0)
+                                  Positioned(
+                                    top: -4,
+                                    right: -6,
+                                    child: NotificationBadge(count: unreadCount),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

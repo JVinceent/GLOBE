@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'router/app_router.dart';
 import 'state/auth_store.dart';
+import 'state/notifications_store.dart';
 import 'state/theme_store.dart';
 import 'state/toast_store.dart';
 import 'theme/app_theme.dart';
@@ -27,6 +28,7 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
   final _themeStore = ThemeStore();
   final _authStore = AuthStore();
   final _toastStore = ToastStore();
+  final _notificationsStore = NotificationsStore();
   late final GoRouter _router;
 
   @override
@@ -43,6 +45,7 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
         ChangeNotifierProvider.value(value: _themeStore),
         ChangeNotifierProvider.value(value: _authStore),
         ChangeNotifierProvider.value(value: _toastStore),
+        ChangeNotifierProvider.value(value: _notificationsStore),
       ],
       child: Consumer<ThemeStore>(
         builder: (context, themeStore, _) {

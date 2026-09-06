@@ -18,6 +18,7 @@ import '../screens/hygiene_screen.dart';
 import '../screens/inbox_screen.dart';
 import '../screens/inventory_screen.dart';
 import '../screens/item_detail_screen.dart';
+import '../screens/notifications_screen.dart';
 import '../screens/my_requests/in_progress_screen.dart';
 import '../screens/my_requests/request_status_screen.dart';
 import '../screens/my_requests/to_receive_screen.dart';
@@ -81,6 +82,7 @@ class AppRoutes {
   static const eventsList = '/events'; // Phase 15
   static const eventDetail = '/events/:eventId'; // Phase 15
   static const feedback = '/feedback'; // Phase 16
+  static const notifications = '/notifications';
 
   // My Requests drill-downs (pushed from the Activity screen's My Requests grid)
   static const requestStatus = '/inbox/request-status';
@@ -149,6 +151,7 @@ GoRouter buildAppRouter() {
                     onOpenEvent: (event) =>
                         context.push(Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'false'}).toString()),
                     onGoToEventsList: () => context.push(AppRoutes.eventsList),
+                    onTapNotifications: () => context.push(AppRoutes.notifications),
                   );
                 },
               ),
@@ -352,6 +355,11 @@ GoRouter buildAppRouter() {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.feedback,
         builder: (context, state) => FeedbackScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.notifications,
+        builder: (context, state) => NotificationsScreen(onBack: () => Navigator.of(context).pop()),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
