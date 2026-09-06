@@ -6,11 +6,14 @@ import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
+import '../widgets/service_card.dart';
+import 'home/icons.dart';
 import 'school_supplies/cart_screen.dart';
-import 'school_supplies/icons.dart';
 import 'school_supplies/mode_card.dart';
 import 'school_supplies/selected_items_bar.dart';
 import 'school_supplies/supply_item_row.dart';
+
+final _schoolSuppliesService = services.firstWhere((s) => s.id == 'schoolSupplies');
  
 /// Per-mode pending quantity + committed cart, kept entirely separate so
 /// switching modes never touches the other mode's in-progress state — ports
@@ -129,38 +132,25 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
         Screen(
           scroll: true,
           top: true,
-          // Extra bottom room when the floating bar is showing, so the
-          // last list item isn't hidden behind it. Adjust to taste once
-          // you see the bar's actual rendered height.
-          padding: EdgeInsets.only(bottom: addedNames.isEmpty ? 26 : 100),
+          padding: EdgeInsets.only(bottom: 100),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding:
-                    EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
-                child: Row(
-                  children: [
-                    AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
-                    const SizedBox(width: 12),
-                    Text('School Supplies', style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary)),
-                  ],
-                ),
+              ServiceCard(
+                service: _schoolSuppliesService,
+                icon: serviceIcon('schoolSupplies'),
+                variant: ServiceCardVariant.hero,
+                topOverlay: AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Get essential school supplies or borrow useful academic equipment.',
-                      style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.55),
-                    ),
                     const SizedBox(height: 16),
                     Column(
                       children: [
                         ModeCard(
-                          icon: ssIcon('pen', colors.blueLight, size: 24),
                           name: 'School Supplies Granting',
                           desc: 'Receive basic school supplies for your academic needs.',
                           selected: _mode == SchoolSuppliesMode.granting,
@@ -168,7 +158,6 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
                         ),
                         const SizedBox(height: 10),
                         ModeCard(
-                          icon: BorrowBoxIcon(color: colors.blueLight, size: 24),
                           name: 'School Essentials Borrowing',
                           desc: 'Borrow useful academic essentials and return them after use.',
                           selected: _mode == SchoolSuppliesMode.borrowing,
@@ -214,16 +203,15 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
             ],
           ),
         ),
-        if (addedNames.isNotEmpty)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SelectedItemsBar(
-              count: addedNames.length,
-              onViewItems: () => _openCart(items, addedNames, current.qty),
-            ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SelectedItemsBar(
+            count: addedNames.length,
+            onViewItems: () => _openCart(items, addedNames, current.qty),
           ),
+        ),
       ],
     );
   }

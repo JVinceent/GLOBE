@@ -5,36 +5,23 @@ import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
-import 'resource_request/resource_cart.dart';
-import 'resource_request/resource_item_row.dart';
-import 'resource_request/resource_request_controller.dart';
 import '../widgets/service_card.dart';
 import 'home/icons.dart';
+import 'reviewer_hub/cart_screen.dart';
+import 'reviewer_hub/item_row.dart';
+import 'resource_request/resource_request_controller.dart';
+import 'school_supplies/selected_items_bar.dart';
 
 final _reviewerHubService = services.firstWhere((s) => s.id == 'reviewerHub');
 
 /// Phase 13 — Reviewer Hub.
 ///
-/// Ports INDEX.HTML's `#reviewerHubView` (~line 1476): the same compact
-/// resource-borrowing layout as School Supplies/Hygiene, but each resource
-/// carries its own action verb — 'Borrow' for physical materials, 'Receive'
-/// for the one digital item (Recorded Lecture Access Codes / Links) — since
-/// this isn't purely a granting flow (`renderRhList()`/`renderRhCart()`,
-/// ~line 2734-2819, ported via the same shared [ResourceRequestController]/
-/// [ResourceItemRow]/[ResourceCart] Hygiene uses), via acicstance-app's
-/// `app/screens/ReviewerHub.tsx`. Continue's toast wording also differs
-/// from Hygiene/School Supplies: "resource type(s)" and "the CICS help desk
-/// will process this shortly" rather than "item type(s)" / "pick up at the
-/// CICS help desk" (~line 2814) — preserved verbatim, not unified, since
-/// the source itself keeps them distinct.
-///
-/// Reachable two ways — Home's Services carousel ("Reviewer Hub") and
-/// Inventory — same two-entry-point back-navigation pattern as Hygiene
-/// (see `hygiene_screen.dart`'s doc comment for the `fromHome`/`popToTop()`
-/// rationale). The back button's semantic label is the source's plain,
-/// static "Back" (~line 1478, `BackButton`'s own default) — no destination
-/// noun, unlike Hygiene's "Back to Inventory" — preserved exactly, not
-/// synthesized.
+/// Redesigned to match School Supplies/Hygiene's selection flow exactly:
+/// checkbox rows and a floating [SelectedItemsBar] leading to a dedicated
+/// [ReviewerHubCartScreen]. State logic unchanged — still the shared
+/// [ResourceRequestController]. Continue's toast wording still differs
+/// from Hygiene/School Supplies ("resource type(s)" / "the CICS help desk
+/// will process this shortly") — preserved verbatim.
 class ReviewerHubScreen extends StatefulWidget {
   const ReviewerHubScreen({super.key, required this.fromHome, required this.onBack, required this.onBackToHome});
 
@@ -48,7 +35,6 @@ class ReviewerHubScreen extends StatefulWidget {
 
 class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
   final _controller = ResourceRequestController();
-  final _listKey = GlobalKey();
 
   @override
   void dispose() {
@@ -73,14 +59,27 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
     _controller.reset();
   }
 
-  void _scrollToList() {
-    final ctx = _listKey.currentContext;
-    if (ctx == null) return;
-    final reducedMotion = MediaQuery.of(ctx).disableAnimations;
-    Scrollable.ensureVisible(
-      ctx,
-      duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 320),
-      curve: Curves.easeOut,
+  void _setAdded(String name, bool value) {
+    if (value) {
+      _controller.addItem(name);
+    } else {
+      _controller.removeItem(name);
+    }
+  }
+
+  void _openCart() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ReviewerHubCartScreen(
+          items: rhItems,
+          addedNames: _controller.addedNames,
+          qty: _controller.qty,
+          onChangeQty: (name, delta) =>
+              _controller.changeCartQty(name, rhItems.firstWhere((it) => it.name == name).avail, delta),
+          onRemove: _controller.removeItem,
+          onContinue: _handleContinue,
+        ),
+      ),
     );
   }
 
@@ -93,78 +92,80 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
       builder: (context, _) {
         final addedNames = _controller.addedNames;
 
-        return Screen(
-          scroll: true,
-          top: true,
-          padding: const EdgeInsets.only(bottom: 26),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ServiceCard(
-                service: _reviewerHubService,
-                icon: serviceIcon('reviewerHub'),
-                variant: ServiceCardVariant.hero,
-                topOverlay: AppBackButton(onPressed: _handleBack),
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Academic reviewers and study materials',
-                      style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.55),
-                    ),
-                    const SizedBox(height: 16),
-                    Column(
-                      key: _listKey,
+        return Stack(
+          children: [
+            Screen(
+              scroll: true,
+              top: true,
+              padding: const EdgeInsets.only(bottom: 100),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ServiceCard(
+                    service: _reviewerHubService,
+                    icon: serviceIcon('reviewerHub'),
+                    variant: ServiceCardVariant.hero,
+                    topOverlay: AppBackButton(onPressed: _handleBack),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'REVIEWER HUB',
-                          style: AppFont.interBold(fontSize: 10.5, color: colors.textTertiary).copyWith(letterSpacing: 1),
+                          'Academic reviewers and study materials',
+                          style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary)
+                              .copyWith(height: 1.55),
                         ),
-                        const SizedBox(height: 8),
-                        Container(
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(AppRadii.md),
-                            boxShadow: AppTheme.of(context).shadows.card,
-                          ),
-                          child: Column(
-                            children: [
-                              for (final (i, item) in rhItems.indexed)
-                                ResourceItemRow(
-                                  item: item,
-                                  qty: _controller.getQty(item.name, item.avail),
-                                  added: _controller.added[item.name] ?? false,
-                                  onChangeQty: (delta) => _controller.changeBrowseQty(item.name, item.avail, delta),
-                                  onAdd: () => _controller.addItem(item.name),
-                                  isLast: i == rhItems.length - 1,
-                                ),
-                            ],
-                          ),
+                        const SizedBox(height: 16),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'REVIEWER HUB',
+                              style: AppFont.interBold(fontSize: 10.5, color: colors.textTertiary)
+                                  .copyWith(letterSpacing: 1),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              clipBehavior: Clip.antiAlias,
+                              decoration: BoxDecoration(
+                                color: colors.surface,
+                                borderRadius: BorderRadius.circular(AppRadii.md),
+                                boxShadow: AppTheme.of(context).shadows.card,
+                              ),
+                              child: Column(
+                                children: [
+                                  for (final (i, item) in rhItems.indexed)
+                                    ReviewerHubItemRow(
+                                      item: item,
+                                      qty: _controller.getQty(item.name, item.avail),
+                                      added: _controller.added[item.name] ?? false,
+                                      onChangeQty: (delta) => _controller.changeBrowseQty(item.name, item.avail, delta),
+                                      onToggleAdded: (v) => _setAdded(item.name, v),
+                                      isLast: i == rhItems.length - 1,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    ResourceCart(
-                      items: rhItems,
-                      addedNames: addedNames,
-                      qty: _controller.qty,
-                      continueLabel: 'Continue to Borrow →',
-                      onChangeQty: (name, delta) =>
-                          _controller.changeCartQty(name, rhItems.firstWhere((it) => it.name == name).avail, delta),
-                      onRemove: _controller.removeItem,
-                      onAddAnother: _scrollToList,
-                      onContinue: _handleContinue,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SelectedItemsBar(
+                count: addedNames.length,
+                onViewItems: _openCart,
+              ),
+            ),
+          ],
         );
       },
     );
