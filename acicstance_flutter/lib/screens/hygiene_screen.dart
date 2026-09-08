@@ -5,6 +5,7 @@ import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
+import '../widgets/search_field.dart';
 import '../widgets/service_card.dart';
 import 'home/icons.dart';
 import 'hygiene/cart_screen.dart';
@@ -34,10 +35,20 @@ class HygieneScreen extends StatefulWidget {
 
 class _HygieneScreenState extends State<HygieneScreen> {
   final _controller = ResourceRequestController();
+  final _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // TextEditingController doesn't rebuild its own listeners' owner on
+    // change — this is what makes typing actually re-filter the list below.
+    _searchController.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
     _controller.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -90,6 +101,9 @@ class _HygieneScreenState extends State<HygieneScreen> {
       animation: _controller,
       builder: (context, _) {
         final addedNames = _controller.addedNames;
+        final query = _searchController.text.trim().toLowerCase();
+        final filteredItems =
+            query.isEmpty ? hgItems : hgItems.where((it) => it.name.toLowerCase().contains(query)).toList();
 
         return Stack(
           children: [
@@ -111,6 +125,8 @@ class _HygieneScreenState extends State<HygieneScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        SearchField(controller: _searchController, hintText: 'Search hygiene essentials'),
+                        const SizedBox(height: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -120,25 +136,36 @@ class _HygieneScreenState extends State<HygieneScreen> {
                                   .copyWith(letterSpacing: 1),
                             ),
                             const SizedBox(height: 8),
-                            Container(
-                              clipBehavior: Clip.antiAlias,
-                              decoration: BoxDecoration(
-                                color: colors.surface,
-                                borderRadius: BorderRadius.circular(AppRadii.md),
-                                boxShadow: AppTheme.of(context).shadows.card,
-                              ),
-                              child: Column(
-                                children: [
-                                  for (final (i, item) in hgItems.indexed)
-                                    HygieneItemRow(
-                                      item: item,
-                                      qty: _controller.getQty(item.name, item.avail),
-                                      added: _controller.added[item.name] ?? false,
-                                      onChangeQty: (delta) => _controller.changeBrowseQty(item.name, item.avail, delta),
-                                      onToggleAdded: (v) => _setAdded(item.name, v),
-                                      isLast: i == hgItems.length - 1,
-                                    ),
-                                ],
+                            if (filteredItems.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 24),
+                                child: Text(
+                                  'No items match “${_searchController.text.trim()}”.',
+                                  textAlign: TextAlign.center,
+                                  style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textTertiary),
+                                ),
+                              )
+                            else
+                              Container(
+                                clipBehavior: Clip.antiAlias,
+                                decoration: BoxDecoration(
+                                  color: colors.surface,
+                                  borderRadius: BorderRadius.circular(AppRadii.md),
+                                  boxShadow: AppTheme.of(context).shadows.card,
+                                ),
+                                child: Column(
+                                  children: [
+                                    for (final (i, item) in filteredItems.indexed)
+                                      HygieneItemRow(
+                                        item: item,
+                                        qty: _controller.getQty(item.name, item.avail),
+                                        added: _controller.added[item.name] ?? false,
+                                        onChangeQty: (delta) =>
+                                            _controller.changeBrowseQty(item.name, item.avail, delta),
+                                        onToggleAdded: (v) => _setAdded(item.name, v),
+                                        isLast: i == filteredItems.length - 1,
+                                      ),
+                                  ],
                               ),
                             ),
                           ],

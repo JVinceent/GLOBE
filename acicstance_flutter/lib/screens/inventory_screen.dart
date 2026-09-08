@@ -4,48 +4,127 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
-import '../widgets/status_pill.dart';
 import 'home/icons.dart' show ChevronRightIcon;
+import 'inventory/filter_chip.dart';
+import 'inventory/category_dropdown.dart';
 import 'inventory/icons.dart';
+import 'inventory/item_card.dart';
+
+enum _AvailabilityFilter { all, available, notAvailable }
+
+/// One unavailable [InventoryItem], remembered alongside which
+/// [InventoryCategory] it came from — needed since "Not Available" now
+/// aggregates items across every category, so each row needs its own
+/// category label and its own tap destination.
+class _UnavailableEntry {
+  const _UnavailableEntry({required this.category, required this.item});
+
+  final InventoryCategory category;
+  final InventoryItem item;
+}
 
 /// Phase 9 — Inventory Root.
 ///
-/// Ports INDEX.HTML's `#inventoryView` (~line 1563): the intro copy, the
-/// "availability changes" info banner, the full category list (every entry
-/// in `inventoryCategories`, Phase 0's fixture — unchanged, nothing
-/// invented), and the prototype disclaimer note. Reached from Home's Quick
-/// Access "Inventory" tile (Phase 4), via acicstance-app's
-/// `app/screens/Inventory.tsx`.
-///
-/// Every row renders identically regardless of `kind` — the source's own
-/// `invCatList` template doesn't branch on `kind` either; that distinction
-/// only drives which layout Category Detail renders per category (Phase
-/// 10). This phase only needs each row's `status` to render correctly via
-/// the shared [StatusPill].
-///
-/// Four specific categories (`hygiene-granting`, `reviewer`, `contest`,
-/// `drrm`) don't open a generic category detail at all — the source routes
-/// them straight to their own existing service screens instead, the same
-/// destinations Home's carousel/Services Directory reach for those
-/// services, but with `fromHome: false` this time (it's not a "which button
-/// did you tap" flag — it's literally what each destination's own
-/// `fromHome` param controls: whether ITS OWN back button returns to Home
-/// or to Inventory). Every other category opens the (still Phase-10-
-/// placeholder) CategoryDetail route with its `categoryId`.
-class InventoryScreen extends StatelessWidget {
-  const InventoryScreen({super.key, required this.onBack, required this.onOpenCategory});
+/// "Not Available" no longer filters the CATEGORY list down to categories
+/// whose own overall status is unavailable (a category like School
+/// Supplies stays "Available" overall even while one specific item inside
+/// it, e.g. Folder, is out of stock — so that item was invisible from this
+/// screen until you drilled in). "Not Available" now instead aggregates
+/// every actually-out-of-stock ITEM across every category's
+/// `items`/`materials`/`slots`/`summary` — the exact same items Category
+/// Detail's own "Not Available" filter surfaces, just rolled up to this
+/// screen so nothing requires opening a category first. "All" and
+/// "Available" are unchanged — still the category list.
+class InventoryScreen extends StatefulWidget {
+  const InventoryScreen({super.key, required this.onBack, required this.onOpenCategory, required this.onOpenItem});
 
   final VoidCallback onBack;
 
-  /// Resolves a category to its destination — mirrors the source's
-  /// `openCategory()` switch (hygiene-granting/reviewer/contest/drrm go to
-  /// their own service screens with `fromHome: false`; everything else goes
-  /// to CategoryDetail with the category's id).
+  /// Resolves a category to its destination.
   final ValueChanged<InventoryCategory> onOpenCategory;
 
+  /// Opens a single item's own Item Detail screen directly — used only by
+  /// the "Not Available" aggregated item list.
+  final void Function(InventoryCategory category, InventoryItem item) onOpenItem;
+
   @override
+  State<InventoryScreen> createState() => _InventoryScreenState();
+}
+
+class _InventoryScreenState extends State<InventoryScreen> {
+  _AvailabilityFilter _filter = _AvailabilityFilter.all;
+
+  /// Null means "All Categories". Only meaningful while [_filter] is
+  /// [_AvailabilityFilter.notAvailable]; reset whenever that view is left so
+  /// switching back later starts from "All Categories" again.
+  String? _selectedCategoryName;
+
+  bool _matchesCategory(InventoryCategory category) {
+    switch (_filter) {
+      case _AvailabilityFilter.all:
+        return true;
+      case _AvailabilityFilter.available:
+        return category.status.type != StatusType.unavailable;
+      case _AvailabilityFilter.notAvailable:
+        return category.status.type == StatusType.unavailable;
+    }
+  }
+
+  /// Walks every category's `items`/`materials`/`slots` plus its single
+  /// `summary` (synthesized into an [InventoryItem] the same way the
+  /// router already does when opening Item Detail from a summary) and
+  /// collects every one whose own status is [StatusType.unavailable].
+  List<_UnavailableEntry> _collectUnavailableItems() {
+    final entries = <_UnavailableEntry>[];
+
+    for (final category in inventory_fixture.inventoryCategories) {
+      void addAll(List<InventoryItem>? items) {
+        if (items == null) return;
+        for (final item in items) {
+          if (item.status.type == StatusType.unavailable) {
+            entries.add(_UnavailableEntry(category: category, item: item));
+          }
+        }
+      }
+
+      addAll(category.items);
+      addAll(category.materials);
+      addAll(category.slots);
+
+      final summary = category.summary;
+      if (summary != null && summary.status.type == StatusType.unavailable) {
+        entries.add(
+          _UnavailableEntry(
+            category: category,
+            item: InventoryItem(
+              name: summary.title,
+              sub: summary.sub,
+              status: summary.status,
+              action: summary.action,
+              info: summary.info,
+            ),
+          ),
+        );
+      }
+    }
+
+    return entries;
+  }
+
+    @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
+    final showingItems = _filter == _AvailabilityFilter.notAvailable;
+    final categories = showingItems ? const <InventoryCategory>[] : inventory_fixture.inventoryCategories.where(_matchesCategory).toList();
+    final allUnavailableItems = showingItems ? _collectUnavailableItems() : const <_UnavailableEntry>[];
+
+    // Preserves first-seen order across categories, same order the fixture
+    // itself lists them in, for the dropdown's option list.
+    final unavailableCategoryNames = {for (final entry in allUnavailableItems) entry.category.name}.toList();
+
+    final unavailableItems = _selectedCategoryName == null
+        ? allUnavailableItems
+        : allUnavailableItems.where((e) => e.category.name == _selectedCategoryName).toList();
 
     return Screen(
       scroll: true,
@@ -58,7 +137,7 @@ class InventoryScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
             child: Row(
               children: [
-                AppBackButton(onPressed: onBack, semanticLabel: 'Back to Home'),
+                AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
                 const SizedBox(width: 12),
                 Text(
                   'Inventory',
@@ -102,18 +181,100 @@ class InventoryScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Column(
+                                Row(
                   children: [
-                    for (final (i, category) in inventory_fixture.inventoryCategories.indexed) ...[
-                      if (i > 0) const SizedBox(height: 10),
-                      _CategoryRow(
-                        category: category,
-                        gradIndex: i,
-                        onPressed: () => onOpenCategory(category),
-                      ),
-                    ],
+                    InvFilterChip(
+                      label: 'All',
+                      selected: _filter == _AvailabilityFilter.all,
+                      onTap: () => setState(() {
+                        _filter = _AvailabilityFilter.all;
+                        _selectedCategoryName = null;
+                      }),
+                    ),
+                    const SizedBox(width: 8),
+                    InvFilterChip(
+                      label: 'Available',
+                      selected: _filter == _AvailabilityFilter.available,
+                      onTap: () => setState(() {
+                        _filter = _AvailabilityFilter.available;
+                        _selectedCategoryName = null;
+                      }),
+                    ),
+                    const SizedBox(width: 8),
+                    InvFilterChip(
+                      label: 'Not Available',
+                      selected: _filter == _AvailabilityFilter.notAvailable,
+                      onTap: () => setState(() => _filter = _AvailabilityFilter.notAvailable),
+                    ),
                   ],
                 ),
+                if (showingItems && unavailableCategoryNames.length > 1) ...[
+                  const SizedBox(height: 12),
+                  InvCategoryDropdown(
+                    categories: unavailableCategoryNames,
+                    selected: _selectedCategoryName,
+                    onChanged: (name) => setState(() => _selectedCategoryName = name),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                if (showingItems)
+                  if (unavailableItems.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: Text(
+                        _selectedCategoryName == null
+                            ? 'Nothing is out of stock right now.'
+                            : 'Nothing out of stock in $_selectedCategoryName right now.',
+                        textAlign: TextAlign.center,
+                        style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textTertiary),
+                      ),
+                    )
+                  else
+                    Column(
+                      children: [
+                        for (final (i, entry) in unavailableItems.indexed) ...[
+                          if (i > 0) const SizedBox(height: 14),
+                          // Only prints a section label when browsing "All Categories" and
+                          // this item starts a new category group — no longer repeats the
+                          // same label above every single card in a row.
+                          if (_selectedCategoryName == null &&
+                              (i == 0 || unavailableItems[i - 1].category.name != entry.category.name))
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Text(
+                                entry.category.name.toUpperCase(),
+                                style: AppFont.interBold(fontSize: AppFontSize.sm, color: colors.textTertiary)
+                                    .copyWith(letterSpacing: 1),
+                              ),
+                            ),
+                          InvItemCard(
+                            item: entry.item,
+                            onPressed: () => widget.onOpenItem(entry.category, entry.item),
+                          ),
+                        ],
+                      ],
+                    )
+                else if (categories.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(
+                      'No categories match this filter.',
+                      textAlign: TextAlign.center,
+                      style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textTertiary),
+                    ),
+                  )
+                else
+                  Column(
+                    children: [
+                      for (final (i, category) in categories.indexed) ...[
+                        if (i > 0) const SizedBox(height: 10),
+                        _CategoryRow(
+                          category: category,
+                          onPressed: () => widget.onOpenCategory(category),
+                        ),
+                      ],
+                    ],
+                  ),
                 const SizedBox(height: 4),
                 Text(
                   'Sample availability — updates in real time in the live system.',
@@ -131,10 +292,9 @@ class InventoryScreen extends StatelessWidget {
 }
 
 class _CategoryRow extends StatelessWidget {
-  const _CategoryRow({required this.category, required this.gradIndex, required this.onPressed});
+  const _CategoryRow({required this.category, required this.onPressed});
 
   final InventoryCategory category;
-  final int gradIndex;
   final VoidCallback onPressed;
 
   @override
@@ -142,23 +302,13 @@ class _CategoryRow extends StatelessWidget {
     final theme = AppTheme.of(context);
     final colors = theme.colors;
 
-    // Ports INV_GRAD (~line 3152) — 4 brand-blue gradient pairs, cycled by
-    // list position rather than tied to any particular category.
-    final gradients = <(Color, Color)>[
-      (colors.blueMid, colors.blueDeep),
-      (colors.cyan, colors.blueMid),
-      (colors.blueLight, colors.blueMid),
-      (colors.blueDeep, colors.cyan),
-    ];
-    final (g1, g2) = gradients[gradIndex % gradients.length];
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.md),
         onTap: onPressed,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
           decoration: BoxDecoration(
             color: colors.surface,
             borderRadius: BorderRadius.circular(AppRadii.md),
@@ -166,29 +316,10 @@ class _CategoryRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [g1, g2]),
-                ),
-                child: invIcon(category.icon, size: 19),
-              ),
-              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      category.name,
-                      style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary),
-                    ),
-                    const SizedBox(height: 5),
-                    StatusPill(data: category.status),
-                  ],
+                child: Text(
+                  category.name,
+                  style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary),
                 ),
               ),
               ChevronRightIcon(color: colors.textTertiary, size: 15),

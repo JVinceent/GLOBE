@@ -48,10 +48,16 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
   double get _cardWidth => _viewportWidth - AppSpacing.lg - _peek;
   double get _viewportFraction => _viewportWidth > 0 ? (_cardWidth + AppSpacing.lg) / _viewportWidth : 1;
  
+  // A large multiple of services.length so scrolling "backward" from the
+  // start still lands on a valid (wrapped) page instead of hitting a hard
+  // edge — this is what makes the loop feel infinite in both directions,
+  // not just forward.
+  int get _initialPage => widget.services.length * 5000;
+
   void _onPageChange() {
     final page = _controller?.page;
     if (page == null) return;
-    final index = page.round().clamp(0, widget.services.length - 1);
+    final index = page.round() % widget.services.length;
     if (index != _activeIndex) setState(() => _activeIndex = index);
   }
  
@@ -69,7 +75,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
     // viewportFraction depends on MediaQuery, which isn't available at
     // initState — build the controller once, lazily, on first build
     // (screen width/orientation don't change mid-session for this app).
-    final controller = _controller ??= PageController(viewportFraction: _viewportFraction)
+    final controller = _controller ??= PageController(initialPage: _initialPage, viewportFraction: _viewportFraction)
       ..addListener(_onPageChange);
  
     return Column(
@@ -82,9 +88,13 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
               controller: controller,
               physics: const PageScrollPhysics(),
               padEnds: false,
-              itemCount: widget.services.length,
+              // No itemCount — an unbounded PageView paired with the huge
+              // initialPage above and `% length` indexing below is what
+              // makes this loop feel infinite in both directions instead
+              // of stopping dead at the real first/last service.
               itemBuilder: (context, i) {
-                final service = widget.services[i];
+                final index = i % widget.services.length;
+                final service = widget.services[index];
                 return Padding(
                   padding: EdgeInsets.only(right: AppSpacing.lg),
                   child: ServiceCard(
@@ -92,7 +102,7 @@ class _ServicesCarouselState extends State<ServicesCarousel> {
                     icon: serviceIcon(service.id),
                     width: _cardWidth,
                     height: 320,
-                    onPressed: () => widget.onOpen(i),
+                    onPressed: () => widget.onOpen(index),
                   ),
                 );
               },

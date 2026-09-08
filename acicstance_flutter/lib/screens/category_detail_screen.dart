@@ -5,31 +5,30 @@ import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
+import 'inventory/filter_chip.dart';
 import 'inventory/icons.dart' show InvHeartIcon;
 import 'inventory/item_card.dart';
 import 'inventory/link_row.dart';
 import 'inventory/proto_note.dart';
 import 'inventory/summary_card.dart';
 
+enum _ItemAvailabilityFilter { all, available, notAvailable }
+
 /// Phase 10 — Inventory Category Detail.
 ///
-/// Ports INDEX.HTML's `openCategoryDetail()` (~line 3341): the category
-/// blurb, an optional "community-donated" tag, and a body that renders
-/// differently per `kind` — matching the source's own branching exactly
-/// (items -> item list, application -> a single summary CTA card, slots ->
-/// the same summary card plus optional "Materials on hand" and "Choose a
-/// subject" sections, links -> a plain action-row list) — ending in the
-/// same prototype disclaimer every inventory screen shows, via
-/// acicstance-app's `app/screens/CategoryDetail.tsx`.
-///
-/// Reachable for ANY category by id, including the 4 the Inventory root
-/// list (Phase 9) special-cases straight to their own service screens
-/// (hygiene-granting/reviewer/contest/drrm) — the source's own
-/// `openCategoryDetail()` doesn't special-case those ids either; the
-/// special-casing lives entirely in the list row's tap handler, one level
-/// up (Phase 9's `_openInventoryCategory`), so this screen stays a
-/// generic, id-driven renderer exactly like the source's function is.
-class CategoryDetailScreen extends StatelessWidget {
+/// Redesigned per request: when a category has its own item list(s) —
+/// `items`, or `materials`/`slots` — an All/Available/Not Available filter
+/// (identical chip row to Inventory root's own category-level filter,
+/// [InvFilterChip]) sits above them. Previously an out-of-stock item like
+/// "Folder" just sat wherever it fell in the flat list with no way to
+/// separate it out; now "Not Available" surfaces every out-of-stock item
+/// in this category on its own, the same way Inventory root already lets
+/// students filter out-of-stock CATEGORIES. One filter applies across
+/// every item list this screen renders (a category with both `materials`
+/// and `slots` filters both together, since "show me what's unavailable in
+/// this category" is a single, category-wide question, not a per-section
+/// one).
+class CategoryDetailScreen extends StatefulWidget {
   const CategoryDetailScreen({
     super.key,
     required this.category,
@@ -42,16 +41,31 @@ class CategoryDetailScreen extends StatelessWidget {
   final InventoryCategory category;
   final VoidCallback onBack;
   final ValueChanged<InventoryItem> onOpenItem;
-
-  /// Called when the category has a `summary` and it's tapped — mirrors the
-  /// source's `Object.assign({name:summary.title,sub:summary.sub}, summary)`
-  /// (opens Item Detail looked up by the summary's own title as the item name).
   final VoidCallback onOpenSummary;
   final VoidCallback onOpenFeedback;
 
   @override
+  State<CategoryDetailScreen> createState() => _CategoryDetailScreenState();
+}
+
+class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
+  _ItemAvailabilityFilter _filter = _ItemAvailabilityFilter.all;
+
+  bool _matches(InventoryItem item) {
+    switch (_filter) {
+      case _ItemAvailabilityFilter.all:
+        return true;
+      case _ItemAvailabilityFilter.available:
+        return item.status.type != StatusType.unavailable;
+      case _ItemAvailabilityFilter.notAvailable:
+        return item.status.type == StatusType.unavailable;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
+    final category = widget.category;
 
     return Screen(
       scroll: true,
@@ -64,7 +78,7 @@ class CategoryDetailScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
             child: Row(
               children: [
-                AppBackButton(onPressed: onBack, semanticLabel: 'Back to Inventory'),
+                AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Inventory'),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -79,11 +93,6 @@ class CategoryDetailScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              // Ports the source's `<View style={{gap:16}}>` — every direct
-              // child gets a uniform 16px gap, so blocks are built as a flat
-              // list here and joined with SizedBox(height:16) below, rather
-              // than manually tracking which conditional block preceded
-              // which (Flutter's Column has no CSS gap equivalent).
               children: [
                 for (final (i, block) in _blocks(context).indexed) ...[
                   if (i > 0) const SizedBox(height: 16),
@@ -97,12 +106,15 @@ class CategoryDetailScreen extends StatelessWidget {
     );
   }
 
-  /// Builds the flat list of top-level blocks this screen renders, in
-  /// source order, so the caller can join them with a uniform 16px gap
-  /// (mirroring `<View style={{gap:16}}>`) without hand-tracking which
-  /// conditional section preceded which.
+  bool get _hasItemLists {
+    final category = widget.category;
+    return (category.kind == InventoryKind.items && category.items != null) ||
+        (category.kind == InventoryKind.slots && (category.materials != null || category.slots != null));
+  }
+
   List<Widget> _blocks(BuildContext context) {
     final colors = AppTheme.of(context).colors;
+    final category = widget.category;
 
     return [
       Text(
@@ -121,11 +133,12 @@ class CategoryDetailScreen extends StatelessWidget {
             ),
           ],
         ),
+      if (_hasItemLists) _filterRow(colors),
       if (category.kind == InventoryKind.items && category.items != null) _itemList(category.items!),
       if (category.kind == InventoryKind.application && category.summary != null)
-        SummaryCard(summary: category.summary!, onPressed: onOpenSummary),
+        SummaryCard(summary: category.summary!, onPressed: widget.onOpenSummary),
       if (category.kind == InventoryKind.slots && category.summary != null)
-        SummaryCard(summary: category.summary!, onPressed: onOpenSummary),
+        SummaryCard(summary: category.summary!, onPressed: widget.onOpenSummary),
       if (category.kind == InventoryKind.slots && category.materials != null)
         _labeledItemList(colors, 'Materials on hand', category.materials!),
       if (category.kind == InventoryKind.slots && category.slots != null)
@@ -139,7 +152,7 @@ class CategoryDetailScreen extends StatelessWidget {
                 link: link,
                 onPressed: () {
                   if (link.action == InventoryLinkAction.submit) {
-                    onOpenFeedback();
+                    widget.onOpenFeedback();
                   } else {
                     context.read<ToastStore>().show('${link.label} — this screen isn’t built yet.');
                   }
@@ -150,6 +163,30 @@ class CategoryDetailScreen extends StatelessWidget {
         ),
       const Center(child: ProtoNote()),
     ];
+  }
+
+  Widget _filterRow(ThemeColors colors) {
+    return Row(
+      children: [
+        InvFilterChip(
+          label: 'All',
+          selected: _filter == _ItemAvailabilityFilter.all,
+          onTap: () => setState(() => _filter = _ItemAvailabilityFilter.all),
+        ),
+        const SizedBox(width: 8),
+        InvFilterChip(
+          label: 'Available',
+          selected: _filter == _ItemAvailabilityFilter.available,
+          onTap: () => setState(() => _filter = _ItemAvailabilityFilter.available),
+        ),
+        const SizedBox(width: 8),
+        InvFilterChip(
+          label: 'Not Available',
+          selected: _filter == _ItemAvailabilityFilter.notAvailable,
+          onTap: () => setState(() => _filter = _ItemAvailabilityFilter.notAvailable),
+        ),
+      ],
+    );
   }
 
   Widget _labeledItemList(ThemeColors colors, String label, List<InventoryItem> items) {
@@ -168,11 +205,25 @@ class CategoryDetailScreen extends StatelessWidget {
   }
 
   Widget _itemList(List<InventoryItem> items) {
+    final colors = AppTheme.of(context).colors;
+    final filtered = items.where(_matches).toList();
+
+    if (filtered.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Text(
+          'No items match this filter.',
+          textAlign: TextAlign.center,
+          style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textTertiary),
+        ),
+      );
+    }
+
     return Column(
       children: [
-        for (final (i, item) in items.indexed) ...[
+        for (final (i, item) in filtered.indexed) ...[
           if (i > 0) const SizedBox(height: 10),
-          InvItemCard(item: item, onPressed: () => onOpenItem(item)),
+          InvItemCard(item: item, onPressed: () => widget.onOpenItem(item)),
         ],
       ],
     );

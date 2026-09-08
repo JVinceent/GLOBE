@@ -6,6 +6,7 @@ import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
+import '../widgets/search_field.dart';
 import '../widgets/service_card.dart';
 import 'home/icons.dart';
 import 'school_supplies/cart_screen.dart';
@@ -59,6 +60,21 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
     SchoolSuppliesMode.granting: _emptyModeState,
     SchoolSuppliesMode.borrowing: _emptyModeState,
   };
+  final _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // TextEditingController doesn't rebuild its own listeners' owner on
+    // change — this is what makes typing actually re-filter the list below.
+    _searchController.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
  
   List<SchoolSupplyItem> get _items => _mode == SchoolSuppliesMode.granting ? ssGrantingItems : ssBorrowingItems;
   _ModeState get _current => _byMode[_mode]!;
@@ -126,6 +142,8 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
     final items = _items;
     final current = _current;
     final addedNames = current.added.keys.toList();
+    final query = _searchController.text.trim().toLowerCase();
+    final filteredItems = query.isEmpty ? items : items.where((it) => it.name.toLowerCase().contains(query)).toList();
  
     return Stack(
       children: [
@@ -154,16 +172,27 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
                           name: 'School Supplies Granting',
                           desc: 'Receive basic school supplies for your academic needs.',
                           selected: _mode == SchoolSuppliesMode.granting,
-                          onPressed: () => setState(() => _mode = SchoolSuppliesMode.granting),
+                          onPressed: () => setState(() {
+                            _mode = SchoolSuppliesMode.granting;
+                            _searchController.clear();
+                          }),
                         ),
                         const SizedBox(height: 10),
                         ModeCard(
                           name: 'School Essentials Borrowing',
                           desc: 'Borrow useful academic essentials and return them after use.',
                           selected: _mode == SchoolSuppliesMode.borrowing,
-                          onPressed: () => setState(() => _mode = SchoolSuppliesMode.borrowing),
+                          onPressed: () => setState(() {
+                            _mode = SchoolSuppliesMode.borrowing;
+                            _searchController.clear();
+                          }),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 12),
+                    SearchField(
+                      controller: _searchController,
+                      hintText: 'Search ${_listLabel.toLowerCase()}',
                     ),
                     const SizedBox(height: 12),
                     Column(
@@ -174,27 +203,37 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
                           style: AppFont.interBold(fontSize: 10.5, color: colors.textTertiary).copyWith(letterSpacing: 1),
                         ),
                         const SizedBox(height: 8),
-                        Container(
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(AppRadii.md),
-                            boxShadow: AppTheme.of(context).shadows.card,
+                        if (filteredItems.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            child: Text(
+                              'No items match “${_searchController.text.trim()}”.',
+                              textAlign: TextAlign.center,
+                              style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textTertiary),
+                            ),
+                          )
+                        else
+                          Container(
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: BorderRadius.circular(AppRadii.md),
+                              boxShadow: AppTheme.of(context).shadows.card,
+                            ),
+                            child: Column(
+                              children: [
+                                for (final (i, item) in filteredItems.indexed)
+                                  SupplyItemRow(
+                                    item: item,
+                                    qty: _getQty(item.name, item.avail),
+                                    added: current.added[item.name] ?? false,
+                                    onChangeQty: (delta) => _changeQty(item.name, item.avail, delta),
+                                    onToggleAdded: (v) => _setAdded(item.name, v),
+                                    isLast: i == filteredItems.length - 1,
+                                  ),
+                              ],
+                            ),
                           ),
-                          child: Column(
-                            children: [
-                              for (final (i, item) in items.indexed)
-                                SupplyItemRow(
-                                  item: item,
-                                  qty: _getQty(item.name, item.avail),
-                                  added: current.added[item.name] ?? false,
-                                  onChangeQty: (delta) => _changeQty(item.name, item.avail, delta),
-                                  onToggleAdded: (v) => _setAdded(item.name, v),
-                                  isLast: i == items.length - 1,
-                                ),
-                            ],
-                          ),
-                        ),
                       ],
                     ),
                   ],

@@ -200,9 +200,11 @@ GoRouter buildAppRouter() {
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.inventory,
-        builder: (context, state) => InventoryScreen(
+                builder: (context, state) => InventoryScreen(
           onBack: () => Navigator.of(context).pop(),
           onOpenCategory: (category) => _openInventoryCategory(context, category),
+          onOpenItem: (category, item) =>
+              context.push('/inventory/${category.id}/${Uri.encodeComponent(item.name)}'),
         ),
       ),
       GoRoute(
