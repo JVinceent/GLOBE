@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'data/backend.dart';
 import 'router/app_router.dart';
 import 'state/auth_store.dart';
 import 'state/notifications_store.dart';
@@ -18,13 +19,19 @@ void main() {
 }
 
 class AcicstanceApp extends StatefulWidget {
-  const AcicstanceApp({super.key});
+  const AcicstanceApp({super.key, this.repositories});
+
+  /// Data source for every screen. Defaults to the build-time choice
+  /// (`--dart-define=BACKEND=...`, see data/backend.dart); tests may inject
+  /// their own.
+  final Repositories? repositories;
 
   @override
   State<AcicstanceApp> createState() => _AcicstanceAppState();
 }
 
 class _AcicstanceAppState extends State<AcicstanceApp> {
+  late final Repositories _repositories = widget.repositories ?? Repositories.fromEnvironment();
   final _themeStore = ThemeStore();
   final _authStore = AuthStore();
   final _toastStore = ToastStore();
@@ -42,6 +49,7 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ..._repositories.providers,
         ChangeNotifierProvider.value(value: _themeStore),
         ChangeNotifierProvider.value(value: _authStore),
         ChangeNotifierProvider.value(value: _toastStore),
