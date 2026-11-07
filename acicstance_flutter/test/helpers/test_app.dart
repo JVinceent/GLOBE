@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:acicstance_flutter/data/backend.dart';
 import 'package:acicstance_flutter/state/auth_store.dart';
 import 'package:acicstance_flutter/state/notifications_store.dart';
 import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 import 'package:acicstance_flutter/widgets/app_toast.dart';
 
-/// Shared harness for screen tests: provides every app-wide store that
+/// Shared harness for screen tests: provides the fixture repositories and
+/// every app-wide store that
 /// `main.dart` provides (so screens that read one don't throw
 /// ProviderNotFoundException), wraps the WHOLE MaterialApp in
 /// [AppThemeScope] like main.dart does, and optionally mounts [AppToast].
 ///
-/// Add new app-wide providers (e.g. repositories) HERE, once, rather than
-/// in individual tests.
+/// Add new app-wide providers HERE, once, rather than in individual tests.
+/// New repositories need no change here — they come from
+/// [Repositories.providers].
 Widget testApp(
   Widget home, {
   ThemeMode2 mode = ThemeMode2.light,
@@ -21,10 +24,12 @@ Widget testApp(
   ToastStore? toastStore,
   AuthStore? authStore,
   NotificationsStore? notificationsStore,
+  Repositories? repositories,
 }) {
   final theme = AppTheme.forMode(mode);
   return MultiProvider(
     providers: [
+      ...(repositories ?? Repositories.fixture()).providers,
       ChangeNotifierProvider<ToastStore>(create: (_) => toastStore ?? ToastStore()),
       ChangeNotifierProvider<AuthStore>(create: (_) => authStore ?? AuthStore()),
       ChangeNotifierProvider<NotificationsStore>(create: (_) => notificationsStore ?? NotificationsStore()),

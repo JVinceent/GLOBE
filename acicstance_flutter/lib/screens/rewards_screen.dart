@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import '../data/fixtures/rewards.dart' as rewards_fixture;
+import 'package:provider/provider.dart';
+import '../data/repositories/points_repository.dart';
+import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 import 'home/reveal.dart';
 import 'rewards/balance_card.dart';
@@ -14,8 +17,8 @@ import 'rewards/stats_row.dart';
 /// Ports INDEX.HTML's `#rewardsView` (~line 1164): the points balance hero,
 /// lifetime/redeemed/completed stats, a Redeem Points preview grid, the How
 /// to Earn rules list, and the Points ledger, via acicstance-app's
-/// `app/screens/Rewards.tsx`. Entirely front-end/fixture-driven
-/// (`lib/data/fixtures/rewards.dart`, ported in Phase 0) — redemption stays
+/// `app/screens/Rewards.tsx`. Data comes from [PointsRepository]
+/// (fixtures until BACKEND.md B6) — redemption stays
 /// the source's explicit prototype stub (a toast, not a transaction) per
 /// Migration.md Phase 6's critical distinction.
 ///
@@ -28,6 +31,13 @@ class RewardsScreen extends StatefulWidget {
   @override
   State<RewardsScreen> createState() => _RewardsScreenState();
 }
+
+typedef _RewardsData = ({
+  PointsSummary summary,
+  List<Reward> rewards,
+  List<EarnRule> earnRules,
+  List<PointsHistoryEntry> history,
+});
 
 class _RewardsScreenState extends State<RewardsScreen> {
   final _redeemCardKey = GlobalKey();
@@ -47,43 +57,54 @@ class _RewardsScreenState extends State<RewardsScreen> {
     );
   }
 
+  Future<_RewardsData> _load() async {
+    final repo = context.read<PointsRepository>();
+    final (summary, rewards, earnRules, history) =
+        await (repo.summary(), repo.rewards(), repo.earnRules(), repo.history()).wait;
+    return (summary: summary, rewards: rewards, earnRules: earnRules, history: history);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Screen(
       scroll: true,
       bottom: false,
       padding: EdgeInsets.only(top: AppSpacing.sm, bottom: 110),
-      child: Column(
+      child: LoadBuilder<_RewardsData>(load: _load, builder: _buildLoaded),
+    );
+  }
+
+  Widget _buildLoaded(BuildContext context, _RewardsData data) {
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Reveal(
-            child: BalanceCard(points: rewards_fixture.userPoints, onRedeemPress: _scrollToRedeemCard),
+            child: BalanceCard(points: data.summary.balance, onRedeemPress: _scrollToRedeemCard),
           ),
           Reveal(
             delay: 70,
             child: StatsRow(
-              lifetime: rewards_fixture.RewardsStats.lifetime,
-              redeemed: rewards_fixture.RewardsStats.redeemed,
-              completed: rewards_fixture.RewardsStats.completed,
+              lifetime: data.summary.lifetime,
+              redeemed: data.summary.redeemed,
+              completed: data.summary.completedRequests,
             ),
           ),
           Reveal(
             delay: 140,
             child: KeyedSubtree(
               key: _redeemCardKey,
-              child: RedeemCard(options: rewards_fixture.redeemOptions),
+              child: RedeemCard(options: data.rewards),
             ),
           ),
           Reveal(
             delay: 210,
-            child: EarnCard(rules: rewards_fixture.earnRules),
+            child: EarnCard(rules: data.earnRules),
           ),
           Reveal(
             delay: 280,
-            child: PointsLedgerCard(entries: rewards_fixture.pointsHistory),
+            child: PointsLedgerCard(entries: data.history),
           ),
         ],
-      ),
     );
   }
 }
