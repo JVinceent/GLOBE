@@ -9,7 +9,6 @@ import '../theme/app_theme.dart';
 import '../widgets/screen.dart';
 import 'home/reveal.dart';
 import 'inbox/active_request_card.dart';
-import 'inbox/in_line_panel.dart';
 import 'inbox/my_requests_card.dart';
 import 'inbox/transaction_history.dart';
 
@@ -37,10 +36,6 @@ class InboxScreen extends StatelessWidget {
                   .read<ToastStore>()
                   .show('Cancel Request — this screen isn’t built yet.'),
             ),
-          ),
-          Reveal(
-            delay: 120,
-            child: InLinePanel(aheadCount: transactions_fixture.queueTicket.aheadCount),
           ),
           Reveal(
             delay: 180,
