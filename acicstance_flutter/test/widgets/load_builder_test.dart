@@ -37,6 +37,8 @@ void main() {
     ));
     await tester.pump();
 
+    // Load errors are reported, not swallowed.
+    expect(tester.takeException(), isA<StateError>());
     expect(find.byType(ErrorView), findsOneWidget);
     expect(find.text('Couldn’t load this right now.'), findsOneWidget);
     // The raw error is for logs, not students.

@@ -28,3 +28,22 @@ class PrintPriceModifier extends PrintTileOption {
 
   final double add;
 }
+
+/// Every option the Free Printing settings card offers, with its pricing.
+/// Server-side (`print_options`, BACKEND.md B2) so officers can change
+/// prices; the server recomputes the total on submit (B3).
+class PrintOptions {
+  const PrintOptions({
+    required this.paperTypes,
+    required this.qualities,
+    required this.arrangements,
+    required this.colorTypes,
+    required this.pagesOptions,
+  });
+
+  final List<PrintPaperType> paperTypes;
+  final List<PrintPriceModifier> qualities;
+  final List<PrintPriceModifier> arrangements;
+  final List<PrintPriceModifier> colorTypes;
+  final List<PrintTileOption> pagesOptions;
+}

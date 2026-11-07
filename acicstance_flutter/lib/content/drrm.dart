@@ -1,4 +1,4 @@
-import '../../models/models.dart';
+import '../models/models.dart';
 
 /// Ported verbatim from `drrmQuickActionsData` (INDEX.HTML ~line 2908-2912),
 /// via acicstance-app's `app/data/fixtures/drrm.ts`. All three are explicit

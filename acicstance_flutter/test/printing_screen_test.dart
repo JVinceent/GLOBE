@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/screens/printing_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
+
+import 'helpers/test_app.dart';
 
 /// Behavioral parity for Free Printing against acicstance-app's
 /// `app/screens/Printing.tsx` (and INDEX.HTML's `updatePrintTotal()`, ~line
@@ -14,24 +12,8 @@ import 'package:acicstance_flutter/widgets/app_toast.dart';
 /// a selected file produces a success toast and pops back, and none of it
 /// touches a backend (Migration.md Phase 11's "not backend printing" rule).
 void main() {
-  Future<void> pumpPrinting(WidgetTester tester, {VoidCallback? onBack}) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
-
-    await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => ToastStore(),
-        child: AppThemeScope(
-          theme: theme,
-          child: MaterialApp(
-            theme: theme.toThemeData(),
-            builder: (context, child) => Stack(children: [?child, const AppToast()]),
-            home: PrintingScreen(onBack: onBack ?? () {}),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  Future<void> pumpPrinting(WidgetTester tester, {VoidCallback? onBack}) =>
+      pumpTestApp(tester, PrintingScreen(onBack: onBack ?? () {}));
 
   testWidgets('defaults to Short Bond, High Quality, Color, 1 copy => ₱2.00, 20 pts', (tester) async {
     await pumpPrinting(tester);
@@ -47,7 +29,9 @@ void main() {
     expect(find.textContaining('or 25 aCICSt pts'), findsOneWidget);
   });
 
-  testWidgets('the cheapest combination (Short Bond, Draft, B&W) computes 1.5-0.5-0.25=₱0.75, above the floor', (tester) async {
+  testWidgets('the cheapest combination (Short Bond, Draft, B&W) computes 1.5-0.5-0.25=₱0.75, above the floor', (
+    tester,
+  ) async {
     await pumpPrinting(tester);
 
     await tester.tap(find.bySemanticsLabel('Edit print settings'));

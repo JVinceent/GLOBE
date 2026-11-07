@@ -9,13 +9,12 @@ import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
-import '../widgets/service_card.dart';
+import '../widgets/service_hero.dart';
 import 'home/icons.dart';
 import 'printing/print_settings_card.dart';
 import 'printing/print_total_card.dart';
 import 'printing/upload_button.dart';
 
-final _printingService = services.firstWhere((s) => s.id == 'printing');
 final _random = Random();
 
 /// Phase 11 — Free Printing.
@@ -89,11 +88,10 @@ class _PrintingScreenState extends State<PrintingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ServiceCard(
-            service: _printingService,
+          ServiceHero(
+            serviceId: 'printing',
             icon: serviceIcon('printing'),
-            variant: ServiceCardVariant.hero,
-            topOverlay: AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
+            backButton: AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),

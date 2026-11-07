@@ -1,15 +1,18 @@
 import '../../models/models.dart';
 
-/// Read-only catalog content: services, events, FAQs (more — inventory,
-/// print options, resource items — are added as their screens migrate).
+/// Read-only catalog: services, events, FAQs, inventory, print options and
+/// the request-able resource lists.
 ///
-/// Backed by `services`, `events`, `faqs` tables in Supabase (BACKEND.md
-/// B2); officers edit them. Screens must reach this data through here,
-/// never through `data/fixtures/` directly (CLAUDE.md rule 2).
+/// Backed by `services`, `events`, `faqs`, `inventory_*`, `print_options`
+/// tables in Supabase (BACKEND.md B2); officers edit them. Screens must
+/// reach this data through here, never through `data/fixtures/` directly
+/// (CLAUDE.md rule 2).
 abstract interface class CatalogRepository {
-  /// All active services, in display order. The order is also the Home
-  /// carousel's index contract (see `router/open_service.dart`).
+  /// All active services, in display order.
   Future<List<Service>> services();
+
+  /// One service by id (e.g. `printing`), or null if it doesn't exist.
+  Future<Service?> service(String id);
 
   /// Upcoming events, in display order.
   Future<List<EventItem>> events();
@@ -19,4 +22,22 @@ abstract interface class CatalogRepository {
 
   /// FAQ entries, in display order.
   Future<List<FaqEntry>> faqs();
+
+  /// Inventory categories with their items, in display order.
+  Future<List<InventoryCategory>> inventoryCategories();
+
+  /// One inventory category by id, or null.
+  Future<InventoryCategory?> inventoryCategory(String id);
+
+  /// Free Printing's selectable options and their prices.
+  Future<PrintOptions> printOptions();
+
+  /// School Supplies items for one mode (granting or borrowing).
+  Future<List<SchoolSupplyItem>> schoolSupplies(SchoolSuppliesMode mode);
+
+  /// Hygiene Essentials items.
+  Future<List<ResourceItem>> hygieneItems();
+
+  /// Reviewer Hub items.
+  Future<List<ResourceItem>> reviewerItems();
 }
