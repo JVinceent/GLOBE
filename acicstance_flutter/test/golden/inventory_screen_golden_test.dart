@@ -13,7 +13,7 @@ void main() {
       theme: theme.toThemeData(),
       home: AppThemeScope(
         theme: theme,
-        child: InventoryScreen(onBack: () {}, onOpenCategory: (_) {}),
+        child: InventoryScreen(onBack: () {}, onOpenCategory: (_) {}, onOpenItem: (_, _) {}),
       ),
     );
   }

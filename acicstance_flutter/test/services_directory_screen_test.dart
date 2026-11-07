@@ -95,6 +95,8 @@ void main() {
     final tutoring = services_fixture.services.firstWhere((s) => s.route == null);
     expect(tutoring.id, 'tutoring'); // documents which fixture entry this covers
 
+    await tester.ensureVisible(find.text(tutoring.name));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(tutoring.name));
     await tester.pump();
     // Advance partway into AppToast's ~320ms enter tween — see

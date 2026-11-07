@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/screens/hygiene_screen.dart';
 import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
+import '../helpers/test_app.dart';
 
 /// Visual-parity golden for Hygiene Essentials Granting against
 /// acicstance-app's captured reference for `#hygieneGrantingView` (itself
@@ -44,7 +45,7 @@ void main() {
     await tester.pumpWidget(wrap(ThemeMode2.light));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Add Item').first);
+    await tester.tap(checkboxFor('Sanitary Napkins'));
     await tester.pumpAndSettle();
 
     await expectLater(find.byType(HygieneScreen), matchesGoldenFile('hygiene_added_light.png'));

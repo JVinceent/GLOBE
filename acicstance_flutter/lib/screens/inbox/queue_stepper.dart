@@ -20,8 +20,9 @@ class QueueStepper extends StatelessWidget {
   static const circleSize = 15.0;
 
   Color _lineColor(ThemeColors colors, int segmentIndex) {
-    if (segmentIndex < 0 || segmentIndex >= stages.length)
+    if (segmentIndex < 0 || segmentIndex >= stages.length) {
       return Colors.transparent;
+    }
     return stages[segmentIndex].state == QueueStageState.done
         ? colors.blueLight
         : colors.border;

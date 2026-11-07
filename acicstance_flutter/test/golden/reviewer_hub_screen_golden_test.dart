@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/screens/reviewer_hub_screen.dart';
 import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
+import '../helpers/test_app.dart';
 
 /// Visual-parity golden for Reviewer Hub against acicstance-app's captured
 /// reference for `#reviewerHubView` (itself sourced from INDEX.HTML). Two
@@ -43,7 +44,7 @@ void main() {
     await tester.pumpWidget(wrap(ThemeMode2.light));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Borrow').first);
+    await tester.tap(checkboxFor('Subject Reviewers'));
     await tester.pumpAndSettle();
 
     await expectLater(find.byType(ReviewerHubScreen), matchesGoldenFile('reviewer_hub_added_light.png'));
