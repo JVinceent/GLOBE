@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../data/fixtures/onboarding.dart';
+import '../../content/onboarding.dart';
 import '../../state/auth_store.dart';
 import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';

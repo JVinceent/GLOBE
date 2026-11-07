@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../data/fixtures/fixtures.dart';
+import '../../content/stock.dart';
 import '../../models/models.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/stepper.dart';
@@ -38,12 +38,12 @@ class ReviewerHubItemRow extends StatelessWidget {
 
     final statusColor = outOfStock
         ? colors.error
-        : item.avail <= ssLowStock
+        : item.avail <= lowStockThreshold
             ? colors.warning
             : colors.success;
     final statusLabel = outOfStock
         ? 'Out of stock'
-        : item.avail <= ssLowStock
+        : item.avail <= lowStockThreshold
             ? '${item.avail} available \u00b7 Low stock'
             : '${item.avail} available';
 

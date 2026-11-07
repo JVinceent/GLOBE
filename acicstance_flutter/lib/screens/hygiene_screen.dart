@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixtures/fixtures.dart';
+import '../data/repositories/catalog_repository.dart';
+import '../models/models.dart';
 import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
+import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 import '../widgets/search_field.dart';
-import '../widgets/service_card.dart';
+import '../widgets/service_hero.dart';
 import 'home/icons.dart';
 import 'hygiene/cart_screen.dart';
 import 'hygiene/item_row.dart';
 import 'resource_request/resource_request_controller.dart';
 import 'school_supplies/selected_items_bar.dart';
-
-final _hygieneService = services.firstWhere((s) => s.id == 'hygiene');
 
 /// Phase 13 — Hygiene Essentials Granting.
 ///
@@ -36,6 +36,10 @@ class HygieneScreen extends StatefulWidget {
 class _HygieneScreenState extends State<HygieneScreen> {
   final _controller = ResourceRequestController();
   final _searchController = TextEditingController();
+
+  /// Last loaded item list — the cart needs it for availability. Only read
+  /// after something is selected, which implies the list has loaded.
+  List<ResourceItem> _items = const [];
 
   @override
   void initState() {
@@ -81,11 +85,11 @@ class _HygieneScreenState extends State<HygieneScreen> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => HygieneCartScreen(
-          items: hgItems,
+          items: _items,
           addedNames: _controller.addedNames,
           qty: _controller.qty,
           onChangeQty: (name, delta) =>
-              _controller.changeCartQty(name, hgItems.firstWhere((it) => it.name == name).avail, delta),
+              _controller.changeCartQty(name, _items.firstWhere((it) => it.name == name).avail, delta),
           onRemove: _controller.removeItem,
           onContinue: _handleContinue,
         ),
@@ -101,9 +105,6 @@ class _HygieneScreenState extends State<HygieneScreen> {
       animation: _controller,
       builder: (context, _) {
         final addedNames = _controller.addedNames;
-        final query = _searchController.text.trim().toLowerCase();
-        final filteredItems =
-            query.isEmpty ? hgItems : hgItems.where((it) => it.name.toLowerCase().contains(query)).toList();
 
         return Stack(
           children: [
@@ -114,11 +115,10 @@ class _HygieneScreenState extends State<HygieneScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ServiceCard(
-                    service: _hygieneService,
+                  ServiceHero(
+                    serviceId: 'hygiene',
                     icon: serviceIcon('hygiene'),
-                    variant: ServiceCardVariant.hero,
-                    topOverlay: AppBackButton(onPressed: _handleBack, semanticLabel: 'Back to Inventory'),
+                    backButton: AppBackButton(onPressed: _handleBack, semanticLabel: 'Back to Inventory'),
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
@@ -136,17 +136,25 @@ class _HygieneScreenState extends State<HygieneScreen> {
                                   .copyWith(letterSpacing: 1),
                             ),
                             const SizedBox(height: 8),
-                            if (filteredItems.isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 24),
-                                child: Text(
-                                  'No items match “${_searchController.text.trim()}”.',
-                                  textAlign: TextAlign.center,
-                                  style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textTertiary),
-                                ),
-                              )
-                            else
-                              Container(
+                            LoadBuilder<List<ResourceItem>>(
+                              load: context.read<CatalogRepository>().hygieneItems,
+                              builder: (context, items) {
+                                _items = items;
+                                final query = _searchController.text.trim().toLowerCase();
+                                final filteredItems = query.isEmpty
+                                    ? items
+                                    : items.where((it) => it.name.toLowerCase().contains(query)).toList();
+                                if (filteredItems.isEmpty) {
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 24),
+                                    child: Text(
+                                      'No items match “${_searchController.text.trim()}”.',
+                                      textAlign: TextAlign.center,
+                                      style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textTertiary),
+                                    ),
+                                  );
+                                }
+                                return Container(
                                 clipBehavior: Clip.antiAlias,
                                 decoration: BoxDecoration(
                                   color: colors.surface,
@@ -166,7 +174,9 @@ class _HygieneScreenState extends State<HygieneScreen> {
                                         isLast: i == filteredItems.length - 1,
                                       ),
                                   ],
-                              ),
+                                ),
+                              );
+                              },
                             ),
                           ],
                         ),

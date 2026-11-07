@@ -17,6 +17,7 @@ class LoadBuilder<T> extends StatefulWidget {
     required this.load,
     required this.builder,
     this.loading,
+    this.errorBuilder,
   });
 
   final Future<T> Function() load;
@@ -24,6 +25,10 @@ class LoadBuilder<T> extends StatefulWidget {
 
   /// Optional custom placeholder; defaults to [LoadingView].
   final Widget? loading;
+
+  /// Optional custom error state; defaults to [ErrorView]. Use it when the
+  /// failed state must keep some UI around (e.g. a back button).
+  final Widget Function(BuildContext context, Object error, VoidCallback retry)? errorBuilder;
 
   @override
   State<LoadBuilder<T>> createState() => _LoadBuilderState<T>();
@@ -47,6 +52,16 @@ class _LoadBuilderState<T> extends State<LoadBuilder<T>> {
       if (!mounted || generation != _generation) return;
       setState(() => _state = Loaded(value));
     } catch (error, stackTrace) {
+      // Always report, never swallow: a programming error (e.g. a missing
+      // provider) must not hide behind the friendly retry screen. Tests fail
+      // on reported errors unless they `takeException()`; in production this
+      // feeds FlutterError.onError → logs / Sentry (BACKEND.md §7.5).
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'load_builder',
+        context: ErrorDescription('while loading data for ${widget.runtimeType}'),
+      ));
       if (!mounted || generation != _generation) return;
       setState(() => _state = Failed(error, stackTrace));
     }
@@ -57,7 +72,8 @@ class _LoadBuilderState<T> extends State<LoadBuilder<T>> {
     return switch (_state) {
       Loading() => widget.loading ?? const LoadingView(),
       Loaded(:final value) => widget.builder(context, value),
-      Failed(:final error) => ErrorView(error: error, onRetry: _run),
+      Failed(:final error) =>
+        widget.errorBuilder?.call(context, error, _run) ?? ErrorView(error: error, onRetry: _run),
     };
   }
 }

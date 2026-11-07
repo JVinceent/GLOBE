@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/screens/reviewer_hub_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
+
 import '../helpers/test_app.dart';
 
 /// Visual-parity golden for Reviewer Hub against acicstance-app's captured
@@ -11,20 +10,11 @@ import '../helpers/test_app.dart';
 /// states: the default empty cart (light + dark), and one item added
 /// (light) — showing the per-item 'Borrow' verb and '✓ Borrowed' label.
 void main() {
-  Widget wrap(ThemeMode2 mode) {
-    final theme = AppTheme.forMode(mode);
-
-    return ChangeNotifierProvider(
-      create: (_) => ToastStore(),
-      child: MaterialApp(
-        theme: theme.toThemeData(),
-        home: AppThemeScope(
-          theme: theme,
-          child: ReviewerHubScreen(fromHome: false, onBack: () {}, onBackToHome: () {}),
-        ),
-      ),
-    );
-  }
+  Widget wrap(ThemeMode2 mode) => testApp(
+    ReviewerHubScreen(fromHome: false, onBack: () {}, onBackToHome: () {}),
+    mode: mode,
+    withToast: false,
+  );
 
   testWidgets('ReviewerHubScreen (empty cart) matches its settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));

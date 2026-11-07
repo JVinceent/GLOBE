@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixtures/fixtures.dart';
+import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
+import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 import '../widgets/search_field.dart';
-import '../widgets/service_card.dart';
+import '../widgets/service_hero.dart';
 import 'home/icons.dart';
 import 'school_supplies/cart_screen.dart';
 import 'school_supplies/mode_card.dart';
 import 'school_supplies/selected_items_bar.dart';
 import 'school_supplies/supply_item_row.dart';
 
-final _schoolSuppliesService = services.firstWhere((s) => s.id == 'schoolSupplies');
  
 /// Per-mode pending quantity + committed cart, kept entirely separate so
 /// switching modes never touches the other mode's in-progress state — ports
@@ -62,6 +62,10 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
   };
   final _searchController = TextEditingController();
 
+  /// Loaded item lists per mode. Also a per-visit cache, so flipping
+  /// between modes doesn't refetch (or flash a spinner) every time.
+  final Map<SchoolSuppliesMode, List<SchoolSupplyItem>> _itemsByMode = {};
+
   @override
   void initState() {
     super.initState();
@@ -76,7 +80,10 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
     super.dispose();
   }
  
-  List<SchoolSupplyItem> get _items => _mode == SchoolSuppliesMode.granting ? ssGrantingItems : ssBorrowingItems;
+  List<SchoolSupplyItem> get _items => _itemsByMode[_mode] ?? const [];
+
+  Future<List<SchoolSupplyItem>> _loadItems(SchoolSuppliesMode mode) async =>
+      _itemsByMode[mode] ??= await context.read<CatalogRepository>().schoolSupplies(mode);
   _ModeState get _current => _byMode[_mode]!;
   String get _listLabel => _mode == SchoolSuppliesMode.granting ? 'School Supplies' : 'School Essentials';
  
@@ -139,11 +146,9 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final items = _items;
     final current = _current;
     final addedNames = current.added.keys.toList();
-    final query = _searchController.text.trim().toLowerCase();
-    final filteredItems = query.isEmpty ? items : items.where((it) => it.name.toLowerCase().contains(query)).toList();
+    final mode = _mode;
  
     return Stack(
       children: [
@@ -154,11 +159,10 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ServiceCard(
-                service: _schoolSuppliesService,
+              ServiceHero(
+                serviceId: 'schoolSupplies',
                 icon: serviceIcon('schoolSupplies'),
-                variant: ServiceCardVariant.hero,
-                topOverlay: AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
+                backButton: AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
               ),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
@@ -203,17 +207,25 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
                           style: AppFont.interBold(fontSize: 10.5, color: colors.textTertiary).copyWith(letterSpacing: 1),
                         ),
                         const SizedBox(height: 8),
-                        if (filteredItems.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 24),
-                            child: Text(
-                              'No items match “${_searchController.text.trim()}”.',
-                              textAlign: TextAlign.center,
-                              style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textTertiary),
-                            ),
-                          )
-                        else
-                          Container(
+                        LoadBuilder<List<SchoolSupplyItem>>(
+                          key: ValueKey(mode),
+                          load: () => _loadItems(mode),
+                          builder: (context, items) {
+                            final query = _searchController.text.trim().toLowerCase();
+                            final filteredItems = query.isEmpty
+                                ? items
+                                : items.where((it) => it.name.toLowerCase().contains(query)).toList();
+                            if (filteredItems.isEmpty) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 24),
+                                child: Text(
+                                  'No items match “${_searchController.text.trim()}”.',
+                                  textAlign: TextAlign.center,
+                                  style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textTertiary),
+                                ),
+                              );
+                            }
+                            return Container(
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
                               color: colors.surface,
@@ -233,7 +245,9 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
                                   ),
                               ],
                             ),
-                          ),
+                          );
+                          },
+                        ),
                       ],
                     ),
                   ],
@@ -248,7 +262,7 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
           bottom: 0,
           child: SelectedItemsBar(
             count: addedNames.length,
-            onViewItems: () => _openCart(items, addedNames, current.qty),
+            onViewItems: () => _openCart(_items, addedNames, current.qty),
           ),
         ),
       ],

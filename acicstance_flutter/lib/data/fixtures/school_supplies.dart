@@ -27,6 +27,3 @@ final List<SchoolSupplyItem> ssBorrowingItems = [
   const SchoolSupplyItem(name: 'Charger / Cable', icon: 'plug', avail: 3),
   const SchoolSupplyItem(name: 'Stapler', icon: 'stapler', avail: 2),
 ];
-
-/// Items at or below this available count show the "Low stock" attention state.
-const int ssLowStock = 3;

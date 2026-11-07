@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'academic_contest/icons.dart';
 import 'academic_contest/support_row.dart';
-import '../data/fixtures/fixtures.dart';
+import '../content/content.dart';
 import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
-import '../widgets/service_card.dart';
+import '../widgets/service_hero.dart';
 import 'home/icons.dart';
-
-final _academicContestService = services.firstWhere((s) => s.id == 'academicContest');
 
 /// Phase 14 — Academic Contest Support.
 ///
@@ -65,11 +63,10 @@ class AcademicContestScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ServiceCard(
-            service: _academicContestService,
+          ServiceHero(
+            serviceId: 'academicContest',
             icon: serviceIcon('academicContest'),
-            variant: ServiceCardVariant.hero,
-            topOverlay: AppBackButton(onPressed: _handleBack),
+            backButton: AppBackButton(onPressed: _handleBack),
           ),
           Padding(
                         padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),

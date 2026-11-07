@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:acicstance_flutter/data/fixtures/onboarding.dart';
+import 'package:acicstance_flutter/content/onboarding.dart';
 import 'package:acicstance_flutter/screens/onboarding_screen.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 

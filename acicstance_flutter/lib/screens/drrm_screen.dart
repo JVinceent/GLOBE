@@ -3,16 +3,14 @@ import 'package:provider/provider.dart';
 import 'drrm/emergency_button.dart';
 import 'drrm/quick_action_grid.dart';
 import 'drrm/resource_chip_grid.dart';
-import '../data/fixtures/fixtures.dart';
+import '../content/content.dart';
 import '../models/models.dart';
 import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
-import '../widgets/service_card.dart';
+import '../widgets/service_hero.dart';
 import 'home/icons.dart';
-
-final _drrmService = services.firstWhere((s) => s.id == 'drrm');
 
 /// Phase 14 — DRRM-Related Assistance.
 ///
@@ -69,11 +67,10 @@ class DrrmScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ServiceCard(
-            service: _drrmService,
+          ServiceHero(
+            serviceId: 'drrm',
             icon: serviceIcon('drrm'),
-            variant: ServiceCardVariant.hero,
-            topOverlay: AppBackButton(onPressed: _handleBack),
+            backButton: AppBackButton(onPressed: _handleBack),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
