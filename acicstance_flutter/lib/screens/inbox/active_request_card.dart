@@ -96,7 +96,7 @@ class ActiveRequestCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      ticket.nowServingNumber,
+                      ticket.myTicketNumber,
                       style: AppFont.interBold(
                         fontSize: AppFontSize.md,
                         color: colors.textPrimary,

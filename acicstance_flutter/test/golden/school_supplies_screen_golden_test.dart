@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/screens/school_supplies_screen.dart';
 import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
+import '../helpers/test_app.dart';
 
 /// Visual-parity golden for School Supplies against acicstance-app's
 /// captured reference for `#schoolSuppliesView` (itself sourced from
@@ -44,7 +45,7 @@ void main() {
     await tester.pumpWidget(wrap(ThemeMode2.light));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Add Item').first);
+    await tester.tap(checkboxFor('Ballpen'));
     await tester.pumpAndSettle();
 
     await expectLater(find.byType(SchoolSuppliesScreen), matchesGoldenFile('school_supplies_added_light.png'));

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/data/fixtures/rewards.dart' as rewards_fixture;
 import 'package:acicstance_flutter/screens/home_screen.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
+import 'helpers/test_app.dart';
 
 /// Behavioral parity for Home against acicstance-app's
 /// `app/screens/Home.tsx`: every card is an entry point with the correct
@@ -18,22 +18,18 @@ void main() {
     ValueChanged<int>? onOpenService,
     VoidCallback? onGoToEventsList,
   }) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: theme.toThemeData(),
-        home: AppThemeScope(
-          theme: theme,
-          child: HomeScreen(
-            onGoToRewards: onGoToRewards ?? () {},
-            onGoToInventory: onGoToInventory ?? () {},
-            onGoToFaqs: onGoToFaqs ?? () {},
-            onGoToServicesDirectory: onGoToServicesDirectory ?? () {},
-            onOpenService: onOpenService ?? (_) {},
-            onOpenEvent: (_) {},
-            onGoToEventsList: onGoToEventsList ?? () {},
-          ),
+      testApp(
+        HomeScreen(
+          onGoToRewards: onGoToRewards ?? () {},
+          onGoToInventory: onGoToInventory ?? () {},
+          onGoToFaqs: onGoToFaqs ?? () {},
+          onGoToServicesDirectory: onGoToServicesDirectory ?? () {},
+          onOpenService: onOpenService ?? (_) {},
+          onOpenEvent: (_) {},
+          onGoToEventsList: onGoToEventsList ?? () {},
         ),
+        withToast: false,
       ),
     );
     // pumpAndSettle — see the golden test's doc comment for why a single
