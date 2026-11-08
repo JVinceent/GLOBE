@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/user.dart';
 import '../state/auth_store.dart';
 import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ambient.dart';
 import '../widgets/app_button.dart';
 import '../widgets/screen.dart';
+import 'auth/auth_messages.dart';
 import 'auth/auth_tabs.dart';
+import 'auth/complete_profile_screen.dart';
+import 'auth/google_button.dart';
 import 'auth/login_form.dart';
 import 'auth/signup_form.dart';
  
@@ -32,7 +36,47 @@ class AuthScreen extends StatefulWidget {
  
 class _AuthScreenState extends State<AuthScreen> {
   AuthTab _tab = AuthTab.login;
- 
+  bool _googleBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Back from a Google sign-in that never finished its profile step (app
+    // closed, or the web redirect) — resume that step.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final user = context.read<AuthStore>().currentUser;
+      if (user != null && user.needsProfile) _finishGoogle(user);
+    });
+  }
+
+  Future<void> _handleGoogle() async {
+    if (_googleBusy) return;
+    final toasts = context.read<ToastStore>();
+    setState(() => _googleBusy = true);
+    final result = await context.read<AuthStore>().continueWithGoogle();
+    if (!mounted) return;
+    setState(() => _googleBusy = false);
+    if (!result.ok) {
+      if (result.failure != AuthFailure.canceled) toasts.show(authFailureMessage(result.failure!), ToastType.error);
+      return;
+    }
+    await _finishGoogle(result.user!);
+  }
+
+  Future<void> _finishGoogle(User user) async {
+    final toasts = context.read<ToastStore>();
+    if (user.needsProfile) {
+      final done = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => CompleteProfileScreen(user: user)),
+      );
+      if (done != true || !mounted) return;
+    }
+    final firstName = user.name.trim().split(' ').first;
+    toasts.show('Welcome, $firstName.', ToastType.success);
+    _goToOnboarding(firstName);
+  }
+
   // Ports `enterOnboarding()`: a short delay after the success toast (so
   // it's readable) before handing off — 900ms normally, matching the
   // source. One-way transition, same as Splash -> Auth.
@@ -105,6 +149,33 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
           ),
           SizedBox(height: 16),
+          if (context.read<AuthStore>().supportsGoogle) ...[
+            GoogleButton(onPressed: _handleGoogle, loading: _googleBusy),
+            Padding(
+              padding: EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(
+                'Use your @g.batstate-u.edu.ph account. New here? Continuing means you agree to the Privacy Notice.',
+                textAlign: TextAlign.center,
+                style: AppFont.interRegular(fontSize: AppFontSize.sm, color: colors.textTertiary).copyWith(height: 1.35),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              child: Row(
+                children: [
+                  Expanded(child: Divider(color: colors.border, height: 1)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      'or use your SR Code',
+                      style: AppFont.interRegular(fontSize: AppFontSize.sm, color: colors.textTertiary),
+                    ),
+                  ),
+                  Expanded(child: Divider(color: colors.border, height: 1)),
+                ],
+              ),
+            ),
+          ],
           Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.xl),
             child: AuthTabs(active: _tab, onChanged: (t) => setState(() => _tab = t)),

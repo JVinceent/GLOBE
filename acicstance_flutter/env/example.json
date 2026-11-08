@@ -2,6 +2,7 @@
   "BACKEND": "supabase",
   "SUPABASE_URL": "https://<project-ref>.supabase.co",
   "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_...",
+  "GOOGLE_WEB_CLIENT_ID": "<web-client-id>.apps.googleusercontent.com",
   "SENTRY_DSN": "",
   "SENTRY_ENVIRONMENT": "dev"
 }

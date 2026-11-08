@@ -92,7 +92,10 @@ class Repositories {
         await Supabase.initialize(url: url, publishableKey: key);
         final client = Supabase.instance.client;
         return Repositories(
-          auth: SupabaseAuthRepository(client),
+          auth: SupabaseAuthRepository(
+            client,
+            googleWebClientId: const String.fromEnvironment('GOOGLE_WEB_CLIENT_ID'),
+          ),
           config: SupabaseConfigRepository(client),
           catalog: SupabaseCatalogRepository(client),
           points: SupabasePointsRepository(client),

@@ -356,10 +356,19 @@ migrations `0001` (profiles, app_config, sign-up trigger with domain lock, RLS, 
 Supabase), SR Code login/sign-up, session restore; `ConfigRepository` + `UpdateGate`;
 DRAFT Privacy Notice + consent checkbox; Sentry wiring (off until `SENTRY_DSN` is set);
 CI workflow; `env/example.json`.
+**Google part done (2026-11-09):** Google Cloud project "aCICStance" owned by the Corner's
+Gmail (consent screen published — basic scopes only; homepage + privacy page on GitHub Pages
+`jvinceent.github.io/acicstance-site`, source in `site/`); Web client (Supabase) + Android
+client (debug SHA-1). App: **Continue with Google** on the Auth screen (native picker →
+`signInWithIdToken`; web build uses the OAuth redirect), shown only when
+`GOOGLE_WEB_CLIENT_ID` is set; first sign-in → **Finish your profile** (section, program;
+consent recorded by `complete_profile`, migration 0009; SR Code comes from the email);
+personal Gmail refused by the trigger. Pre-approved roles via `role_grants` (0008).
+Privacy Notice final (2026-11-09).
 **Open:** custom SMTP so
-confirmation emails reach students; Privacy Notice review (officers + BatStateU DPO) and a
-contact address; Sentry project + DSN; release keystore; Google sign-in (blocked on D2 email
-format, Google Cloud project, §11 Q10); seed officer/admin accounts on hosted.
+confirmation emails reach SR Code sign-ups; Sentry project + DSN; release keystore (then add
+its SHA-1 as a second Android client); push 0008/0009 to hosted; move the site repo to a
+Corner-owned GitHub account.
 
 - **Setup (carried from B0):** Supabase CLI + `supabase init` at repo root (`supabase/`
   committed); link the `acicstance-dev` project; add `supabase_flutter`; `env/example.json`
