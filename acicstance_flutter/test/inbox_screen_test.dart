@@ -1,46 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/data/fixtures/my_requests.dart' as my_requests_fixture;
 import 'package:acicstance_flutter/data/fixtures/transactions.dart' as transactions_fixture;
 import 'package:acicstance_flutter/models/request.dart';
 import 'package:acicstance_flutter/screens/inbox/active_request_card.dart';
 import 'package:acicstance_flutter/screens/inbox_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
+import 'helpers/test_app.dart';
 
 /// Behaviour of the Inbox ("Activity") tab: Active Request card (with
 /// View Request / Cancel still explicit stubs), the My Requests grid
 /// counts, and the Activity History preview that shows only resolved
 /// (Completed/Cancelled) transactions.
 void main() {
-  Future<void> pumpInbox(WidgetTester tester, {bool withToast = false}) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
-    await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => ToastStore(),
-        // AppThemeScope wraps the WHOLE MaterialApp (matching main.dart),
-        // so AppToast — injected by `builder` above `home:` — can find it.
-        child: AppThemeScope(
-          theme: theme,
-          child: MaterialApp(
-            theme: theme.toThemeData(),
-            builder: withToast ? (context, child) => Stack(children: [?child, const AppToast()]) : null,
-            home: const InboxScreen(),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
-
-  /// Mid-way through AppToast's enter tween — see CLAUDE.md (pumpAndSettle
-  /// would run past the toast's lifetime).
-  Future<void> pumpToast(WidgetTester tester) async {
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-  }
+  Future<void> pumpInbox(WidgetTester tester, {bool withToast = false}) =>
+      pumpTestApp(tester, const InboxScreen(), withToast: withToast);
 
   testWidgets('Active Request card shows service, MY ticket number, and people ahead', (tester) async {
     await pumpInbox(tester);

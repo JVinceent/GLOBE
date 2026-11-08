@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../data/fixtures/my_requests.dart' as my_requests_fixture;
+import 'package:provider/provider.dart';
 import '../../models/my_requests.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/back_button.dart';
@@ -7,6 +7,9 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/screen.dart';
 import '../inbox/queue_stepper.dart';
 import 'in_progress_detail_screen.dart';
+import '../../data/repositories/request_repository.dart';
+import '../../models/models.dart';
+import '../../widgets/load_builder.dart';
 
 /// My Requests -> In Progress: other requests currently being processed,
 /// deliberately excluding the single Active Request already shown at the
@@ -22,7 +25,6 @@ class InProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final items = my_requests_fixture.inProgressItems;
 
     return Screen(
       scroll: true,
@@ -42,7 +44,9 @@ class InProgressScreen extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-            child: items.isEmpty
+            child: LoadBuilder<List<InProgressItem>>(
+              load: context.read<RequestRepository>().inProgress,
+              builder: (context, items) => items.isEmpty
                 ? const EmptyState(
                     title: 'No other requests in progress',
                     subtitle: 'Your current request is already shown in the Active Request card.',
@@ -50,6 +54,7 @@ class InProgressScreen extends StatelessWidget {
                 : Column(
                     children: [for (final item in items) _InProgressCard(item: item)],
                   ),
+            ),
           ),
         ],
       ),
