@@ -30,7 +30,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - name: Tests (excluding test/golden)
-        run: flutter test test/state test/widgets $(ls test/*_test.dart)
+        run: flutter test test/state test/widgets test/content test/live $(ls test/*_test.dart)
 
   database:
     name: Supabase migrations + pgTAP

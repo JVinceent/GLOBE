@@ -29,10 +29,17 @@ abstract interface class CatalogRepository {
   /// One inventory category by id, or null.
   Future<InventoryCategory?> inventoryCategory(String id);
 
+  /// Emits whenever inventory changes server-side (stock, status, items),
+  /// so open screens can reload. Realtime in Supabase; never emits in
+  /// fixture mode.
+  Stream<void> inventoryChanges();
+
   /// Free Printing's selectable options and their prices.
   Future<PrintOptions> printOptions();
 
   /// School Supplies items for one mode (granting or borrowing).
+  /// (Still fixture-backed in Supabase mode until B4 reconciles these lists
+  /// with inventory — the prototype keeps two inconsistent copies.)
   Future<List<SchoolSupplyItem>> schoolSupplies(SchoolSuppliesMode mode);
 
   /// Hygiene Essentials items.

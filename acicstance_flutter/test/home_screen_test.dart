@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/data/fixtures/rewards.dart' as rewards_fixture;
+import 'package:acicstance_flutter/models/models.dart';
 import 'package:acicstance_flutter/screens/home_screen.dart';
 import 'helpers/test_app.dart';
 
@@ -15,7 +16,7 @@ void main() {
     VoidCallback? onGoToInventory,
     VoidCallback? onGoToFaqs,
     VoidCallback? onGoToServicesDirectory,
-    ValueChanged<int>? onOpenService,
+    ValueChanged<Service>? onOpenService,
     VoidCallback? onGoToEventsList,
   }) async {
     await tester.pumpWidget(
@@ -81,12 +82,12 @@ void main() {
     expect(called, true);
   });
 
-  testWidgets('tapping the first service card calls onOpenService with index 0', (tester) async {
-    int? openedIndex;
-    await pumpHome(tester, onOpenService: (i) => openedIndex = i);
+  testWidgets('tapping the first service card calls onOpenService with that service', (tester) async {
+    Service? opened;
+    await pumpHome(tester, onOpenService: (s) => opened = s);
 
     await tester.tap(find.text('Free Printing'));
-    expect(openedIndex, 0);
+    expect(opened?.id, 'printing');
   });
 
   testWidgets('affordable rewards count matches redeemOptions <= userPoints', (tester) async {

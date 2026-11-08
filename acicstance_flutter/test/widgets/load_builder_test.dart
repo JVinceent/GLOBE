@@ -72,4 +72,33 @@ void main() {
     expect(calls, 1);
     expect(find.text('loaded 1 / rebuild 1'), findsOneWidget);
   });
+
+  testWidgets('reloadOn re-runs the load quietly, keeping content on screen', (tester) async {
+    var calls = 0;
+    final signal = StreamController<void>();
+    final pending = Completer<int>();
+    Future<int> load() {
+      calls++;
+      return calls == 1 ? Future.value(1) : pending.future;
+    }
+
+    await tester.pumpWidget(testApp(
+      Scaffold(body: LoadBuilder<int>(load: load, reloadOn: signal.stream, builder: (_, v) => Text('v$v'))),
+      withToast: false,
+    ));
+    await tester.pump();
+    expect(find.text('v1'), findsOneWidget);
+
+    signal.add(null);
+    await tester.pump();
+    // Reloading: old content stays, no spinner.
+    expect(find.text('v1'), findsOneWidget);
+    expect(find.byType(LoadingView), findsNothing);
+
+    pending.complete(2);
+    await tester.pump(); // future resolves → setState
+    await tester.pump(); // rebuild
+    expect(find.text('v2'), findsOneWidget);
+    await signal.close();
+  });
 }

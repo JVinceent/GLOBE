@@ -37,6 +37,9 @@ class FixtureCatalogRepository implements CatalogRepository {
       _byId(inventory_fixture.inventoryCategories, (c) => c.id, id);
 
   @override
+  Stream<void> inventoryChanges() => const Stream.empty();
+
+  @override
   Future<PrintOptions> printOptions() async => PrintOptions(
         paperTypes: printing_fixture.paperTypes,
         qualities: printing_fixture.qualities,

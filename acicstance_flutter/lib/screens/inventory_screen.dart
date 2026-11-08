@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import '../data/fixtures/inventory.dart' as inventory_fixture;
+import 'package:provider/provider.dart';
+import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
+import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 import 'home/icons.dart' show ChevronRightIcon;
 import 'inventory/filter_chip.dart';
@@ -74,10 +76,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
   /// `summary` (synthesized into an [InventoryItem] the same way the
   /// router already does when opening Item Detail from a summary) and
   /// collects every one whose own status is [StatusType.unavailable].
-  List<_UnavailableEntry> _collectUnavailableItems() {
+  List<_UnavailableEntry> _collectUnavailableItems(List<InventoryCategory> all) {
     final entries = <_UnavailableEntry>[];
 
-    for (final category in inventory_fixture.inventoryCategories) {
+    for (final category in all) {
       void addAll(List<InventoryItem>? items) {
         if (items == null) return;
         for (final item in items) {
@@ -111,12 +113,52 @@ class _InventoryScreenState extends State<InventoryScreen> {
     return entries;
   }
 
-    @override
+  /// Live inventory: created once so realtime isn't re-subscribed on every
+  /// rebuild (filter taps rebuild this screen).
+  late final Stream<void> _inventoryChanges = context.read<CatalogRepository>().inventoryChanges();
+
+  @override
   Widget build(BuildContext context) {
+    return LoadBuilder<List<InventoryCategory>>(
+      load: context.read<CatalogRepository>().inventoryCategories,
+      reloadOn: _inventoryChanges,
+      loading: _frame(context, const LoadingView()),
+      errorBuilder: (context, error, retry) => _frame(context, ErrorView(error: error, onRetry: retry)),
+      builder: _buildLoaded,
+    );
+  }
+
+  /// Header (with Back) around a loading/error body, so the student is never
+  /// stuck on a screen that didn't load.
+  Widget _frame(BuildContext context, Widget body) {
+    final colors = AppTheme.of(context).colors;
+    return Screen(
+      scroll: true,
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
+            child: Row(
+              children: [
+                AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
+                const SizedBox(width: 12),
+                Text('Inventory', style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary)),
+              ],
+            ),
+          ),
+          body,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoaded(BuildContext context, List<InventoryCategory> all) {
     final colors = AppTheme.of(context).colors;
     final showingItems = _filter == _AvailabilityFilter.notAvailable;
-    final categories = showingItems ? const <InventoryCategory>[] : inventory_fixture.inventoryCategories.where(_matchesCategory).toList();
-    final allUnavailableItems = showingItems ? _collectUnavailableItems() : const <_UnavailableEntry>[];
+    final categories = showingItems ? const <InventoryCategory>[] : all.where(_matchesCategory).toList();
+    final allUnavailableItems = showingItems ? _collectUnavailableItems(all) : const <_UnavailableEntry>[];
 
     // Preserves first-seen order across categories, same order the fixture
     // itself lists them in, for the dropdown's option list.
