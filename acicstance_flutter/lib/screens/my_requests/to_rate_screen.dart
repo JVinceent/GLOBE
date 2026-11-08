@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../data/fixtures/my_requests.dart' as my_requests_fixture;
 import '../../models/my_requests.dart';
 import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
@@ -9,6 +8,9 @@ import '../../widgets/app_card.dart';
 import '../../widgets/back_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/screen.dart';
+import '../../data/repositories/request_repository.dart';
+import '../../models/models.dart';
+import '../../widgets/load_builder.dart';
 
 /// My Requests -> To Rate: completed services the student hasn't rated
 /// yet, each with a clear "Rate Service" action. Rating flow isn't built
@@ -22,7 +24,6 @@ class ToRateScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final items = my_requests_fixture.toRateItems;
 
     return Screen(
       scroll: true,
@@ -42,7 +43,9 @@ class ToRateScreen extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-            child: items.isEmpty
+            child: LoadBuilder<List<ToRateItem>>(
+              load: context.read<RequestRepository>().toRate,
+              builder: (context, items) => items.isEmpty
                 ? const EmptyState(
                     title: "You're all caught up",
                     subtitle: 'Completed services you haven\u2019t rated yet will show up here.',
@@ -58,6 +61,7 @@ class ToRateScreen extends StatelessWidget {
                         ),
                     ],
                   ),
+            ),
           ),
         ],
       ),

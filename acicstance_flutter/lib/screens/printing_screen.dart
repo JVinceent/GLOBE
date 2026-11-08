@@ -3,11 +3,13 @@ import 'dart:math';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixtures/fixtures.dart';
+import '../data/repositories/catalog_repository.dart';
+import '../models/printing.dart';
 import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/back_button.dart';
+import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 import '../widgets/service_hero.dart';
 import 'home/icons.dart';
@@ -25,10 +27,10 @@ final _random = Random();
 /// local file selection, the print settings editor (paper/color/quality/
 /// arrangement/pages/copies), the live-updating total (`updatePrintTotal()`,
 /// ~line 2259, ported verbatim), and submit, via acicstance-app's
-/// `app/screens/Printing.tsx`. Front-end only throughout — file selection,
-/// price/points math, and "sending to print" are all local/simulated; there
-/// is no backend printing service (Migration.md Phase 11's explicit "not
-/// backend printing" rule).
+/// `app/screens/Printing.tsx`. Options and prices come from
+/// [CatalogRepository]; the total here is a PREVIEW only — from BACKEND.md
+/// B3 the server recomputes it on submit (CLAUDE.md rule 3). Upload and
+/// "sending to print" are still simulated until B3.
 class PrintingScreen extends StatefulWidget {
   const PrintingScreen({super.key, required this.onBack});
 
@@ -69,18 +71,18 @@ class _PrintingScreenState extends State<PrintingScreen> {
     setState(() => _fileName = null);
   }
 
+  /// Ports `updatePrintTotal()` (~line 2259 of INDEX.HTML) verbatim: unit
+  /// price floors at ₱0.50 no matter how many negative modifiers (Draft +
+  /// Black & White) stack on top of the cheapest paper. Points rule is
+  /// pending BACKEND.md D8.
+  static ({double total, int points}) _quote(PrintOptions o, PrintState s) {
+    final unit = max(0.5, o.paperTypes[s.paperIdx].rate + o.qualities[s.qualityIdx].add + o.colorTypes[s.colorIdx].add);
+    final total = unit * s.copies;
+    return (total: total, points: (total * 10).round());
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Ports `updatePrintTotal()` (~line 2259 of INDEX.HTML) verbatim: unit
-    // price floors at ₱0.50 no matter how many negative modifiers (Draft +
-    // Black & White) stack on top of the cheapest paper.
-    final unit = max(
-      0.5,
-      paperTypes[_state.paperIdx].rate + qualities[_state.qualityIdx].add + colorTypes[_state.colorIdx].add,
-    );
-    final total = unit * _state.copies;
-    final points = (total * 10).round();
-
     return Screen(
       scroll: true,
       bottom: false,
@@ -95,19 +97,29 @@ class _PrintingScreenState extends State<PrintingScreen> {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, block) in <Widget>[
-                  UploadButton(fileName: _fileName, onPressed: _pickFile),
-                  PrintSettingsCard(state: _state, onChanged: (s) => setState(() => _state = s)),
-                  PrintTotalCard(total: total, points: points),
-                  AppButton(label: 'Submit print request', onPressed: _submit),
-                ].indexed) ...[
-                  if (i > 0) SizedBox(height: AppSpacing.lg),
-                  block,
-                ],
-              ],
+            child: LoadBuilder<PrintOptions>(
+              load: context.read<CatalogRepository>().printOptions,
+              builder: (context, options) {
+                final quote = _quote(options, _state);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, block) in <Widget>[
+                      UploadButton(fileName: _fileName, onPressed: _pickFile),
+                      PrintSettingsCard(
+                        options: options,
+                        state: _state,
+                        onChanged: (s) => setState(() => _state = s),
+                      ),
+                      PrintTotalCard(total: quote.total, points: quote.points),
+                      AppButton(label: 'Submit print request', onPressed: _submit),
+                    ].indexed) ...[
+                      if (i > 0) SizedBox(height: AppSpacing.lg),
+                      block,
+                    ],
+                  ],
+                );
+              },
             ),
           ),
         ],

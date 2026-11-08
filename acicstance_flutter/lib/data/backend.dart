@@ -3,8 +3,10 @@ import 'package:provider/single_child_widget.dart';
 
 import 'fixture/fixture_catalog_repository.dart';
 import 'fixture/fixture_points_repository.dart';
+import 'fixture/fixture_request_repository.dart';
 import 'repositories/catalog_repository.dart';
 import 'repositories/points_repository.dart';
+import 'repositories/request_repository.dart';
 
 /// Which data source the app runs against, chosen at build time:
 ///
@@ -32,15 +34,17 @@ enum BackendKind {
 /// Every repository the app uses, as one bundle — so `main.dart` and the
 /// test harness provide them in exactly one place each.
 class Repositories {
-  const Repositories({required this.catalog, required this.points});
+  const Repositories({required this.catalog, required this.points, required this.requests});
 
   final CatalogRepository catalog;
   final PointsRepository points;
+  final RequestRepository requests;
 
   /// Local fixtures — no network.
   factory Repositories.fixture() => const Repositories(
     catalog: FixtureCatalogRepository(),
     points: FixturePointsRepository(),
+    requests: FixtureRequestRepository(),
   );
 
   factory Repositories.fromEnvironment() =>
@@ -56,5 +60,6 @@ class Repositories {
   List<SingleChildWidget> get providers => [
     Provider<CatalogRepository>.value(value: catalog),
     Provider<PointsRepository>.value(value: points),
+    Provider<RequestRepository>.value(value: requests),
   ];
 }
