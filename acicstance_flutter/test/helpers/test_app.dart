@@ -27,11 +27,12 @@ Widget testApp(
   Repositories? repositories,
 }) {
   final theme = AppTheme.forMode(mode);
+  final repos = repositories ?? Repositories.fixture();
   return MultiProvider(
     providers: [
-      ...(repositories ?? Repositories.fixture()).providers,
+      ...repos.providers,
       ChangeNotifierProvider<ToastStore>(create: (_) => toastStore ?? ToastStore()),
-      ChangeNotifierProvider<AuthStore>(create: (_) => authStore ?? AuthStore()),
+      ChangeNotifierProvider<AuthStore>(create: (_) => authStore ?? AuthStore(repos.auth)),
       ChangeNotifierProvider<NotificationsStore>(create: (_) => notificationsStore ?? NotificationsStore()),
     ],
     child: AppThemeScope(

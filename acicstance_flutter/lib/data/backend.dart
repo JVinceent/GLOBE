@@ -1,17 +1,21 @@
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
+import 'fixture/fixture_auth_repository.dart';
 import 'fixture/fixture_catalog_repository.dart';
 import 'fixture/fixture_points_repository.dart';
 import 'fixture/fixture_request_repository.dart';
+import 'repositories/auth_repository.dart';
 import 'repositories/catalog_repository.dart';
 import 'repositories/points_repository.dart';
 import 'repositories/request_repository.dart';
+import 'supabase/supabase_auth_repository.dart';
 
 /// Which data source the app runs against, chosen at build time:
 ///
-///   flutter run                                   # fixture (default, offline)
-///   flutter run --dart-define=BACKEND=supabase    # Supabase (from B1)
+///   flutter run                                        # fixture (default, offline)
+///   flutter run --dart-define-from-file=env/dev.json   # Supabase (see env/example.json)
 ///
 /// Tests always use [Repositories.fixture] (CLAUDE.md rule 6).
 enum BackendKind {
@@ -22,11 +26,7 @@ enum BackendKind {
     const raw = String.fromEnvironment('BACKEND', defaultValue: 'fixture');
     return BackendKind.values.firstWhere(
       (k) => k.name == raw,
-      orElse: () => throw ArgumentError.value(
-        raw,
-        'BACKEND',
-        'expected fixture or supabase',
-      ),
+      orElse: () => throw ArgumentError.value(raw, 'BACKEND', 'expected fixture or supabase'),
     );
   }
 }
@@ -34,30 +34,54 @@ enum BackendKind {
 /// Every repository the app uses, as one bundle — so `main.dart` and the
 /// test harness provide them in exactly one place each.
 class Repositories {
-  const Repositories({required this.catalog, required this.points, required this.requests});
+  const Repositories({required this.auth, required this.catalog, required this.points, required this.requests});
 
+  final AuthRepository auth;
   final CatalogRepository catalog;
   final PointsRepository points;
   final RequestRepository requests;
 
   /// Local fixtures — no network.
-  factory Repositories.fixture() => const Repositories(
-    catalog: FixtureCatalogRepository(),
-    points: FixturePointsRepository(),
-    requests: FixtureRequestRepository(),
+  factory Repositories.fixture() => Repositories(
+    auth: FixtureAuthRepository(),
+    catalog: const FixtureCatalogRepository(),
+    points: const FixturePointsRepository(),
+    requests: const FixtureRequestRepository(),
   );
 
-  factory Repositories.fromEnvironment() =>
-      switch (BackendKind.fromEnvironment()) {
-        BackendKind.fixture => Repositories.fixture(),
-        BackendKind.supabase => throw UnimplementedError(
-          'Supabase repositories arrive in BACKEND.md Phase B1.',
-        ),
-      };
+  /// Builds the repositories for the build-time [BackendKind]. For Supabase
+  /// this initializes the client (which restores any persisted session), so
+  /// call it once in `main()` before `runApp`.
+  ///
+  /// B1: only auth is live on Supabase; catalog/points/requests stay on
+  /// fixtures until their phases (B2/B6/B3–B4) — see BACKEND.md.
+  static Future<Repositories> initialize() async {
+    switch (BackendKind.fromEnvironment()) {
+      case BackendKind.fixture:
+        return Repositories.fixture();
+      case BackendKind.supabase:
+        const url = String.fromEnvironment('SUPABASE_URL');
+        const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+        if (url.isEmpty || key.isEmpty) {
+          throw StateError(
+            'BACKEND=supabase needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY — '
+            'run with --dart-define-from-file=env/dev.json (copy env/example.json).',
+          );
+        }
+        await Supabase.initialize(url: url, publishableKey: key);
+        return Repositories(
+          auth: SupabaseAuthRepository(Supabase.instance.client),
+          catalog: const FixtureCatalogRepository(),
+          points: const FixturePointsRepository(),
+          requests: const FixtureRequestRepository(),
+        );
+    }
+  }
 
   /// Providers exposing each repository by its interface type, e.g.
   /// `context.read<CatalogRepository>()`.
   List<SingleChildWidget> get providers => [
+    Provider<AuthRepository>.value(value: auth),
     Provider<CatalogRepository>.value(value: catalog),
     Provider<PointsRepository>.value(value: points),
     Provider<RequestRepository>.value(value: requests),

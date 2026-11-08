@@ -14,16 +14,18 @@ import 'widgets/app_toast.dart';
 /// toast stores at the root (RN equivalent: Zustand stores, module-level
 /// singletons implicitly available everywhere) and hand the router a
 /// rebuilding [AppTheme] whenever theme mode changes.
-void main() {
-  runApp(const AcicstanceApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Picks fixture vs Supabase from --dart-define (see data/backend.dart).
+  final repositories = await Repositories.initialize();
+  runApp(AcicstanceApp(repositories: repositories));
 }
 
 class AcicstanceApp extends StatefulWidget {
   const AcicstanceApp({super.key, this.repositories});
 
-  /// Data source for every screen. Defaults to the build-time choice
-  /// (`--dart-define=BACKEND=...`, see data/backend.dart); tests may inject
-  /// their own.
+  /// Data source for every screen. `main()` passes the build-time choice;
+  /// when omitted (tests), local fixtures are used.
   final Repositories? repositories;
 
   @override
@@ -31,9 +33,12 @@ class AcicstanceApp extends StatefulWidget {
 }
 
 class _AcicstanceAppState extends State<AcicstanceApp> {
-  late final Repositories _repositories = widget.repositories ?? Repositories.fromEnvironment();
+  late final Repositories _repositories = widget.repositories ?? Repositories.fixture();
   final _themeStore = ThemeStore();
-  final _authStore = AuthStore();
+  late final AuthStore _authStore = AuthStore(_repositories.auth);
+
+  /// Session restore runs while the splash plays; the splash awaits it
+  /// before choosing Home (still signed in) vs Auth.
   final _toastStore = ToastStore();
   final _notificationsStore = NotificationsStore();
   late final GoRouter _router;
@@ -41,7 +46,8 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
   @override
   void initState() {
     super.initState();
-    _router = buildAppRouter();
+    final restored = _authStore.restore();
+    _router = buildAppRouter(isSignedIn: () async => (await restored) != null);
     _themeStore.hydrate();
   }
 

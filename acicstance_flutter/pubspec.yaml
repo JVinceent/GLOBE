@@ -52,6 +52,7 @@ dependencies:
   # expo-document-picker. Front-end only: picks a file's name locally, no
   # upload/backend involved (Migration.md Phase 11).
   file_picker: ^10.3.4
+  supabase_flutter: ^2.18.3
 
 dev_dependencies:
   flutter_test:

@@ -1,0 +1,46 @@
+# CI — BACKEND.md §7.2. Runs on every push and pull request.
+#
+# Golden (screenshot) tests are NOT run here: they were generated on Windows
+# and font rasterisation differs on Linux runners. Run them locally:
+#   cd acicstance_flutter && flutter test
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter:
+    name: Flutter analyze + tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: acicstance_flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.2
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - name: Tests (excluding test/golden)
+        run: flutter test test/state test/widgets $(ls test/*_test.dart)
+
+  database:
+    name: Supabase migrations + pgTAP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.0.0
+      - name: Start local database (applies migrations)
+        run: supabase db start
+      - name: Database tests
+        run: supabase test db

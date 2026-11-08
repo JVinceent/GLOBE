@@ -5,6 +5,7 @@ import 'package:acicstance_flutter/state/auth_store.dart';
 import 'package:acicstance_flutter/state/theme_store.dart';
 import 'package:acicstance_flutter/screens/profile_screen.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
+import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 
 /// Visual-parity golden for Profile against acicstance-app's
 /// `app/testing/references/profile.png` (itself captured from INDEX.HTML's
@@ -16,7 +17,7 @@ void main() {
     final theme = AppTheme.forMode(mode);
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthStore()),
+        ChangeNotifierProvider(create: (_) => AuthStore(FixtureAuthRepository())),
         ChangeNotifierProvider(create: (_) => ThemeStore()),
       ],
       child: MaterialApp(

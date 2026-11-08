@@ -1,0 +1,8 @@
+{
+  "name": "acicstance-backend-tooling",
+  "private": true,
+  "description": "Pins the Supabase CLI for this repo. Use `npx supabase ...` from the repo root.",
+  "devDependencies": {
+    "supabase": "3.0.0"
+  }
+}
