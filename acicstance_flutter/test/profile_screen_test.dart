@@ -8,6 +8,7 @@ import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 import 'package:acicstance_flutter/widgets/app_toast.dart';
 import 'package:acicstance_flutter/widgets/app_toggle.dart';
+import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 
 /// Behavioral parity for Profile against acicstance-app's
 /// `app/screens/Profile.tsx`: the guest/student identity fallback
@@ -25,7 +26,7 @@ void main() {
     VoidCallback? onLoggedOut,
     bool withToast = false,
   }) async {
-    final auth = authStore ?? AuthStore();
+    final auth = authStore ?? AuthStore(FixtureAuthRepository());
     final themeStoreInstance = themeStore ?? ThemeStore();
     final theme = AppTheme.forMode(ThemeMode2.light);
     await tester.pumpWidget(
@@ -66,8 +67,8 @@ void main() {
   });
 
   testWidgets('Signed-in student shows their first name, SR, and program', (tester) async {
-    final auth = AuthStore();
-    auth.signup(const SignupInput(name: 'Michael Cruz', sr: 'SR-24-01059', section: 'BSIT-3A', program: 'BSIT', password: 'x'));
+    final auth = AuthStore(FixtureAuthRepository());
+    await auth.signup(const SignupInput(name: 'Michael Cruz', sr: 'SR-24-01059', section: 'BSIT-3A', program: 'BSIT', password: 'x'));
 
     await pumpProfile(tester, authStore: auth);
 
@@ -97,7 +98,7 @@ void main() {
   });
 
   testWidgets('"Log out" clears currentUser and calls onLoggedOut', (tester) async {
-    final auth = AuthStore();
+    final auth = AuthStore(FixtureAuthRepository());
     auth.continueAsGuest();
     var loggedOut = false;
 

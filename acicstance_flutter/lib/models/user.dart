@@ -1,10 +1,31 @@
-/// User / Auth models. Ported from acicstance-app's `app/data/types.ts`
-/// (Phase 2 — local fixture authentication only, mirrors `studentProfiles` in
-/// INDEX.HTML: an in-memory dictionary keyed by SR Code, no persistence).
+/// User / Auth models.
 library;
 
+/// Matches the `user_role` enum in Postgres (BACKEND.md §3.1).
+enum UserRole {
+  student,
+  officer,
+  admin;
+
+  static UserRole parse(String? raw) =>
+      UserRole.values.firstWhere((r) => r.name == raw, orElse: () => UserRole.student);
+}
+
 class User {
-  const User({required this.name, this.sr, this.section, this.program, this.referral, this.guest = false});
+  const User({
+    required this.name,
+    this.id,
+    this.sr,
+    this.section,
+    this.program,
+    this.referral,
+    this.referralCode,
+    this.role = UserRole.student,
+    this.guest = false,
+  });
+
+  /// Supabase auth user id (`profiles.id`). Null for guests and fixture users.
+  final String? id;
 
   final String name;
 
@@ -12,6 +33,15 @@ class User {
   final String? sr;
   final String? section;
   final String? program;
+
+  /// The referral code this user ENTERED at sign-up (fixture mode only).
   final String? referral;
+
+  /// This user's OWN code to share with classmates (`profiles.referral_code`).
+  final String? referralCode;
+
+  final UserRole role;
   final bool guest;
+
+  bool get isOfficer => role == UserRole.officer || role == UserRole.admin;
 }

@@ -5,6 +5,7 @@ import '../../state/auth_store.dart';
 import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
+import 'auth_messages.dart';
 import 'form_field.dart';
 import 'password_field.dart';
 import 'select_field.dart';
@@ -39,6 +40,7 @@ class _SignUpFormState extends State<SignUpForm> {
   bool _sectionInvalid = false;
   bool _programInvalid = false;
   bool _passwordInvalid = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -50,7 +52,8 @@ class _SignUpFormState extends State<SignUpForm> {
     super.dispose();
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
+    if (_busy) return;
     final trimmedName = _nameController.text.trim();
     final trimmedSr = _srController.text.trim();
     final trimmedSection = _sectionController.text.trim();
@@ -66,7 +69,9 @@ class _SignUpFormState extends State<SignUpForm> {
 
     final trimmedReferral = _referralController.text.trim();
     final authStore = context.read<AuthStore>();
-    final result = authStore.signup(
+    final toastStore = context.read<ToastStore>();
+    setState(() => _busy = true);
+    final result = await authStore.signup(
       SignupInput(
         name: trimmedName,
         sr: trimmedSr,
@@ -77,15 +82,23 @@ class _SignUpFormState extends State<SignUpForm> {
       ),
     );
 
+    if (!mounted) return;
+    setState(() => _busy = false);
     if (!result.ok) {
-      if (result.duplicate) {
-        context.read<ToastStore>().show('That SR Code already has a profile — try Log In.', ToastType.error);
+      final failure = result.failure!;
+      // Confirmation pending is an info message, not an error.
+      toastStore.show(
+        authFailureMessage(failure),
+        failure == AuthFailure.emailNotConfirmed ? ToastType.normal : ToastType.error,
+      );
+      // Both cases continue on the Log In tab.
+      if (failure == AuthFailure.duplicateAccount || failure == AuthFailure.emailNotConfirmed) {
         widget.onDuplicate();
       }
       return;
     }
 
-    context.read<ToastStore>().show(
+    toastStore.show(
           trimmedReferral.isNotEmpty ? 'Account created — referral applied!' : 'Account created.',
           ToastType.success,
         );
@@ -195,7 +208,7 @@ class _SignUpFormState extends State<SignUpForm> {
               : const SizedBox(width: double.infinity, height: 0),
         ),
         SizedBox(height: AppSpacing.md + AppSpacing.xs),
-        AppButton(label: 'Create account', onPressed: _handleSubmit),
+        AppButton(label: 'Create account', loading: _busy, onPressed: _handleSubmit),
       ],
     );
   }

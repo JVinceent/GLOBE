@@ -8,3 +8,13 @@ oracleJdk-26/
 # Claude Code local state (per-machine, not shared with the team)
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+# Node tooling (Supabase CLI pinned in package.json)
+node_modules/
+
+# Flutter env files with project keys — commit only env/example.json
+acicstance_flutter/env/*.json
+!acicstance_flutter/env/example.json
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
