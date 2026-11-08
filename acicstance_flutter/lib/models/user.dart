@@ -44,4 +44,6 @@ class User {
   final bool guest;
 
   bool get isOfficer => role == UserRole.officer || role == UserRole.admin;
+
+  bool get isAdmin => role == UserRole.admin;
 }

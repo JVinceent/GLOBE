@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../models/models.dart';
+import '../../state/toast_store.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/back_button.dart';
+import '../../widgets/screen.dart';
+
+/// The frame every officer-console page shares: back button + title, then
+/// the content. Laid out to work on the desk PC's web build too (D4).
+class ConsolePage extends StatelessWidget {
+  const ConsolePage({super.key, required this.title, required this.onBack, required this.child, this.action});
+
+  final String title;
+  final VoidCallback onBack;
+  final Widget child;
+
+  /// Optional header button (e.g. "Add slot").
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.of(context).colors;
+    return Screen(
+      scroll: true,
+      bottom: false,
+      padding: const EdgeInsets.only(bottom: 26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
+            child: Row(
+              children: [
+                AppBackButton(onPressed: onBack, semanticLabel: 'Back'),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(title, style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary)),
+                ),
+                ?action,
+              ],
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// A themed bottom sheet for console forms; resolves to what [builder]
+/// pops with.
+Future<T?> showConsoleSheet<T>(BuildContext context, {required String title, required WidgetBuilder builder}) {
+  final colors = AppTheme.of(context).colors;
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: colors.surface,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (sheetContext) => Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.xxl,
+        AppSpacing.xl,
+        AppSpacing.xxl,
+        AppSpacing.xl + MediaQuery.of(sheetContext).viewInsets.bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: AppFont.poppinsExtraBold(fontSize: AppFontSize.lg, color: colors.textPrimary)),
+          SizedBox(height: AppSpacing.lg),
+          builder(sheetContext),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Runs a console write with the usual toasts; returns whether it worked.
+Future<bool> runConsoleAction(BuildContext context, Future<void> Function() action, {required String done}) async {
+  final toast = context.read<ToastStore>();
+  try {
+    await action();
+    toast.show(done, ToastType.success);
+    return true;
+  } on RequestException catch (e) {
+    toast.show(e.message, ToastType.error);
+    if (e.failure == RequestFailure.unknown) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, library: 'officer console'));
+    }
+    return false;
+  }
+}
+
+/// "Mon, Nov 10 · 2:30 PM"
+String formatConsoleTime(DateTime t) {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  return '${days[t.weekday - 1]}, ${months[t.month - 1]} ${t.day} · '
+      '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
+}

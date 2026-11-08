@@ -19,4 +19,29 @@ abstract interface class OfficerRepository {
 
   /// Fires when any request changes, so the queue stays live.
   Stream<void> changes();
+
+  // --- console (B5) -------------------------------------------------------------
+
+  /// Every active item with tracked stock, by category.
+  Future<List<StockItem>> stockItems();
+
+  /// Sets an item's stock. [total] null = no fixed total.
+  Future<void> setStock(String itemId, {required int available, int? total});
+
+  /// What slots can be added for (Printing, Binding, each tutoring subject).
+  Future<List<SlotTarget>> slotTargets();
+
+  /// Upcoming active slots, soonest first.
+  Future<List<SlotInfo>> upcomingSlots();
+
+  Future<void> addSlot(NewSlot slot);
+
+  /// Removes an unbooked slot (it's hidden, not deleted).
+  Future<void> removeSlot(String slotId);
+
+  /// Members whose name or SR Code contains [query] (admins manage roles).
+  Future<List<Member>> members(String query);
+
+  /// Admins only (`set_user_role`); an admin can't demote themselves.
+  Future<void> setRole(String userId, UserRole role);
 }
