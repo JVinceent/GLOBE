@@ -77,8 +77,11 @@ Conventions:
    reading "… — this screen isn’t built yet." (Redeem, View/Cancel request, Rate service,
    DRRM quick actions, Personal details, Linked accounts, Language, the FAB, inventory
    `access`/`receive`). Un-stubbing one is a scoped decision, not a drive-by fix.
-2. **Data access goes through repositories** (`lib/data/repositories/`, introduced in
-   BACKEND.md Phase B0). New screen code must not import `data/fixtures/` directly.
+2. **Data access goes through repositories** (`lib/data/repositories/`, provided via
+   `lib/data/backend.dart`). New code must not import `data/fixtures/` directly; the few
+   screens that still do are listed in BACKEND.md B0 "Deferred". Read async data with
+   `LoadBuilder`. Fixed app copy (not backend data) lives in `lib/content/`.
+   Screen tests use `test/helpers/test_app.dart` (`testApp` / `pumpTestApp`).
 3. **The server is the authority** for prices, points, stock, queue numbers, reference
    codes, and request status. The client may *preview* (e.g. print total) but never decides.
 4. **Never ship secrets in the app.** Only the Supabase URL + anon key go in the client
