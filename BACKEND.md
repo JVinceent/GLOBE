@@ -458,7 +458,7 @@ cleanup job (add to the privacy notice — §8.1); Q3 (semester print allowance)
 - **Milestone: officer pilot** (MAIN.pdf rollout phase 1, 40–100 officers) can start here,
   via APK + Firebase App Distribution.
 
-### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 part 1 built locally (branch `backend/b4-requests`, on top of B3)
+### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 built locally (branch `backend/b4-requests`, on top of B3)
 **Part 1 done (2026-11-08) — item requests:** migration `0006`:
 - `inventory_categories.request_kind` / `service_id` (which categories can be requested and
   as what), `inventory_items.is_loan` / `request_icon` (borrowed vs given; which rows appear on
@@ -493,10 +493,39 @@ The app side:
 - `test/live/supabase_item_requests_live_test.dart` runs the **exit criterion for real**: two
   clients race for the last unit and exactly one succeeds.
 
-**Part 2 open:** `slots` + reservations (printing / binding / tutoring), Join Queue, "Notify
-Me" → `stock_watch`, Request Support (contest), "Request again"; push `0006` to hosted; an
-officer cancel of an item already on loan doesn't restock it (it's not on the shelf). Fix
-the count in Studio if it was really returned.
+**Part 2 done (2026-11-08) — reservations and watches:** migration `0007`:
+- `slots` (category, optional tutoring subject, time, capacity, booked; everyone reads,
+  officers write) and the view `slot_availability` (open places + next opening, future only).
+- RPC `reserve_slot(category, subject?)` books the **earliest** open slot (row lock + SKIP
+  LOCKED; `booked <= capacity` is a CHECK, so a slot can't be overbooked). One open
+  reservation per student per service or subject. The reservation is a `requests` row in
+  `approved` with `slot_id`.
+- Cancel frees the place. The desk's only step is approved → completed ("Attended"), which
+  earns that service's points (binding +15).
+- `stock_watches` + `watch_item` for "Notify Me" and "Join Queue". Watches are recorded now;
+  **B7 sends the notification** and sets `notified_at`.
+- 14 pgTAP tests (117 total).
+
+The app side:
+- Inventory's slot categories and tutoring subjects show **real** availability ("FULL" until
+  officers add slots) and update live.
+- Item Detail's Reserve buttons book for real; the toast shows the real time. Join Queue /
+  Notify Me record a watch.
+- View Request shows the slot time and has **Request again** for finished item requests.
+- The officer Item requests desk lists reservations ("Attended — complete").
+- Tests kept lean on purpose (server rules only — user asked to save usage).
+
+**Officers add slots** in Studio until B5 (one row per time):
+`insert into slots (category_id, starts_at, ends_at, capacity) values ('printing', '2026-11-10 14:30+08', '2026-11-10 15:00+08', 4);`
+— a tutoring slot also sets `item_id` (the subject's `inventory_items.id`).
+
+**Open:**
+- Push `0006`/`0007` to hosted.
+- Request Support (contest) moves to the Academic Contest form work.
+- The tutoring "N students waiting" note is still seed copy (could count `stock_watches`).
+- An officer cancel of an item already on loan doesn't restock it (it's not on the shelf);
+  fix the count in Studio if it was really returned.
+- Officers can't cancel a reservation from the desk yet (B5).
 
 - RPC `create_request(kind, items[], slot_id?)` with stock checks; stock reserved on submit,
   restored on cancel/reject; borrow kinds restore stock on return.

@@ -285,6 +285,7 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
 
           return ItemDetailScreen(
             item: item,
+            categoryId: category.id,
             isService: isService,
             onBack: () => Navigator.of(context).pop(),
           );

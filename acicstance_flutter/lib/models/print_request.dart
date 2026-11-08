@@ -184,6 +184,7 @@ class RequestDetail {
     this.pickupLocation,
     this.print,
     this.items = const [],
+    this.slotStart,
   });
 
   final String id;
@@ -200,7 +201,15 @@ class RequestDetail {
   /// What was asked for, for item requests (B4); empty for printing.
   final List<RequestItemLine> items;
 
+  /// Set for a slot reservation (B4 part 2).
+  final DateTime? slotStart;
+
   bool get canCancel => state.studentCancellable;
+
+  /// "Request again" — a finished item request can be sent again as is.
+  bool get canRequestAgain =>
+      items.isNotEmpty &&
+      (state == RequestState.completed || state == RequestState.cancelled || state == RequestState.rejected);
 
   /// Something here has to come back (a borrow).
   bool get isLoan => items.any((i) => i.loan);
@@ -251,6 +260,8 @@ enum RequestFailure {
   tooManyOpenItemRequests,
   outOfStock,
   invalidItems,
+  noSlotsAvailable,
+  alreadyReserved,
   notCancellable,
   notFound,
   notAllowed,
@@ -279,6 +290,8 @@ class RequestException implements Exception {
     RequestFailure.outOfStock => detail == null
         ? 'Sorry — an item just ran out. Please check the list again.'
         : 'Sorry — $detail just ran out. Remove it and try again.',
+    RequestFailure.noSlotsAvailable => 'No open slots right now. Please check back later.',
+    RequestFailure.alreadyReserved => 'You already have a slot reserved for this. Cancel it first to pick another.',
     RequestFailure.invalidItems => 'Some of those items can’t be requested any more. Please check the list again.',
     RequestFailure.notCancellable => 'This request can no longer be cancelled.',
     RequestFailure.notFound => 'That request could not be found.',

@@ -38,6 +38,7 @@ class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
   final _busy = <String>{};
 
   static String _actionLabel(OfficerItemRequest r, RequestState next) => switch (next) {
+    RequestState.completed when r.slotStart != null => 'Attended — complete',
     RequestState.ready => 'Mark ready for pickup',
     RequestState.inProgress => 'Picked up — on loan',
     RequestState.completed when r.state == RequestState.inProgress => 'Returned',
@@ -46,6 +47,7 @@ class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
   };
 
   static String _doneMessage(OfficerItemRequest r, RequestState to) => switch (to) {
+    RequestState.completed when r.slotStart != null => '${r.refCode} attended — completed.',
     RequestState.ready => '${r.refCode} is ready for pickup.',
     RequestState.inProgress => '${r.refCode} is on loan.',
     RequestState.completed when r.state == RequestState.inProgress => '${r.refCode} returned — back in stock.',
@@ -115,6 +117,7 @@ class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
               }
               final sections = <(String, List<OfficerItemRequest>)>[
                 ('New', [for (final r in requests) if (r.state == RequestState.submitted) r]),
+                ('Reservations', [for (final r in requests) if (r.slotStart != null && r.state == RequestState.approved) r]),
                 ('Ready for pickup', [for (final r in requests) if (r.state == RequestState.ready) r]),
                 ('On loan', [for (final r in requests) if (r.state == RequestState.inProgress) r]),
               ];
@@ -193,7 +196,10 @@ class _RequestCard extends StatelessWidget {
             [r.studentName, r.srCode].nonNulls.join(' · '),
             style: AppFont.interSemiBold(fontSize: AppFontSize.base, color: colors.textSecondary),
           ),
-          Text(r.categoryName, style: AppFont.interRegular(fontSize: AppFontSize.sm, color: colors.textTertiary)),
+          Text(
+            [r.categoryName, if (r.slotStart case final start?) formatSlotTime(start)].join(' · '),
+            style: AppFont.interRegular(fontSize: AppFontSize.sm, color: colors.textTertiary),
+          ),
           const SizedBox(height: 10),
           for (final item in r.items)
             Padding(
