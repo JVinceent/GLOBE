@@ -14,6 +14,7 @@ import '../widgets/status_pill.dart';
 import 'inbox/queue_stepper.dart';
 import 'inventory/detail_row.dart';
 import 'request_detail/cancel_request.dart';
+import 'resource_request/submit_items.dart';
 
 /// View Request (B3 — was a stub): one of the student's requests with its
 /// live status, queue position and print settings, and Cancel while it is
@@ -136,7 +137,9 @@ class _Body extends StatelessWidget {
                     style: AppFont.interRegular(fontSize: AppFontSize.sm, color: colors.textTertiary),
                   ),
               ],
-              if (detail.state != RequestState.cancelled && detail.state != RequestState.rejected) ...[
+              if (detail.slotStart == null &&
+                  detail.state != RequestState.cancelled &&
+                  detail.state != RequestState.rejected) ...[
                 const SizedBox(height: 24),
                 QueueStepper(stages: stages),
               ],
@@ -158,10 +161,22 @@ class _Body extends StatelessWidget {
             ],
             for (final item in detail.items) (item.loan ? 'Borrowing' : 'Item', '${item.qty} × ${item.name}'),
             if (detail.isLoan) ('Return to', 'CICS Help Desk'),
+            if (detail.slotStart case final start?) ('Slot', formatSlotTime(start)),
             ('Submitted', submitted),
             if (detail.pickupLocation case final place?) ('Pick up at', place),
           ],
         ),
+        if (detail.canRequestAgain) ...[
+          SizedBox(height: AppSpacing.xl),
+          AppButton(
+            label: 'Request again',
+            onPressed: () => submitItemRequest(
+              context,
+              [for (final i in detail.items) ItemRequestLine(itemId: i.itemId ?? i.name, name: i.name, qty: i.qty)],
+              successMessage: 'Requested again — you’ll be notified once it’s ready.',
+            ),
+          ),
+        ],
         if (detail.canCancel) ...[
           SizedBox(height: AppSpacing.xl),
           AppButton(

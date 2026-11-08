@@ -4,11 +4,11 @@ import '../../state/toast_store.dart';
 /// Ports `invPerformAction()`'s message map (~line 3452 of INDEX.HTML)
 /// verbatim, via acicstance-app's `app/screens/ItemDetail.tsx`.
 ///
-/// Borrow and Request send a real request since B4 (Item Detail calls
-/// `submitItemRequest` and shows this copy on success). Everything else is
-/// still a prototype toast — reservations, queues and Notify Me arrive in
-/// B4 part 2; `access` / `receive` stay stubs (CLAUDE.md rule 1).
-String inventoryActionMessage(InventoryAction action, String name) {
+/// Since B4 Item Detail sends the real thing first and shows this copy on
+/// success: Borrow / Request (item request), Reserve* (slot), Join Queue /
+/// Notify Me (watch). `access` / `receive` stay stubs (CLAUDE.md rule 1);
+/// Request Support waits for the Academic Contest form.
+String inventoryActionMessage(InventoryAction action, String name, {String? slotTime}) {
   switch (action) {
     case InventoryAction.borrow:
       return 'Borrow request sent for $name — pick it up at the CICS help desk.';
@@ -17,7 +17,7 @@ String inventoryActionMessage(InventoryAction action, String name) {
     case InventoryAction.reserve:
       return "$name reserved — you'll get a reminder before your slot.";
     case InventoryAction.reservePrintingSlot:
-      return 'Printing slot reserved — see you at 2:30 PM.';
+      return 'Printing slot reserved — see you at ${slotTime ?? '2:30 PM'}.';
     case InventoryAction.reserveBindingSlot:
       return 'Binding slot reserved — bring your printed manuscript.';
     case InventoryAction.reserveTutoringSlot:
@@ -41,6 +41,18 @@ String inventoryActionMessage(InventoryAction action, String name) {
 /// Actions that send a real item request (B4).
 bool isItemRequestAction(InventoryAction action) =>
     action == InventoryAction.borrow || action == InventoryAction.request;
+
+/// Actions that book a slot (B4 part 2).
+bool isReserveAction(InventoryAction action) => const {
+      InventoryAction.reserve,
+      InventoryAction.reservePrintingSlot,
+      InventoryAction.reserveBindingSlot,
+      InventoryAction.reserveTutoringSlot,
+    }.contains(action);
+
+/// Actions that record a watch (B4 part 2; the notification comes in B7).
+bool isWatchAction(InventoryAction action) =>
+    action == InventoryAction.notifyMe || action == InventoryAction.joinQueue;
 
 /// Shows the prototype toast for [item]'s action — mirrors the source's
 /// `performAction()` (always type `'success'`).

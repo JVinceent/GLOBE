@@ -60,11 +60,16 @@ class SupabaseOfficerRepository implements OfficerRepository {
         .select(
           'id, ref_code, status, created_at, '
           'student:profiles!requests_user_id_fkey(full_name, sr_code), '
-          'category:inventory_categories(name), items:request_items(name, qty, is_loan)',
+          'category:inventory_categories(name), items:request_items(name, qty, is_loan), slot:slots(starts_at)',
         )
-        .neq('kind', 'printing')
+        // Print jobs have no category; item requests and reservations do.
         .not('category_id', 'is', null)
-        .inFilter('status', [RequestState.submitted.dbName, RequestState.ready.dbName, RequestState.inProgress.dbName])
+        .inFilter('status', [
+          RequestState.submitted.dbName,
+          RequestState.approved.dbName,
+          RequestState.ready.dbName,
+          RequestState.inProgress.dbName,
+        ])
         .order('created_at', ascending: true);
     return [
       for (final r in rows)
@@ -76,6 +81,9 @@ class SupabaseOfficerRepository implements OfficerRepository {
           categoryName: ((r['category'] as Map?)?['name'] as String?) ?? 'Items',
           state: RequestState.parse(r['status']),
           createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
+          slotStart: (r['slot'] as Map?)?['starts_at'] == null
+              ? null
+              : DateTime.parse((r['slot'] as Map)['starts_at'] as String).toLocal(),
           items: [
             for (final i in (r['items'] as List? ?? const []).cast<Map<String, dynamic>>())
               RequestItemLine(name: i['name'] as String, qty: i['qty'] as int, loan: i['is_loan'] == true),

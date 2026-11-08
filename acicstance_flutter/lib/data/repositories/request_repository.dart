@@ -43,6 +43,14 @@ abstract interface class RequestRepository {
   /// and reserves the stock (B4).
   Future<ItemReceipt> submitItems(List<ItemRequestLine> lines);
 
+  /// Books the earliest open slot (B4 part 2): Printing / Binding Slots by
+  /// [categoryId], a tutoring subject by [itemId] too.
+  Future<SlotReservation> reserveSlot({required String categoryId, String? itemId});
+
+  /// "Notify Me" / "Join Queue": remember the student wants this item. The
+  /// notification itself comes in B7.
+  Future<void> watchItem(String itemId);
+
   /// Cancels one of the student's requests (only before work starts).
   Future<void> cancel(String requestId);
 

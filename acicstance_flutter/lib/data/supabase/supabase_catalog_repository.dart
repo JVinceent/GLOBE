@@ -88,21 +88,33 @@ class SupabaseCatalogRepository implements CatalogRepository {
     var catQuery = _client.from('inventory_categories').select();
     var itemQuery = _client.from('inventory_items_display').select();
     var linkQuery = _client.from('inventory_links').select();
+    var slotQuery = _client.from('slot_availability').select();
     if (onlyId != null) {
       catQuery = catQuery.eq('id', onlyId);
       itemQuery = itemQuery.eq('category_id', onlyId);
       linkQuery = linkQuery.eq('category_id', onlyId);
+      slotQuery = slotQuery.eq('category_id', onlyId);
     }
-    final (cats, items, links) = await (
+    final (cats, items, links, slots) = await (
       catQuery.order('sort', ascending: true),
       itemQuery.order('sort', ascending: true),
       linkQuery.order('sort', ascending: true),
+      slotQuery,
     ).wait;
+
+    // Slot categories (B4 part 2): availability comes from real slots, not
+    // the seeded sample copy. No slots yet = FULL.
+    final slotRows = [for (final s in slots) _SlotRow.from(s)];
+    _SlotRow slotsFor(String categoryId, {String? itemId, bool wholeCategory = false}) => _SlotRow.sum([
+      for (final s in slotRows)
+        if (s.categoryId == categoryId && (wholeCategory || s.itemId == itemId)) s,
+    ]);
 
     List<InventoryItem>? itemsFor(String categoryId, String group) {
       final list = [
         for (final r in items)
-          if (r['category_id'] == categoryId && r['item_group'] == group) _item(r),
+          if (r['category_id'] == categoryId && r['item_group'] == group)
+            group == 'slot' ? _slotItem(_item(r), slotsFor(categoryId, itemId: r['id'] as String)) : _item(r),
       ];
       return list.isEmpty ? null : list;
     }
@@ -113,7 +125,9 @@ class SupabaseCatalogRepository implements CatalogRepository {
           id: c['id'] as String,
           name: c['name'] as String,
           icon: c['icon'] as String,
-          status: _status(c['status_label'], c['status_type']),
+          status: c['kind'] == 'slots'
+              ? slotsFor(c['id'] as String, wholeCategory: true).categoryStatus
+              : _status(c['status_label'], c['status_type']),
           kind: _enum(InventoryKind.values, c['kind']),
           blurb: c['blurb'] as String,
           donated: c['donated'] as bool,
@@ -124,8 +138,10 @@ class SupabaseCatalogRepository implements CatalogRepository {
               ? null
               : InventorySummary(
                   title: c['summary_title'] as String,
-                  status: _status(c['summary_status_label'], c['summary_status_type']),
-                  sub: (c['summary_sub'] as String?) ?? '',
+                  status: c['kind'] == 'slots'
+                      ? slotsFor(c['id'] as String, wholeCategory: true).summaryStatus
+                      : _status(c['summary_status_label'], c['summary_status_type']),
+                  sub: _summarySub(c, slotsFor(c['id'] as String, wholeCategory: true)),
                   action: _enum(InventoryAction.values, c['summary_action']),
                   info: (c['summary_info'] as String?) ?? '',
                 ),
@@ -144,6 +160,29 @@ class SupabaseCatalogRepository implements CatalogRepository {
         ),
     ];
   }
+
+  /// "Next opening: 2:30 PM" when the seeded copy is that line; other subs
+  /// (binding materials, tutoring hint) stay.
+  static String _summarySub(Map<String, dynamic> c, _SlotRow slots) {
+    final sub = (c['summary_sub'] as String?) ?? '';
+    if (c['kind'] != 'slots' || !sub.startsWith('Next opening')) return sub;
+    final next = slots.nextOpen;
+    return next == null ? 'No openings right now' : 'Next opening: ${formatSlotTime(next)}';
+  }
+
+  /// A tutoring subject with its real places: Reserve while open, else Join Queue.
+  static InventoryItem _slotItem(InventoryItem i, _SlotRow s) => InventoryItem(
+        id: i.id,
+        name: i.name,
+        sub: i.sub,
+        status: s.open > 0
+            ? StatusPillData(label: '${s.open} SLOT${s.open == 1 ? '' : 'S'} LEFT', type: StatusType.positive)
+            : const StatusPillData(label: 'FULL', type: StatusType.unavailable),
+        next: s.open > 0 ? null : i.next,
+        queue: i.queue,
+        action: s.open > 0 ? InventoryAction.reserve : InventoryAction.joinQueue,
+        info: s.open > 0 ? 'One-on-one or small group session with a volunteer tutor.' : i.info,
+      );
 
   static InventoryItem _item(Map<String, dynamic> r) => InventoryItem(
         id: r['id'] as String,
@@ -180,6 +219,8 @@ class SupabaseCatalogRepository implements CatalogRepository {
             .onPostgresChanges(event: sb.PostgresChangeEvent.all, schema: 'public', table: 'inventory_items', callback: emit)
             .onPostgresChanges(
                 event: sb.PostgresChangeEvent.all, schema: 'public', table: 'inventory_categories', callback: emit)
+            // Slot availability shows on the same screens (B4 part 2).
+            .onPostgresChanges(event: sb.PostgresChangeEvent.all, schema: 'public', table: 'slots', callback: emit)
             .subscribe();
       },
       onCancel: () {
@@ -256,4 +297,37 @@ class SupabaseCatalogRepository implements CatalogRepository {
         addedLabel: r['is_loan'] == true ? '✓ Borrowed' : '✓ Received',
       ),
   ];
+}
+
+/// One `slot_availability` row, or several summed.
+class _SlotRow {
+  const _SlotRow({this.categoryId = '', this.itemId, this.open = 0, this.nextOpen});
+
+  factory _SlotRow.from(Map<String, dynamic> r) => _SlotRow(
+        categoryId: r['category_id'] as String,
+        itemId: r['item_id'] as String?,
+        open: (r['open_places'] as int?) ?? 0,
+        nextOpen: r['next_open'] == null ? null : DateTime.parse(r['next_open'] as String).toLocal(),
+      );
+
+  factory _SlotRow.sum(List<_SlotRow> rows) {
+    DateTime? next;
+    for (final r in rows) {
+      if (r.nextOpen != null && (next == null || r.nextOpen!.isBefore(next))) next = r.nextOpen;
+    }
+    return _SlotRow(open: rows.fold(0, (a, r) => a + r.open), nextOpen: next);
+  }
+
+  final String categoryId;
+  final String? itemId;
+  final int open;
+  final DateTime? nextOpen;
+
+  StatusPillData get categoryStatus => open > 0
+      ? StatusPillData(label: 'SLOTS AVAILABLE — $open LEFT', type: StatusType.positive)
+      : const StatusPillData(label: 'FULL', type: StatusType.unavailable);
+
+  StatusPillData get summaryStatus => open > 0
+      ? StatusPillData(label: '$open SLOT${open == 1 ? '' : 'S'} AVAILABLE', type: StatusType.positive)
+      : const StatusPillData(label: 'FULL', type: StatusType.unavailable);
 }

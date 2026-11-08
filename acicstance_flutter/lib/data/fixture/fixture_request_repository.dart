@@ -122,6 +122,17 @@ class FixtureRequestRepository implements RequestRepository {
   }
 
   @override
+  Future<SlotReservation> reserveSlot({required String categoryId, String? itemId}) async {
+    final now = DateTime.now();
+    final ref = 'TXN-0${_nextRef++}';
+    // The prototype's "Next opening: 2:30 PM".
+    return SlotReservation(requestId: ref, refCode: ref, startsAt: DateTime(now.year, now.month, now.day, 14, 30));
+  }
+
+  @override
+  Future<void> watchItem(String itemId) async {}
+
+  @override
   Future<void> cancel(String requestId) async {
     if (requestId != _activeDetail.id || _cancelled.contains(requestId)) {
       throw const RequestException(RequestFailure.notCancellable);

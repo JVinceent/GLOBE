@@ -25,7 +25,7 @@ class SupabaseRequestRepository implements RequestRepository {
       'id, ref_code, kind, status, queue_day, queue_number, pickup_location, created_at, ready_at, completed_at, '
       'queue_ahead, queue_now_serving, service:services(name), category:inventory_categories(name), '
       'print:print_jobs(file_name, paper, color, quality, arrangement, page_range, copies, total_price), '
-      'items:request_items(name, qty, is_loan), '
+      'items:request_items(item_id, name, qty, is_loan), slot:slots(starts_at), '
       'points:points_ledger(delta)';
 
   String? get _uid => _client.auth.currentUser?.id;
@@ -166,8 +166,12 @@ class SupabaseRequestRepository implements RequestRepository {
       pickupLocation: r['pickup_location'] as String?,
       print: _print(r),
       items: _items(r),
+      slotStart: _slotStart(r),
     );
   }
+
+  static DateTime? _slotStart(Map<String, dynamic> r) =>
+      (r['slot'] as Map?)?['starts_at'] == null ? null : _time((r['slot'] as Map)['starts_at']);
 
   @override
   Future<PrintReceipt> submitPrint(PrintSubmission s) => guardRequest(() async {
@@ -225,6 +229,25 @@ class SupabaseRequestRepository implements RequestRepository {
       }
       rethrow;
     }
+  }
+
+  @override
+  Future<SlotReservation> reserveSlot({required String categoryId, String? itemId}) async {
+    if (_uid == null) throw const RequestException(RequestFailure.notSignedIn);
+    final res = await guardRequest(
+      () => _client.rpc<Map<String, dynamic>>('reserve_slot', params: {'p_category_id': categoryId, 'p_item_id': itemId}),
+    );
+    return SlotReservation(
+      requestId: res['request_id'] as String,
+      refCode: res['ref_code'] as String,
+      startsAt: _time(res['starts_at']),
+    );
+  }
+
+  @override
+  Future<void> watchItem(String itemId) async {
+    if (_uid == null) throw const RequestException(RequestFailure.notSignedIn);
+    await guardRequest(() => _client.rpc<void>('watch_item', params: {'p_item_id': itemId}));
   }
 
   @override
@@ -286,7 +309,12 @@ class SupabaseRequestRepository implements RequestRepository {
 
   static List<RequestItemLine> _items(Map<String, dynamic> r) => [
     for (final i in (r['items'] as List? ?? const []).cast<Map<String, dynamic>>())
-      RequestItemLine(name: i['name'] as String, qty: i['qty'] as int, loan: i['is_loan'] == true),
+      RequestItemLine(
+        itemId: i['item_id'] as String?,
+        name: i['name'] as String,
+        qty: i['qty'] as int,
+        loan: i['is_loan'] == true,
+      ),
   ];
 
   static bool _isLoan(Map<String, dynamic> r) => _items(r).any((i) => i.loan);

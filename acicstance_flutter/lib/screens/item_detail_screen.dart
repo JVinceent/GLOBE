@@ -11,6 +11,8 @@ import 'inventory/actions.dart';
 import 'inventory/detail_row.dart';
 import 'inventory/icons.dart' show InfoIcon;
 import 'inventory/proto_note.dart';
+import '../data/repositories/request_repository.dart';
+import '../state/auth_store.dart';
 import 'resource_request/submit_items.dart';
 
 /// Phase 10 — Inventory Item Detail.
@@ -38,7 +40,11 @@ class ItemDetailScreen extends StatefulWidget {
     required this.item,
     required this.isService,
     required this.onBack,
+    this.categoryId,
   });
+
+  /// The owning category — Reserve needs it (B4 part 2).
+  final String? categoryId;
 
   final InventoryItem item;
 
@@ -57,17 +63,52 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   InventoryItem get item => widget.item;
 
   Future<void> _act() async {
-    if (!isItemRequestAction(item.action)) {
+    final action = item.action;
+    if (isItemRequestAction(action)) {
+      setState(() => _busy = true);
+      await submitItemRequest(
+        context,
+        [ItemRequestLine(itemId: item.id ?? item.name, name: item.name, qty: 1)],
+        successMessage: inventoryActionMessage(action, item.name),
+      );
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
+    final categoryId = widget.categoryId;
+    final reserve = isReserveAction(action) && categoryId != null;
+    if (!reserve && !isWatchAction(action)) {
       performInventoryAction(context.read<ToastStore>(), item);
       return;
     }
+    final toast = context.read<ToastStore>();
+    // Guests browse only (BACKEND.md D3).
+    if (context.read<AuthStore>().currentUser?.guest ?? false) {
+      toast.show('Sign in with your student account to do this.', ToastType.error);
+      return;
+    }
+    final repo = context.read<RequestRepository>();
     setState(() => _busy = true);
-    await submitItemRequest(
-      context,
-      [ItemRequestLine(itemId: item.id ?? item.name, name: item.name, qty: 1)],
-      successMessage: inventoryActionMessage(item.action, item.name),
-    );
-    if (mounted) setState(() => _busy = false);
+    try {
+      String? slotTime;
+      if (reserve) {
+        // A tutoring subject books its own slots; the summary books the category's.
+        final r = await repo.reserveSlot(
+          categoryId: categoryId,
+          itemId: action == InventoryAction.reserve ? item.id : null,
+        );
+        slotTime = formatSlotTime(r.startsAt);
+      } else {
+        await repo.watchItem(item.id ?? item.name);
+      }
+      toast.show(inventoryActionMessage(action, item.name, slotTime: slotTime), ToastType.success);
+    } on RequestException catch (e) {
+      toast.show(e.message, ToastType.error);
+      if (e.failure == RequestFailure.unknown) {
+        FlutterError.reportError(FlutterErrorDetails(exception: e, library: 'inventory'));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
