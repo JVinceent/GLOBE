@@ -76,6 +76,7 @@ class SupabaseAuthRepository implements AuthRepository {
           'section': input.section.trim(),
           'program': input.program,
           if (input.referral != null && input.referral!.trim().isNotEmpty) 'referral_code': input.referral!.trim(),
+          if (input.privacyConsentVersion != null) 'privacy_consent_version': input.privacyConsentVersion,
         },
       );
       final authUser = res.user;
@@ -148,6 +149,7 @@ class SupabaseAuthRepository implements AuthRepository {
       // The sign-up trigger's error reaches the client as-is
       // (verified against the local stack: code P0001).
       if (msg.contains('email_domain_not_allowed')) return AuthFailure.emailDomainNotAllowed;
+      if (msg.contains('privacy_consent_required')) return AuthFailure.consentRequired;
     }
     return AuthFailure.unknown;
   }

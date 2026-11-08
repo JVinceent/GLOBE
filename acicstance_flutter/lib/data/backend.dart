@@ -4,13 +4,16 @@ import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import 'fixture/fixture_auth_repository.dart';
 import 'fixture/fixture_catalog_repository.dart';
+import 'fixture/fixture_config_repository.dart';
 import 'fixture/fixture_points_repository.dart';
 import 'fixture/fixture_request_repository.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/catalog_repository.dart';
+import 'repositories/config_repository.dart';
 import 'repositories/points_repository.dart';
 import 'repositories/request_repository.dart';
 import 'supabase/supabase_auth_repository.dart';
+import 'supabase/supabase_config_repository.dart';
 
 /// Which data source the app runs against, chosen at build time:
 ///
@@ -34,9 +37,16 @@ enum BackendKind {
 /// Every repository the app uses, as one bundle — so `main.dart` and the
 /// test harness provide them in exactly one place each.
 class Repositories {
-  const Repositories({required this.auth, required this.catalog, required this.points, required this.requests});
+  const Repositories({
+    required this.auth,
+    required this.config,
+    required this.catalog,
+    required this.points,
+    required this.requests,
+  });
 
   final AuthRepository auth;
+  final ConfigRepository config;
   final CatalogRepository catalog;
   final PointsRepository points;
   final RequestRepository requests;
@@ -44,6 +54,7 @@ class Repositories {
   /// Local fixtures — no network.
   factory Repositories.fixture() => Repositories(
     auth: FixtureAuthRepository(),
+    config: const FixtureConfigRepository(),
     catalog: const FixtureCatalogRepository(),
     points: const FixturePointsRepository(),
     requests: const FixtureRequestRepository(),
@@ -53,7 +64,7 @@ class Repositories {
   /// this initializes the client (which restores any persisted session), so
   /// call it once in `main()` before `runApp`.
   ///
-  /// B1: only auth is live on Supabase; catalog/points/requests stay on
+  /// B1: only auth and app config are live on Supabase; catalog/points/requests stay on
   /// fixtures until their phases (B2/B6/B3–B4) — see BACKEND.md.
   static Future<Repositories> initialize() async {
     switch (BackendKind.fromEnvironment()) {
@@ -71,6 +82,7 @@ class Repositories {
         await Supabase.initialize(url: url, publishableKey: key);
         return Repositories(
           auth: SupabaseAuthRepository(Supabase.instance.client),
+          config: SupabaseConfigRepository(Supabase.instance.client),
           catalog: const FixtureCatalogRepository(),
           points: const FixturePointsRepository(),
           requests: const FixtureRequestRepository(),
@@ -82,6 +94,7 @@ class Repositories {
   /// `context.read<CatalogRepository>()`.
   List<SingleChildWidget> get providers => [
     Provider<AuthRepository>.value(value: auth),
+    Provider<ConfigRepository>.value(value: config),
     Provider<CatalogRepository>.value(value: catalog),
     Provider<PointsRepository>.value(value: points),
     Provider<RequestRepository>.value(value: requests),

@@ -9,6 +9,7 @@ class SignupInput {
     required this.program,
     required this.password,
     this.referral,
+    this.privacyConsentVersion,
   });
 
   final String name;
@@ -17,6 +18,10 @@ class SignupInput {
   final String program;
   final String password;
   final String? referral;
+
+  /// Privacy Notice version the student agreed to (required by the server
+  /// for SR Code sign-ups).
+  final String? privacyConsentVersion;
 }
 
 /// Why an auth call failed — each maps to one toast in the UI.
@@ -39,6 +44,9 @@ enum AuthFailure {
   /// Account exists but the school-email confirmation link hasn't been
   /// opened yet (also returned right after sign-up when confirmation is on).
   emailNotConfirmed,
+
+  /// Sign-up without agreeing to the Privacy Notice.
+  consentRequired,
 
   /// Couldn't reach the server.
   network,

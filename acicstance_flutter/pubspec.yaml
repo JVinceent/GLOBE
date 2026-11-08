@@ -53,6 +53,9 @@ dependencies:
   # upload/backend involved (Migration.md Phase 11).
   file_picker: ^10.3.4
   supabase_flutter: ^2.18.3
+  package_info_plus: ^9.0.1
+  url_launcher: ^6.3.3
+  sentry_flutter: ^10.3.0
 
 dev_dependencies:
   flutter_test:

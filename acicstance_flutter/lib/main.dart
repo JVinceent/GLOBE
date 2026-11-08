@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'data/backend.dart';
+import 'observability.dart';
 import 'router/app_router.dart';
 import 'state/auth_store.dart';
 import 'state/notifications_store.dart';
@@ -9,16 +10,20 @@ import 'state/theme_store.dart';
 import 'state/toast_store.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_toast.dart';
+import 'widgets/update_gate.dart';
 
 /// Bootstrap, mirroring acicstance-app's `App.tsx`: install the theme/auth/
 /// toast stores at the root (RN equivalent: Zustand stores, module-level
 /// singletons implicitly available everywhere) and hand the router a
 /// rebuilding [AppTheme] whenever theme mode changes.
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // Picks fixture vs Supabase from --dart-define (see data/backend.dart).
-  final repositories = await Repositories.initialize();
-  runApp(AcicstanceApp(repositories: repositories));
+  // Sentry wraps everything when SENTRY_DSN is set (see observability.dart).
+  await runWithErrorReporting(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    // Picks fixture vs Supabase from --dart-define (see data/backend.dart).
+    final repositories = await Repositories.initialize();
+    runApp(AcicstanceApp(repositories: repositories));
+  });
 }
 
 class AcicstanceApp extends StatefulWidget {
@@ -74,11 +79,13 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
               // Mounts AppToast once, above every route — the Flutter
               // equivalent of RN mounting <Toast /> as a NavigationContainer
               // sibling (app_toast.dart doc comment / App.tsx).
-              builder: (context, child) => Stack(
-                children: [
-                  ?child,
-                  const AppToast(),
-                ],
+              builder: (context, child) => UpdateGate(
+                child: Stack(
+                  children: [
+                    ?child,
+                    const AppToast(),
+                  ],
+                ),
               ),
             ),
           );
