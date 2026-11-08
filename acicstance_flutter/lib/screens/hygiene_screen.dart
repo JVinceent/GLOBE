@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/load_builder.dart';
@@ -13,6 +12,7 @@ import 'home/icons.dart';
 import 'hygiene/cart_screen.dart';
 import 'hygiene/item_row.dart';
 import 'resource_request/resource_request_controller.dart';
+import 'resource_request/submit_items.dart';
 import 'school_supplies/selected_items_bar.dart';
 
 /// Phase 13 — Hygiene Essentials Granting.
@@ -41,6 +41,9 @@ class _HygieneScreenState extends State<HygieneScreen> {
   /// after something is selected, which implies the list has loaded.
   List<ResourceItem> _items = const [];
 
+  /// Stock moves live (B4): the list reloads quietly when it changes.
+  late final Stream<void> _stockChanges = context.read<CatalogRepository>().inventoryChanges();
+
   @override
   void initState() {
     super.initState();
@@ -64,13 +67,15 @@ class _HygieneScreenState extends State<HygieneScreen> {
     }
   }
 
-  void _handleContinue() {
+  Future<bool> _handleContinue() async {
     final n = _controller.addedNames.length;
-    context.read<ToastStore>().show(
-          'Request sent for $n item type${n == 1 ? '' : 's'} — pick up at the CICS help desk.',
-          ToastType.success,
-        );
-    _controller.reset();
+    final sent = await submitItemRequest(
+      context,
+      _controller.linesFor(_items),
+      successMessage: 'Request sent for $n item type${n == 1 ? '' : 's'} — pick up at the CICS help desk.',
+    );
+    if (sent) _controller.reset();
+    return sent;
   }
 
   void _setAdded(String name, bool value) {
@@ -138,6 +143,7 @@ class _HygieneScreenState extends State<HygieneScreen> {
                             const SizedBox(height: 8),
                             LoadBuilder<List<ResourceItem>>(
                               load: context.read<CatalogRepository>().hygieneItems,
+                              reloadOn: _stockChanges,
                               builder: (context, items) {
                                 _items = items;
                                 final query = _searchController.text.trim().toLowerCase();

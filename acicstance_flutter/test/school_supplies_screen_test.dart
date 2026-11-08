@@ -36,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SCHOOL ESSENTIALS'), findsOneWidget);
-    expect(find.text('Calculator'), findsOneWidget);
+    expect(find.text('Scientific Calculator'), findsOneWidget);
     expect(find.text('Ballpen'), findsNothing);
   });
 
@@ -95,7 +95,7 @@ void main() {
     await pumpScreen(tester);
     await tester.tap(find.text('School Essentials Borrowing'));
     await tester.pumpAndSettle();
-    await selectItem(tester, 'Calculator');
+    await selectItem(tester, 'Scientific Calculator');
 
     await submitCart(tester, 'Request to Borrow');
 

@@ -2,12 +2,13 @@ import '../../models/models.dart';
 import '../../state/toast_store.dart';
 
 /// Ports `invPerformAction()`'s message map (~line 3452 of INDEX.HTML)
-/// verbatim, via acicstance-app's `app/screens/ItemDetail.tsx`. Every
-/// current action still just shows a prototype toast, never a real
-/// transaction, queue, reservation, or notification — Migration.md's
-/// critical distinction for the generic `access` stub applies to every
-/// entry here, not just that one: none of these destinations exist yet.
-String _actionMessage(InventoryAction action, String name) {
+/// verbatim, via acicstance-app's `app/screens/ItemDetail.tsx`.
+///
+/// Borrow and Request send a real request since B4 (Item Detail calls
+/// `submitItemRequest` and shows this copy on success). Everything else is
+/// still a prototype toast — reservations, queues and Notify Me arrive in
+/// B4 part 2; `access` / `receive` stay stubs (CLAUDE.md rule 1).
+String inventoryActionMessage(InventoryAction action, String name) {
   switch (action) {
     case InventoryAction.borrow:
       return 'Borrow request sent for $name — pick it up at the CICS help desk.';
@@ -37,8 +38,12 @@ String _actionMessage(InventoryAction action, String name) {
   }
 }
 
+/// Actions that send a real item request (B4).
+bool isItemRequestAction(InventoryAction action) =>
+    action == InventoryAction.borrow || action == InventoryAction.request;
+
 /// Shows the prototype toast for [item]'s action — mirrors the source's
 /// `performAction()` (always type `'success'`).
 void performInventoryAction(ToastStore toastStore, InventoryItem item) {
-  toastStore.show(_actionMessage(item.action, item.name), ToastType.success);
+  toastStore.show(inventoryActionMessage(item.action, item.name), ToastType.success);
 }

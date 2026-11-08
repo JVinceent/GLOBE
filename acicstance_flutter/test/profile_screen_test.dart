@@ -26,6 +26,7 @@ void main() {
     ThemeStore? themeStore,
     VoidCallback? onLoggedOut,
     VoidCallback? onOpenPrintQueue,
+    VoidCallback? onOpenItemRequests,
     bool withToast = false,
   }) async {
     final auth = authStore ?? AuthStore(FixtureAuthRepository());
@@ -53,6 +54,7 @@ void main() {
               onGoToFeedback: () {},
               onLoggedOut: onLoggedOut ?? () {},
               onOpenPrintQueue: onOpenPrintQueue ?? () {},
+              onOpenItemRequests: onOpenItemRequests,
             ),
           ),
         ),
@@ -147,6 +149,19 @@ void main() {
 
     await tester.ensureVisible(find.text('Print queue'));
     await tester.tap(find.text('Print queue'));
+    expect(opened, 1);
+  });
+
+  testWidgets('officers get an Item requests entry that opens the item desk (B4)', (tester) async {
+    var opened = 0;
+    final officer = AuthStore(
+      FixtureAuthRepository(sessionUser: const User(name: 'Olive Officer', sr: '20-00001', role: UserRole.officer)),
+    );
+    await officer.restore();
+    await pumpProfile(tester, authStore: officer, onOpenPrintQueue: () {}, onOpenItemRequests: () => opened++);
+
+    await tester.ensureVisible(find.text('Item requests'));
+    await tester.tap(find.text('Item requests'));
     expect(opened, 1);
   });
 }

@@ -7,7 +7,8 @@ import '../../models/models.dart';
 import '../repositories/request_repository.dart';
 import 'supabase_errors.dart';
 
-/// [RequestRepository] over `requests` + `print_jobs` (migration 0005).
+/// [RequestRepository] over `requests` + `print_jobs` (migration 0005) and
+/// `request_items` (0006).
 ///
 /// Every list is a filter over the student's own rows (§3.3). The filter on
 /// `user_id` is explicit: officers can read everyone's requests (RLS), but
@@ -19,18 +20,24 @@ class SupabaseRequestRepository implements RequestRepository {
 
   /// `queue_ahead` / `queue_now_serving` are computed columns (SQL functions
   /// over a `requests` row); `print_jobs` is one-to-one so it embeds as an
-  /// object, `points_ledger` as a list.
+  /// object, `points_ledger` and `request_items` as lists.
   static const _columns =
-      'id, ref_code, status, queue_day, queue_number, pickup_location, created_at, ready_at, completed_at, '
-      'queue_ahead, queue_now_serving, service:services(name), '
+      'id, ref_code, kind, status, queue_day, queue_number, pickup_location, created_at, ready_at, completed_at, '
+      'queue_ahead, queue_now_serving, service:services(name), category:inventory_categories(name), '
       'print:print_jobs(file_name, paper, color, quality, arrangement, page_range, copies, total_price), '
+      'items:request_items(name, qty, is_loan), '
       'points:points_ledger(delta)';
 
   String? get _uid => _client.auth.currentUser?.id;
 
   /// The signed-in student's requests in [states], newest first. Signed-out
   /// (or guest) callers simply have none.
-  Future<List<Map<String, dynamic>>> _mine(List<RequestState> states, {bool? rated, int limit = 50}) async {
+  Future<List<Map<String, dynamic>>> _mine(
+    List<RequestState> states, {
+    bool? rated,
+    String? kind,
+    int limit = 50,
+  }) async {
     final uid = _uid;
     if (uid == null) return const [];
     return guardRequest(() async {
@@ -40,32 +47,37 @@ class SupabaseRequestRepository implements RequestRepository {
           .eq('user_id', uid)
           .inFilter('status', [for (final s in states) s.dbName]);
       if (rated != null) query = query.eq('rated', rated);
+      if (kind != null) query = query.eq('kind', kind);
       return await query.order('created_at', ascending: false).limit(limit);
     });
   }
 
   static const _open = [RequestState.queued, RequestState.inProgress];
 
+  /// The Active Request card is a print job (it shows a queue ticket).
   @override
   Future<QueueTicket?> activeTicket() async {
-    final rows = await _mine(_open, limit: 1);
+    final rows = await _mine(_open, kind: 'printing', limit: 1);
     return rows.isEmpty ? null : _ticket(rows.first);
   }
 
   @override
   Future<List<InProgressItem>> inProgress() async {
     final rows = await _mine(_open);
+    // The newest open print job is the Active Request card; the rest — and
+    // borrowed items on loan — list here.
+    final activeId = rows.where((r) => r['kind'] == 'printing').firstOrNull?['id'];
     return [
-      // The newest open request is the Active Request card; the rest list here.
-      for (final r in rows.skip(1))
-        InProgressItem(
-          id: r['ref_code'] as String,
-          serviceName: _serviceName(r),
-          date: _longDate(_time(r['created_at'])),
-          detailLine: _print(r)?.summary ?? 'Processing request',
-          aheadCount: (r['queue_ahead'] as int?) ?? 0,
-          stages: printStages(RequestState.parse(r['status'])),
-        ),
+      for (final r in rows)
+        if (r['id'] != activeId)
+          InProgressItem(
+            id: r['ref_code'] as String,
+            serviceName: _serviceName(r),
+            date: _longDate(_time(r['created_at'])),
+            detailLine: _print(r)?.summary ?? _itemsSummary(r) ?? 'Processing request',
+            aheadCount: (r['queue_ahead'] as int?) ?? 0,
+            stages: _stages(r),
+          ),
     ];
   }
 
@@ -129,7 +141,7 @@ class SupabaseRequestRepository implements RequestRepository {
           status: RequestState.parse(r['status']) == RequestState.completed
               ? RequestStatus.completed
               : RequestStatus.cancelled,
-          label: RequestState.parse(r['status']).label,
+          label: RequestState.parse(r['status']).labelFor(loan: _isLoan(r)),
         ),
     ];
   }
@@ -153,6 +165,7 @@ class SupabaseRequestRepository implements RequestRepository {
       nowServing: _ticketNumber(r, 'queue_now_serving'),
       pickupLocation: r['pickup_location'] as String?,
       print: _print(r),
+      items: _items(r),
     );
   }
 
@@ -192,6 +205,27 @@ class SupabaseRequestRepository implements RequestRepository {
       total: (res['total'] as num).toDouble(),
     );
   });
+
+  @override
+  Future<ItemReceipt> submitItems(List<ItemRequestLine> lines) async {
+    if (_uid == null) throw const RequestException(RequestFailure.notSignedIn);
+    try {
+      final res = await guardRequest(
+        () => _client.rpc<Map<String, dynamic>>('create_request', params: {
+          'p_items': [
+            for (final l in lines) {'item_id': l.itemId, 'qty': l.qty},
+          ],
+        }),
+      );
+      return ItemReceipt(requestId: res['request_id'] as String, refCode: res['ref_code'] as String);
+    } on RequestException catch (e) {
+      // Same server error as printing's, different copy.
+      if (e.failure == RequestFailure.tooManyOpenRequests) {
+        throw RequestException(RequestFailure.tooManyOpenItemRequests, e.detail);
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<void> cancel(String requestId) =>
@@ -245,7 +279,30 @@ class SupabaseRequestRepository implements RequestRepository {
     );
   }
 
-  static String _serviceName(Map<String, dynamic> r) => ((r['service'] as Map?)?['name'] as String?) ?? 'Request';
+  /// The inventory category says more than the service ("School Essentials
+  /// Borrowing" vs "School Supplies"); WiFi / SIM / Donation have no service.
+  static String _serviceName(Map<String, dynamic> r) =>
+      ((r['category'] as Map?)?['name'] as String?) ?? ((r['service'] as Map?)?['name'] as String?) ?? 'Request';
+
+  static List<RequestItemLine> _items(Map<String, dynamic> r) => [
+    for (final i in (r['items'] as List? ?? const []).cast<Map<String, dynamic>>())
+      RequestItemLine(name: i['name'] as String, qty: i['qty'] as int, loan: i['is_loan'] == true),
+  ];
+
+  static bool _isLoan(Map<String, dynamic> r) => _items(r).any((i) => i.loan);
+
+  /// "2 × Notebook, 1 × Ballpen", or null for a print job.
+  static String? _itemsSummary(Map<String, dynamic> r) {
+    final items = _items(r);
+    if (items.isEmpty) return null;
+    final list = items.map((i) => i.label).join(', ');
+    return RequestState.parse(r['status']) == RequestState.inProgress && _isLoan(r) ? 'On loan · $list' : list;
+  }
+
+  static List<QueueStage> _stages(Map<String, dynamic> r) {
+    final state = RequestState.parse(r['status']);
+    return r['kind'] == 'printing' ? printStages(state) : itemStages(state, loan: _isLoan(r));
+  }
 
   static String? _ticketNumber(Map<String, dynamic> r, String column) {
     final n = r[column] as int?;

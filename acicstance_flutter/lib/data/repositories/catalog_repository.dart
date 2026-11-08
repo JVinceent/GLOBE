@@ -37,14 +37,15 @@ abstract interface class CatalogRepository {
   /// Free Printing's selectable options and their prices.
   Future<PrintOptions> printOptions();
 
-  /// School Supplies items for one mode (granting or borrowing).
-  /// (Still fixture-backed in Supabase mode until B4 reconciles these lists
-  /// with inventory — the prototype keeps two inconsistent copies.)
+  /// School Supplies items for one mode (granting or borrowing). Since B4
+  /// these are the inventory's own rows (`supplies-granting` / `borrowing`),
+  /// so stock is the same number everywhere; [inventoryChanges] fires when
+  /// it moves.
   Future<List<SchoolSupplyItem>> schoolSupplies(SchoolSuppliesMode mode);
 
-  /// Hygiene Essentials items.
+  /// Hygiene Essentials items (inventory `hygiene-granting`).
   Future<List<ResourceItem>> hygieneItems();
 
-  /// Reviewer Hub items.
+  /// Reviewer Hub items (inventory `reviewer` rows on the request list).
   Future<List<ResourceItem>> reviewerItems();
 }

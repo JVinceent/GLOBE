@@ -31,6 +31,7 @@ import '../screens/services_directory_screen.dart';
 import '../screens/splash_screen.dart';
 import '../state/auth_store.dart';
 import '../state/toast_store.dart';
+import '../screens/officer_item_requests_screen.dart';
 import '../screens/officer_print_queue_screen.dart';
 import '../screens/request_detail_screen.dart';
 import '../widgets/bottom_tab_bar.dart';
@@ -100,6 +101,7 @@ class AppRoutes {
   static const requestDetail = '/request/:requestId'; // View Request
   static String requestDetailFor(String id) => '/request/${Uri.encodeComponent(id)}';
   static const officerPrintQueue = '/officer/print-queue'; // officers only
+  static const officerItemRequests = '/officer/item-requests'; // officers only (B4)
 }
 
 /// `fromHome` mirrors the source's fixed-`true` param the RN app documents
@@ -196,6 +198,7 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
                   onGoToInbox: () => _goToTab(context, AppRoutes.inbox),
                   onGoToFeedback: () => context.push(AppRoutes.feedback),
                   onOpenPrintQueue: () => context.push(AppRoutes.officerPrintQueue),
+                  onOpenItemRequests: () => context.push(AppRoutes.officerItemRequests),
                   // context.go (not push) mirrors the source's
                   // navigation.replace('Auth') — logging out is a one-way
                   // hand-off, no back-swipe into the authenticated shell.
@@ -418,6 +421,13 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
         redirect: (context, state) =>
             (context.read<AuthStore>().currentUser?.isOfficer ?? false) ? null : AppRoutes.profile,
         builder: (context, state) => OfficerPrintQueueScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerItemRequests,
+        redirect: (context, state) =>
+            (context.read<AuthStore>().currentUser?.isOfficer ?? false) ? null : AppRoutes.profile,
+        builder: (context, state) => OfficerItemRequestsScreen(onBack: () => Navigator.of(context).pop()),
       ),
     ],
   );

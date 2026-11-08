@@ -40,6 +40,7 @@ class ProfileScreen extends StatelessWidget {
     required this.onGoToFeedback,
     required this.onLoggedOut,
     this.onOpenPrintQueue,
+    this.onOpenItemRequests,
   });
 
   final VoidCallback onGoToRewards;
@@ -52,6 +53,9 @@ class ProfileScreen extends StatelessWidget {
 
   /// Officers only: the print desk (B3). The row is hidden for everyone else.
   final VoidCallback? onOpenPrintQueue;
+
+  /// Officers only: the item desk (B4).
+  final VoidCallback? onOpenItemRequests;
 
   @override
   Widget build(BuildContext context) {
@@ -136,12 +140,24 @@ class ProfileScreen extends StatelessWidget {
               child: AppCard(
                 margin: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(bottom: 20),
                 padding: EdgeInsets.zero,
-                child: ProfileRow(
-                  icon: Icon(Icons.print_outlined, size: 20, color: colors.blueLight),
-                  title: 'Print queue',
-                  subtitle: 'Open files and move jobs along',
-                  onPressed: onOpenPrintQueue,
-                  isLast: true,
+                child: Column(
+                  children: [
+                    ProfileRow(
+                      icon: Icon(Icons.print_outlined, size: 20, color: colors.blueLight),
+                      title: 'Print queue',
+                      subtitle: 'Open files and move jobs along',
+                      onPressed: onOpenPrintQueue,
+                      isLast: onOpenItemRequests == null,
+                    ),
+                    if (onOpenItemRequests != null)
+                      ProfileRow(
+                        icon: Icon(Icons.inventory_2_outlined, size: 20, color: colors.blueLight),
+                        title: 'Item requests',
+                        subtitle: 'Hand out supplies and take back loans',
+                        onPressed: onOpenItemRequests,
+                        isLast: true,
+                      ),
+                  ],
                 ),
               ),
             ),

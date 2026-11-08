@@ -32,8 +32,8 @@ class RequestDetailScreen extends StatefulWidget {
 class _RequestDetailScreenState extends State<RequestDetailScreen> {
   late final Stream<void> _changes = context.read<RequestRepository>().changes();
 
-  static StatusPillData _pill(RequestState s) => StatusPillData(
-    label: s.label.toUpperCase(),
+  static StatusPillData _pill(RequestState s, {required bool loan}) => StatusPillData(
+    label: s.labelFor(loan: loan).toUpperCase(),
     type: switch (s) {
       RequestState.ready || RequestState.completed || RequestState.approved => StatusType.positive,
       RequestState.inProgress => StatusType.attention,
@@ -70,7 +70,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
               reloadOn: _changes,
               builder: (context, detail) => detail == null
                   ? const EmptyState(title: 'Request not found', subtitle: 'It may have been removed.')
-                  : _Body(detail: detail, pill: _pill(detail.state)),
+                  : _Body(detail: detail, pill: _pill(detail.state, loan: detail.isLoan)),
             ),
           ),
         ],
@@ -88,8 +88,12 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final open = detail.state == RequestState.queued || detail.state == RequestState.inProgress;
     final job = detail.print;
+    // Queue position only means something for a print job (items don't queue).
+    final open = job != null && (detail.state == RequestState.queued || detail.state == RequestState.inProgress);
+    final stages = job != null || detail.items.isEmpty
+        ? printStages(detail.state)
+        : itemStages(detail.state, loan: detail.isLoan);
     final t = detail.createdAt;
     final submitted =
         '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')} '
@@ -134,7 +138,7 @@ class _Body extends StatelessWidget {
               ],
               if (detail.state != RequestState.cancelled && detail.state != RequestState.rejected) ...[
                 const SizedBox(height: 24),
-                QueueStepper(stages: printStages(detail.state)),
+                QueueStepper(stages: stages),
               ],
             ],
           ),
@@ -152,6 +156,8 @@ class _Body extends StatelessWidget {
               ('Copies', '${job.copies}'),
               ('Total', '₱${job.total.toStringAsFixed(2)}'),
             ],
+            for (final item in detail.items) (item.loan ? 'Borrowing' : 'Item', '${item.qty} × ${item.name}'),
+            if (detail.isLoan) ('Return to', 'CICS Help Desk'),
             ('Submitted', submitted),
             if (detail.pickupLocation case final place?) ('Pick up at', place),
           ],

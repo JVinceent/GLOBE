@@ -54,7 +54,7 @@ class SupabasePointsRepository implements PointsRepository {
     final rows = await guardRequest(
       () => _client
           .from('points_ledger')
-          .select('id, delta, reason, note, created_at, request:requests(ref_code, service:services(name))')
+          .select('id, delta, reason, note, created_at, request:requests(ref_code, service:services(name), category:inventory_categories(name))')
           .eq('user_id', uid)
           .order('created_at', ascending: false)
           .limit(50),
@@ -72,7 +72,8 @@ class SupabasePointsRepository implements PointsRepository {
   }
 
   static String _name(Map<String, dynamic> r) {
-    final service = ((r['request'] as Map?)?['service'] as Map?)?['name'] as String?;
+    final request = r['request'] as Map?;
+    final service = ((request?['category'] as Map?)?['name'] ?? (request?['service'] as Map?)?['name']) as String?;
     return switch (r['reason']) {
       'request_completed' => '${service ?? 'Request'} completed',
       'referral' => 'Referral bonus',
