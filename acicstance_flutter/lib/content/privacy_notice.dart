@@ -1,15 +1,16 @@
 /// Privacy Notice shown at sign-up (BACKEND.md §8.1, RA 10173).
 ///
-/// DRAFT — must be reviewed by the aCICStance officers and BatStateU's Data
-/// Privacy Office before real students sign up. Bump [privacyNoticeVersion]
+/// Final since 2026-11-09 (BatStateU approval not required — BACKEND.md §11
+/// Q8). The same text is published at `site/privacy.html`, the public policy
+/// Google sign-in links to — keep the two in sync. Bump [privacyNoticeVersion]
 /// whenever the text changes in substance; the version a student agreed to
 /// is stored in `profiles.privacy_consent_version`.
 library;
 
-const String privacyNoticeVersion = '2026-11-08-draft';
+const String privacyNoticeVersion = '2026-11-09';
 
 /// Whether this is still the unreviewed draft (shown as a banner on screen).
-const bool privacyNoticeIsDraft = true;
+const bool privacyNoticeIsDraft = false;
 
 class PrivacySection {
   const PrivacySection(this.heading, this.body);
@@ -28,6 +29,8 @@ const List<PrivacySection> privacyNoticeSections = [
   PrivacySection(
     'What we collect',
     '• Your name, SR Code, section, program, and school email address.\n'
+        '• If you sign in with Google: only your name and school email address from your '
+        'Google account. We never see your Google password or anything else in your account.\n'
         '• A referral code you enter, if any.\n'
         '• The requests you make (for example printing, supplies, hygiene kits), their status, '
         'and the files you upload for printing.\n'
@@ -63,6 +66,7 @@ const List<PrivacySection> privacyNoticeSections = [
   ),
   PrivacySection(
     'Contact',
-    'Questions or requests: [aCICStance data protection contact — to be added before launch].',
+    'Questions or requests: email acicstance.corner@gmail.com, or visit the aCICStance Corner '
+        'at CICS, BatStateU Alangilan.',
   ),
 ];
