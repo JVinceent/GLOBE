@@ -103,17 +103,21 @@ Conventions:
 
 Supabase: Postgres + Auth + Storage + Realtime + Edge Functions. Schema lives as SQL
 migrations under `supabase/migrations/` (repo root), RLS on every table, pgTAP tests under
-`supabase/tests/`. Local stack via `supabase start` (needs Docker).
+`supabase/tests/`. Local stack via `npx supabase start` (needs Docker Desktop running).
 
 Auth is **Supabase Auth** (not Clerk — decided in BACKEND.md §3.6): "Continue with Google"
 locked to `@g.batstate-u.edu.ph` is primary, SR Code + password is the fallback, guests are
 browse-only. Enforce the domain server-side; never rely on the client.
 
 ```bash
-supabase start            # local Postgres/Auth/Storage
-supabase db reset         # re-apply migrations + seed
-supabase test db          # pgTAP / RLS tests
-supabase gen types ...    # not used for Dart; models are hand-written with fromJson
+# from the repo root; CLI version pinned in package.json (run `npm install` once)
+npx supabase start                       # local Postgres/Auth/Storage (Docker)
+npx supabase db reset                    # re-apply migrations locally
+npx supabase test db                     # pgTAP / RLS tests (local)
+npx supabase db push --remote --dry-run  # preview what would reach the hosted project
+npx supabase db push --remote            # apply migrations to the hosted project (ACICST)
+# NOTE: CLI 3.x targets the LOCAL stack by default — always pass --remote for hosted.
+# Models are hand-written (fromJson); `supabase gen types` is not used for Dart.
 ```
 
 ## Git

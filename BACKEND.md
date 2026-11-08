@@ -347,11 +347,11 @@ Until then those files still import `data/fixtures/` — allowed only for the it
 ### B1 — Auth & profiles — 🟡 in progress (branch `backend/b1-auth`)
 **Done (2026-11-08):** Supabase CLI + `supabase/` (CLI pinned in root `package.json`);
 migrations `0001` (profiles, app_config, sign-up trigger with domain lock, RLS, roles) and
-`0002` (privacy consent, enforced server-side); 25 pgTAP tests; `AuthRepository` (fixture +
+`0002` (privacy consent, enforced server-side) — **pushed to hosted ACICST 2026-11-08**; 25 pgTAP tests; `AuthRepository` (fixture +
 Supabase), SR Code login/sign-up, session restore; `ConfigRepository` + `UpdateGate`;
 DRAFT Privacy Notice + consent checkbox; Sentry wiring (off until `SENTRY_DSN` is set);
 CI workflow; `env/example.json`.
-**Open:** `supabase db push` to the hosted project (needs the owner's login); custom SMTP so
+**Open:** custom SMTP so
 confirmation emails reach students; Privacy Notice review (officers + BatStateU DPO) and a
 contact address; Sentry project + DSN; release keystore; Google sign-in (blocked on D2 email
 format, Google Cloud project, §11 Q10); seed officer/admin accounts on hosted.
@@ -498,7 +498,7 @@ in-app Feedback screen (concern type *service*) — officers triage into Issues.
 ### 7.1 Environments & secrets
 - **Environments:** local (`supabase start`, Docker — local dev only, no orchestration)
   → `dev` project → `prod` project. No separate staging: `dev` plays that role at this scale.
-- Migrations are the only way schema changes reach dev/prod (`supabase db push`).
+- Migrations are the only way schema changes reach dev/prod (`npx supabase db push --remote`).
 - **Secrets:** app gets URL + anon key only (`--dart-define-from-file`). Service-role key,
   FCM key, and future GlobeOne/GCash secrets live in Edge Function secrets / GitHub Actions
   secrets. `env/*.json` gitignored.
