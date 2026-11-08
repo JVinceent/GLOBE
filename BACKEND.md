@@ -1,6 +1,6 @@
 # BACKEND.md — Backend Integration Plan
 
-> **Status:** Plan only — nothing below is built yet. Phase B0 is next.
+> **Status:** B0 ✅ (closed early — see B0 for what moved to later phases). **B1 is next.**
 > **Revised:** 2026-11-08 — added D9–D12, API evolution/pagination/indexes (§3.5), ops &
 > distribution (§7), compliance (§8.1), docs & handover (§10), checklist appendix.
 > Then: D2 → Google sign-in (domain-locked) primary + SR Code fallback; Clerk rejected (§3.6).
@@ -312,19 +312,46 @@ Realtime-backed lists expose `Stream<T>` from the repository; stores subscribe a
 Each phase: own branch, `flutter analyze` clean, all Flutter tests green, pgTAP tests green,
 demo on a real device. Fixture mode must keep working after every phase.
 
-### B0 — Foundation & data-access seam *(no visible change)*
-- Create Supabase projects: `acicstance-dev`, later `acicstance-prod`. Install Supabase CLI;
-  `supabase init` at repo root → `supabase/` folder committed.
-- Add `supabase_flutter` dependency; `backend.dart` switch; `env/example.json`.
-- Introduce all repository interfaces + **Fixture** implementations wrapping current fixtures.
-- Refactor every screen/widget that imports `data/fixtures/` to use a repository.
-- Model refactor (§4.2) + `format.dart`; add ids; change item route to `itemId`.
-- Add `Load<T>`, `LoadingView`, `ErrorView`.
-- **CI (GitHub Actions):** `flutter analyze` + `flutter test` on every push/PR (§7.2).
-- **Exit:** `grep -r "data/fixtures" lib/screens lib/widgets` → nothing; goldens unchanged;
-  193+ tests pass; app runs identically in fixture mode; CI green.
+### B0 — Foundation & data-access seam *(no visible change)* — ✅ closed 2026-11-08
+Branch `backend/b0-repositories`. Closed early by decision: the rest of the screen migration
+moves into the phase where each screen gets live data (no point refactoring a screen twice).
+
+**Built**
+- Restored a green test baseline (tests/goldens had drifted from the UI polish; fixed the
+  "Your Ticket" card showing the Now Serving number). Shared harness `test/helpers/test_app.dart`.
+- `lib/data/repositories/`: `CatalogRepository`, `PointsRepository`, `RequestRepository`
+  (async interfaces) + `lib/data/fixture/` implementations; `lib/data/backend.dart`
+  (`Repositories` bundle, `--dart-define=BACKEND=fixture|supabase`, fixture default).
+- `Load<T>`, `LoadBuilder` (+ `LoadingView`, `ErrorView`, `errorBuilder`). Load errors are
+  **reported** via `FlutterError.reportError`, never swallowed.
+- `ServiceHero` (hero card loaded by id; back button survives loading/failure).
+- `lib/content/`: fixed app copy that stays client-side (onboarding, program list, contest
+  support rows, DRRM quick actions/resources, low-stock threshold).
+- Migrated: FAQs, All Events, Rewards, Printing, School Supplies, Hygiene, Reviewer Hub,
+  Academic Contest + DRRM (heroes), Inbox, Activity History, the four My Requests screens.
+- 195 tests pass, goldens unchanged, `flutter analyze` clean.
+
+**Deferred → where it now lives**
+| Item | Moves to |
+|---|---|
+| Supabase CLI init, `supabase_flutter`, `env/example.json`, CI workflow | B1 |
+| `AuthStore` behind an `AuthRepository` | B1 |
+| Home (services/events), Services Directory, Inventory, Category/Item/Event detail, router lookups (`services[index]`, category/item/event by id) | B2 |
+| Model refactor (§4.2: typed dates/points, ids, `itemId` route, `format.dart`) | per domain, when its Supabase repository is written (B2+) |
+| Home + Profile points balance | B6 |
+| `NotificationsStore` behind a `NotificationRepository` | B7 |
+
+Until then those files still import `data/fixtures/` — allowed only for the items above
+(CLAUDE.md rule 2 applies to all new code).
 
 ### B1 — Auth & profiles
+- **Setup (carried from B0):** Supabase CLI + `supabase init` at repo root (`supabase/`
+  committed); link the `acicstance-dev` project; add `supabase_flutter`; `env/example.json`
+  (+ gitignored `env/dev.json`); `Repositories.supabase()` in `backend.dart`.
+- **CI (carried from B0):** GitHub Actions — `flutter analyze` + `flutter test` on every
+  push/PR (§7.2).
+- `AuthRepository` interface + fixture implementation (today's in-memory behaviour);
+  `AuthStore` delegates to it.
 - Migration: `profiles`, `user_role`, sign-up trigger, `referral_code` generator, RLS,
   **domain-lock hook** (§3.6).
 - Google Cloud OAuth setup (org-owned) + Supabase Google provider; add `google_sign_in`.
@@ -353,6 +380,9 @@ demo on a real device. Fixture mode must keep working after every phase.
   `min_supported_version` blocks an older APK.
 
 ### B2 — Catalog (read-only) → *objective 1: "visibility"*
+- **Carried from B0:** move Home (services/events), Services Directory, Inventory,
+  Category/Item/Event detail and the router's fixture lookups onto `CatalogRepository`;
+  model refactor (§4.2) for catalog models.
 - Migrations + seed (from current fixtures): `services`, `inventory_categories`,
   `inventory_items`, `print_options`, `events`, `faqs`, `earn_rules`, `rewards`.
 - Inventory status derived from `stock_available` (positive / attention / unavailable).
@@ -403,6 +433,7 @@ demo on a real device. Fixture mode must keep working after every phase.
   opening to 300+ students, so updates are automatic.
 
 ### B6 — Points, rewards, referrals → *objective 5*
+- **Carried from B0:** Home + Profile points balance via `PointsRepository`.
 - Rewards screen reads balance/ledger/stats from `points_ledger`.
 - Un-stub **Redeem**: RPC `redeem_reward` checks balance → writes negative ledger row +
   `redemptions` row (`pending`); officer fulfils manually (e.g. sends load) → `fulfilled`.
@@ -413,6 +444,7 @@ demo on a real device. Fixture mode must keep working after every phase.
 - **Exit:** ledger sums always equal displayed balance; redemption can't overdraw (pgTAP).
 
 ### B7 — Feedback, ratings, notifications → *objective 6 (part 1)*
+- **Carried from B0:** `NotificationsStore` behind a `NotificationRepository`.
 - Feedback submit → `feedback` row, real `FB-` ref, routed office from the seeded map;
   officers see/resolve it in the console.
 - Un-stub **Rate Service** → `ratings` (1–5 + comment); flips `requests.rated`.
