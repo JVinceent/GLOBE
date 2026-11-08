@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../data/repositories/request_repository.dart';
 import '../models/models.dart';
 import '../router/app_router.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
@@ -12,6 +11,7 @@ import 'home/reveal.dart';
 import 'inbox/active_request_card.dart';
 import 'inbox/my_requests_card.dart';
 import 'inbox/transaction_history.dart';
+import 'request_detail/cancel_request.dart';
 
 typedef _InboxData = ({
   QueueTicket? ticket,
@@ -24,11 +24,21 @@ typedef _InboxData = ({
 
 /// Phase 5 — Activity (Queue & Transaction History).
 ///
-/// Everything comes from [RequestRepository]. The Active Request card is
-/// hidden when the student has nothing queued (always present in fixtures).
-/// View Request / Cancel stay explicit stubs until BACKEND.md B3.
-class InboxScreen extends StatelessWidget {
+/// Everything comes from [RequestRepository] and refreshes live when the
+/// student's requests or the queue move. The Active Request card is hidden
+/// when the student has nothing queued. View Request opens the request's
+/// details; Cancel confirms first (B3).
+class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
+
+  @override
+  State<InboxScreen> createState() => _InboxScreenState();
+}
+
+class _InboxScreenState extends State<InboxScreen> {
+  // Held in state: LoadBuilder subscribes once, and each call opens a
+  // realtime channel.
+  late final Stream<void> _changes = context.read<RequestRepository>().changes();
 
   static Future<_InboxData> _load(RequestRepository repo) async {
     final (ticket, status, inProgress, toReceive, toRate, history) = await (
@@ -57,6 +67,7 @@ class InboxScreen extends StatelessWidget {
       padding: EdgeInsets.only(top: AppSpacing.sm, bottom: 110),
       child: LoadBuilder<_InboxData>(
         load: () => _load(context.read<RequestRepository>()),
+        reloadOn: _changes,
         builder: (context, data) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -65,8 +76,12 @@ class InboxScreen extends StatelessWidget {
                 delay: 60,
                 child: ActiveRequestCard(
                   ticket: ticket,
-                  onViewRequest: () => context.read<ToastStore>().show('View Request — this screen isn’t built yet.'),
-                  onCancel: () => context.read<ToastStore>().show('Cancel Request — this screen isn’t built yet.'),
+                  onViewRequest: ticket.requestId == null
+                      ? null
+                      : () => context.push(AppRoutes.requestDetailFor(ticket.requestId!)),
+                  onCancel: ticket.requestId == null || !ticket.canCancel
+                      ? null
+                      : () => confirmAndCancelRequest(context, ticket.requestId!),
                 ),
               ),
             Reveal(

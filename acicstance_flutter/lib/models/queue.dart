@@ -40,6 +40,8 @@ class QueueTicket {
     required this.aheadCount,
     required this.waitMinutesLabel,
     required this.stages,
+    this.requestId,
+    this.canCancel = true,
   });
 
   /// The request/service this ticket is for (e.g. "Free Printing") — shown
@@ -50,4 +52,11 @@ class QueueTicket {
   final int aheadCount;
   final String waitMinutesLabel;
   final List<QueueStage> stages;
+
+  /// The request behind this ticket — opens View Request and is what Cancel
+  /// cancels.
+  final String? requestId;
+
+  /// Students may cancel only before printing starts (`cancel_request`).
+  final bool canCancel;
 }

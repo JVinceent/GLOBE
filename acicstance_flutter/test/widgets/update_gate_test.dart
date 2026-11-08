@@ -5,6 +5,7 @@ import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_catalog_repository.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_config_repository.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_points_repository.dart';
+import 'package:acicstance_flutter/data/fixture/fixture_officer_repository.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_request_repository.dart';
 import 'package:acicstance_flutter/data/repositories/config_repository.dart';
 import 'package:acicstance_flutter/models/app_config.dart';
@@ -21,7 +22,8 @@ Repositories _reposWith(ConfigRepository config) => Repositories(
       config: config,
       catalog: const FixtureCatalogRepository(),
       points: const FixturePointsRepository(),
-      requests: const FixtureRequestRepository(),
+      requests: FixtureRequestRepository(),
+      officer: FixtureOfficerRepository(),
     );
 
 Future<void> _pumpGate(WidgetTester tester, ConfigRepository config, {String installed = '1.2.0'}) async {

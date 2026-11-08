@@ -9,6 +9,7 @@ import 'package:acicstance_flutter/theme/app_theme.dart';
 import 'package:acicstance_flutter/widgets/app_toast.dart';
 import 'package:acicstance_flutter/widgets/app_toggle.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
+import 'package:acicstance_flutter/models/user.dart';
 
 /// Behavioral parity for Profile against acicstance-app's
 /// `app/screens/Profile.tsx`: the guest/student identity fallback
@@ -24,6 +25,7 @@ void main() {
     AuthStore? authStore,
     ThemeStore? themeStore,
     VoidCallback? onLoggedOut,
+    VoidCallback? onOpenPrintQueue,
     bool withToast = false,
   }) async {
     final auth = authStore ?? AuthStore(FixtureAuthRepository());
@@ -50,6 +52,7 @@ void main() {
               onGoToInbox: () {},
               onGoToFeedback: () {},
               onLoggedOut: onLoggedOut ?? () {},
+              onOpenPrintQueue: onOpenPrintQueue ?? () {},
             ),
           ),
         ),
@@ -127,5 +130,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Personal details — this screen isn’t built yet.'), findsOneWidget);
+  });
+
+  testWidgets('students do not see the officer Print queue entry', (tester) async {
+    await pumpProfile(tester);
+    expect(find.text('Print queue'), findsNothing);
+  });
+
+  testWidgets('officers get a Print queue entry that opens the print desk', (tester) async {
+    var opened = 0;
+    final officer = AuthStore(
+      FixtureAuthRepository(sessionUser: const User(name: 'Olive Officer', sr: '20-00001', role: UserRole.officer)),
+    );
+    await officer.restore();
+    await pumpProfile(tester, authStore: officer, onOpenPrintQueue: () => opened++);
+
+    await tester.ensureVisible(find.text('Print queue'));
+    await tester.tap(find.text('Print queue'));
+    expect(opened, 1);
   });
 }

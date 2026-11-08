@@ -39,6 +39,7 @@ class ProfileScreen extends StatelessWidget {
     required this.onGoToInbox,
     required this.onGoToFeedback,
     required this.onLoggedOut,
+    this.onOpenPrintQueue,
   });
 
   final VoidCallback onGoToRewards;
@@ -48,6 +49,9 @@ class ProfileScreen extends StatelessWidget {
   /// Called after [AuthStore.logout] — the caller replaces the stack back to
   /// Auth, mirroring the source's `navigation.replace('Auth')`.
   final VoidCallback onLoggedOut;
+
+  /// Officers only: the print desk (B3). The row is hidden for everyone else.
+  final VoidCallback? onOpenPrintQueue;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +129,23 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
+          if ((currentUser?.isOfficer ?? false) && onOpenPrintQueue != null) ...[
+            const SectionHeader(title: 'Officer', variant: SectionHeaderVariant.small),
+            Reveal(
+              delay: 245,
+              child: AppCard(
+                margin: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(bottom: 20),
+                padding: EdgeInsets.zero,
+                child: ProfileRow(
+                  icon: Icon(Icons.print_outlined, size: 20, color: colors.blueLight),
+                  title: 'Print queue',
+                  subtitle: 'Open files and move jobs along',
+                  onPressed: onOpenPrintQueue,
+                  isLast: true,
+                ),
+              ),
+            ),
+          ],
           const SectionHeader(title: 'Support', variant: SectionHeaderVariant.small),
           Reveal(
             delay: 280,

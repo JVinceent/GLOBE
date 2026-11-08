@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:acicstance_flutter/router/app_router.dart';
 import 'package:acicstance_flutter/data/fixtures/my_requests.dart' as my_requests_fixture;
 import 'package:acicstance_flutter/data/fixtures/transactions.dart' as transactions_fixture;
 import 'package:acicstance_flutter/models/request.dart';
@@ -6,8 +9,8 @@ import 'package:acicstance_flutter/screens/inbox/active_request_card.dart';
 import 'package:acicstance_flutter/screens/inbox_screen.dart';
 import 'helpers/test_app.dart';
 
-/// Behaviour of the Inbox ("Activity") tab: Active Request card (with
-/// View Request / Cancel still explicit stubs), the My Requests grid
+/// Behaviour of the Inbox ("Activity") tab: Active Request card (View
+/// Request opens details, Cancel confirms then cancels), the My Requests grid
 /// counts, and the Activity History preview that shows only resolved
 /// (Completed/Cancelled) transactions.
 void main() {
@@ -30,16 +33,41 @@ void main() {
     expect(find.text('people ahead of you'), findsOneWidget);
   });
 
-  testWidgets('View Request and Cancel are still explicit stubs', (tester) async {
-    await pumpInbox(tester, withToast: true);
+  testWidgets('View Request opens the request details', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const InboxScreen()),
+        GoRoute(path: AppRoutes.requestDetail, builder: (_, state) => Text('detail:${state.pathParameters['requestId']}')),
+      ],
+    );
+    await tester.pumpWidget(testApp(Router.withConfig(config: router)));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('View Request'));
-    await pumpToast(tester);
-    expect(find.text('View Request — this screen isn’t built yet.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('detail:${transactions_fixture.queueTicket.requestId}'), findsOneWidget);
+  });
+
+  testWidgets('Cancel asks first, then cancels and the Active Request card disappears', (tester) async {
+    await pumpInbox(tester, withToast: true);
 
     await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cancel this request?'), findsOneWidget);
+
+    // Backing out keeps the request.
+    await tester.tap(find.text('Keep it'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ActiveRequestCard), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel request'));
     await pumpToast(tester);
-    expect(find.text('Cancel Request — this screen isn’t built yet.'), findsOneWidget);
+    expect(find.text('Request cancelled.'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(ActiveRequestCard), findsNothing);
   });
 
   testWidgets('My Requests grid lists the four tabs', (tester) async {

@@ -7,8 +7,13 @@ import '../repositories/auth_repository.dart';
 /// `studentProfiles`): profiles live in memory, start EMPTY every launch, and
 /// login only works after signing up in the same session. No persistence.
 /// Default for tests, goldens and offline demos.
+///
+/// [sessionUser] lets a test start "already signed in" (e.g. as an officer):
+/// [restoreSession] returns it.
 class FixtureAuthRepository implements AuthRepository {
-  FixtureAuthRepository();
+  FixtureAuthRepository({User? sessionUser}) : _session = sessionUser;
+
+  final User? _session;
 
   final Map<String, ({User user, String password})> _profiles = {};
   final _changes = StreamController<User?>.broadcast();
@@ -21,7 +26,7 @@ class FixtureAuthRepository implements AuthRepository {
   Stream<User?> get userChanges => _changes.stream;
 
   @override
-  Future<User?> restoreSession() async => null; // nothing persists
+  Future<User?> restoreSession() async => _current = _session; // nothing persists otherwise
 
   @override
   Future<AuthResult> signInWithSrCode(String srCode, String password) async {

@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:acicstance_flutter/models/print_request.dart';
 import 'package:acicstance_flutter/screens/printing_screen.dart';
 
 import 'helpers/test_app.dart';
@@ -12,8 +15,20 @@ import 'helpers/test_app.dart';
 /// a selected file produces a success toast and pops back, and none of it
 /// touches a backend (Migration.md Phase 11's "not backend printing" rule).
 void main() {
-  Future<void> pumpPrinting(WidgetTester tester, {VoidCallback? onBack}) =>
-      pumpTestApp(tester, PrintingScreen(onBack: onBack ?? () {}));
+  Future<void> pumpPrinting(WidgetTester tester, {VoidCallback? onBack, PrintFile? file}) =>
+      pumpTestApp(tester, PrintingScreen(onBack: onBack ?? () {}, pickFile: () async => file));
+
+  PrintFile pdf([int bytes = 1024]) => PrintFile(name: 'thesis.pdf', bytes: Uint8List(bytes));
+
+  Future<void> pickAndSubmit(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Tap to select a file'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tap to select a file'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Submit print request'));
+    await tester.tap(find.text('Submit print request'));
+    await pumpToast(tester);
+  }
 
   testWidgets('defaults to Short Bond, High Quality, Color, 1 copy => ₱2.00, 20 pts', (tester) async {
     await pumpPrinting(tester);
@@ -143,5 +158,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1-3, 5'), findsOneWidget); // summary now shows the typed value
+  });
+
+  testWidgets('submitting a picked file shows the server ticket and price, then goes back', (tester) async {
+    var backCount = 0;
+    await pumpPrinting(tester, onBack: () => backCount++, file: pdf());
+
+    await pickAndSubmit(tester);
+
+    // Fixture receipt: next ticket number, default settings ₱2.50.
+    expect(find.text('Sent to print — ticket #24-01060 · ₱2.50.'), findsOneWidget);
+    expect(backCount, 1);
+  });
+
+  testWidgets('the picked file name replaces the upload prompt', (tester) async {
+    await pumpPrinting(tester, file: pdf());
+    await tester.tap(find.text('Tap to select a file'));
+    await tester.pumpAndSettle();
+    expect(find.text('thesis.pdf'), findsOneWidget);
+  });
+
+  testWidgets('files over 20MB are refused before upload', (tester) async {
+    await pumpPrinting(tester, file: pdf(maxPrintFileBytes + 1));
+    await tester.tap(find.text('Tap to select a file'));
+    await pumpToast(tester);
+    expect(find.text('That file is over 20MB. Try a smaller file.'), findsOneWidget);
+    expect(find.text('Tap to select a file'), findsOneWidget);
+  });
+
+  testWidgets('Custom Pages with nothing typed is caught before submitting', (tester) async {
+    var backCount = 0;
+    await pumpPrinting(tester, onBack: () => backCount++, file: pdf());
+
+    await tester.tap(find.bySemanticsLabel('Edit print settings'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Custom Pages'));
+    await tester.tap(find.text('Custom Pages'));
+    await tester.pumpAndSettle();
+
+    await pickAndSubmit(tester);
+    expect(find.text('Enter the pages to print, e.g. 1-3, 5.'), findsOneWidget);
+    expect(backCount, 0);
   });
 }

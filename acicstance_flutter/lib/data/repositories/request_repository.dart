@@ -4,8 +4,11 @@ import '../../models/models.dart';
 /// queue ticket, the My Requests tabs, and past activity.
 ///
 /// In Supabase every one of these is a filter over the single `requests`
-/// table (BACKEND.md §3.3). Read-only for now — submit/cancel arrive with
-/// B3/B4, and the current submit flows stay simulated until then.
+/// table (BACKEND.md §3.3). Printing submits and cancels for real (B3);
+/// the other services' submit flows stay simulated until B4.
+///
+/// Actions throw [RequestException] with a [RequestFailure] the screens turn
+/// into copy.
 abstract interface class RequestRepository {
   /// The request currently in the queue (Inbox's Active Request card), or
   /// null when the student has nothing queued.
@@ -27,4 +30,19 @@ abstract interface class RequestRepository {
 
   /// All past activity, most recent first.
   Future<List<Transaction>> history();
+
+  /// One of the student's requests (View Request), or null if not found.
+  Future<RequestDetail?> request(String id);
+
+  /// Uploads the file and submits it for printing. The server decides the
+  /// price, queue number and reference code (CLAUDE.md rule 3).
+  Future<PrintReceipt> submitPrint(PrintSubmission submission);
+
+  /// Cancels one of the student's requests (only before printing starts).
+  Future<void> cancel(String requestId);
+
+  /// Fires whenever the student's requests or the queue move — screens
+  /// reload quietly on it (Inbox, View Request). Empty for fixtures that
+  /// never change on their own.
+  Stream<void> changes();
 }

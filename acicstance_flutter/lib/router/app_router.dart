@@ -29,7 +29,10 @@ import '../screens/school_supplies_screen.dart';
 import '../screens/rewards_screen.dart';
 import '../screens/services_directory_screen.dart';
 import '../screens/splash_screen.dart';
+import '../state/auth_store.dart';
 import '../state/toast_store.dart';
+import '../screens/officer_print_queue_screen.dart';
+import '../screens/request_detail_screen.dart';
 import '../widgets/bottom_tab_bar.dart';
 import 'open_service.dart';
 import '../screens/activity_history_screen.dart';
@@ -92,6 +95,11 @@ class AppRoutes {
   static const inProgress = '/inbox/in-progress';
   static const toReceive = '/inbox/to-receive';
   static const toRate = '/inbox/to-rate';
+
+  // B3
+  static const requestDetail = '/request/:requestId'; // View Request
+  static String requestDetailFor(String id) => '/request/${Uri.encodeComponent(id)}';
+  static const officerPrintQueue = '/officer/print-queue'; // officers only
 }
 
 /// `fromHome` mirrors the source's fixed-`true` param the RN app documents
@@ -187,6 +195,7 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
                   onGoToRewards: () => _goToTab(context, AppRoutes.rewards),
                   onGoToInbox: () => _goToTab(context, AppRoutes.inbox),
                   onGoToFeedback: () => context.push(AppRoutes.feedback),
+                  onOpenPrintQueue: () => context.push(AppRoutes.officerPrintQueue),
                   // context.go (not push) mirrors the source's
                   // navigation.replace('Auth') — logging out is a one-way
                   // hand-off, no back-swipe into the authenticated shell.
@@ -392,6 +401,23 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.activityHistory,
         builder: (context, state) => ActivityHistoryScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.requestDetail,
+        builder: (context, state) => RequestDetailScreen(
+          requestId: state.pathParameters['requestId']!,
+          onBack: () => Navigator.of(context).pop(),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerPrintQueue,
+        // Convenience only: the server rejects non-officers on every read
+        // and action regardless (is_officer()).
+        redirect: (context, state) =>
+            (context.read<AuthStore>().currentUser?.isOfficer ?? false) ? null : AppRoutes.profile,
+        builder: (context, state) => OfficerPrintQueueScreen(onBack: () => Navigator.of(context).pop()),
       ),
     ],
   );
