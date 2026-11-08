@@ -1,0 +1,225 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../data/repositories/officer_repository.dart';
+import '../models/models.dart';
+import '../state/toast_store.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_card.dart';
+import '../widgets/back_button.dart';
+import '../widgets/confirm_sheet.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/load_builder.dart';
+import '../widgets/screen.dart';
+import '../widgets/section_header.dart';
+import '../widgets/status_pill.dart';
+
+/// The officer's item desk (B4): School Supplies, Hygiene, Reviewer Hub and
+/// Inventory requests, live. Prepare a request (Mark ready) or reject it,
+/// hand it over, and take borrowed items back — which puts them back in
+/// stock. The stock was already reserved when the student asked.
+///
+/// Reached from Profile, officers only; the server enforces the role on
+/// every read and action (`is_officer()`). The full officer console is B5.
+class OfficerItemRequestsScreen extends StatefulWidget {
+  const OfficerItemRequestsScreen({super.key, required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  State<OfficerItemRequestsScreen> createState() => _OfficerItemRequestsScreenState();
+}
+
+class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
+  late final Stream<void> _changes = context.read<OfficerRepository>().changes();
+
+  /// Request ids with an action in flight, so a double tap can't send two.
+  final _busy = <String>{};
+
+  static String _actionLabel(OfficerItemRequest r, RequestState next) => switch (next) {
+    RequestState.ready => 'Mark ready for pickup',
+    RequestState.inProgress => 'Picked up — on loan',
+    RequestState.completed when r.state == RequestState.inProgress => 'Returned',
+    RequestState.completed => 'Picked up — complete',
+    _ => next.label,
+  };
+
+  static String _doneMessage(OfficerItemRequest r, RequestState to) => switch (to) {
+    RequestState.ready => '${r.refCode} is ready for pickup.',
+    RequestState.inProgress => '${r.refCode} is on loan.',
+    RequestState.completed when r.state == RequestState.inProgress => '${r.refCode} returned — back in stock.',
+    RequestState.completed => '${r.refCode} completed.',
+    RequestState.rejected => '${r.refCode} rejected — stock returned.',
+    _ => '${r.refCode} updated.',
+  };
+
+  Future<void> _move(OfficerItemRequest r, RequestState to) async {
+    if (_busy.contains(r.requestId)) return;
+    final repo = context.read<OfficerRepository>();
+    final toast = context.read<ToastStore>();
+    setState(() => _busy.add(r.requestId));
+    try {
+      await repo.advance(r.requestId, to);
+      toast.show(_doneMessage(r, to), ToastType.success);
+    } on RequestException catch (e) {
+      toast.show(e.message, ToastType.error);
+      if (e.failure == RequestFailure.unknown) {
+        FlutterError.reportError(FlutterErrorDetails(exception: e, library: 'officer'));
+      }
+    } finally {
+      if (mounted) setState(() => _busy.remove(r.requestId));
+    }
+  }
+
+  Future<void> _reject(OfficerItemRequest r) async {
+    final confirmed = await showConfirmSheet(
+      context,
+      title: 'Reject ${r.refCode}?',
+      message: 'The items go back into stock and ${r.studentName} sees the request as rejected.',
+      confirmLabel: 'Reject request',
+    );
+    if (confirmed && mounted) await _move(r, RequestState.rejected);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.of(context).colors;
+
+    return Screen(
+      scroll: true,
+      bottom: false,
+      padding: const EdgeInsets.only(bottom: 26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
+            child: Row(
+              children: [
+                AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Profile'),
+                const SizedBox(width: 12),
+                Text('Item requests', style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary)),
+              ],
+            ),
+          ),
+          LoadBuilder<List<OfficerItemRequest>>(
+            load: context.read<OfficerRepository>().itemRequests,
+            reloadOn: _changes,
+            builder: (context, requests) {
+              if (requests.isEmpty) {
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+                  child: const EmptyState(title: 'No item requests waiting', subtitle: 'New requests appear here live.'),
+                );
+              }
+              final sections = <(String, List<OfficerItemRequest>)>[
+                ('New', [for (final r in requests) if (r.state == RequestState.submitted) r]),
+                ('Ready for pickup', [for (final r in requests) if (r.state == RequestState.ready) r]),
+                ('On loan', [for (final r in requests) if (r.state == RequestState.inProgress) r]),
+              ];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (title, list) in sections)
+                    if (list.isNotEmpty) ...[
+                      SectionHeader(title: '$title (${list.length})', variant: SectionHeaderVariant.small),
+                      for (final r in list)
+                        _RequestCard(
+                          request: r,
+                          busy: _busy.contains(r.requestId),
+                          actionLabel: r.nextStep == null ? null : _actionLabel(r, r.nextStep!),
+                          onAdvance: () => _move(r, r.nextStep!),
+                          onReject: r.state == RequestState.submitted ? () => _reject(r) : null,
+                        ),
+                    ],
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RequestCard extends StatelessWidget {
+  const _RequestCard({
+    required this.request,
+    required this.busy,
+    required this.actionLabel,
+    required this.onAdvance,
+    required this.onReject,
+  });
+
+  final OfficerItemRequest request;
+  final bool busy;
+  final String? actionLabel;
+  final VoidCallback onAdvance;
+  final VoidCallback? onReject;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.of(context).colors;
+    final r = request;
+
+    return AppCard(
+      margin: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  r.refCode,
+                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
+                ),
+              ),
+              StatusPill(
+                data: StatusPillData(
+                  label: r.state.labelFor(loan: r.isLoan).toUpperCase(),
+                  type: switch (r.state) {
+                    RequestState.ready => StatusType.positive,
+                    RequestState.inProgress => StatusType.attention,
+                    _ => StatusType.informational,
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            [r.studentName, r.srCode].nonNulls.join(' · '),
+            style: AppFont.interSemiBold(fontSize: AppFontSize.base, color: colors.textSecondary),
+          ),
+          Text(r.categoryName, style: AppFont.interRegular(fontSize: AppFontSize.sm, color: colors.textTertiary)),
+          const SizedBox(height: 10),
+          for (final item in r.items)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(
+                item.loan ? '${item.label} (borrow)' : item.label,
+                style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.textPrimary),
+              ),
+            ),
+          if (actionLabel != null || onReject != null) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                if (onReject case final reject?) ...[
+                  Expanded(
+                    child: AppButton(label: 'Reject', variant: AppButtonVariant.secondary, onPressed: busy ? null : reject),
+                  ),
+                  SizedBox(width: AppSpacing.md),
+                ],
+                if (actionLabel case final label?)
+                  Expanded(flex: 2, child: AppButton(label: label, loading: busy, onPressed: onAdvance)),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

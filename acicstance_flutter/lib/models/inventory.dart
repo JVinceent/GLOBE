@@ -47,6 +47,7 @@ extension InventoryActionLabel on InventoryAction {
 
 class InventoryItem {
   const InventoryItem({
+    this.id,
     required this.name,
     this.sub,
     required this.status,
@@ -55,6 +56,10 @@ class InventoryItem {
     required this.action,
     required this.info,
   });
+
+  /// `inventory_items.id` (B4) — what a Borrow / Request sends. Null in
+  /// fixtures, where the name stands in.
+  final String? id;
 
   final String name;
   final String? sub;

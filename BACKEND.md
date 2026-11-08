@@ -112,7 +112,7 @@ ledger_reason   : request_completed | referral | signup | redemption | adjustmen
 | `inventory_items` | `id uuid PK`, `category_id FK`, `slug`, `name`, `sub`, `action`, `info`, `stock_total int`, `stock_available int`, `role text` (`item`/`material`/`slot`), `status_label`, `status_type`, `sort` | Status is derived from stock unless overridden |
 | `slots` | `id`, `item_id FK`, `starts_at`, `ends_at`, `capacity`, `booked` | Printing / binding / tutoring reservations |
 | `requests` | `id uuid PK`, `ref_code text unique` (`TXN-0001`), `user_id FK`, `service_id FK`, `kind`, `status`, `queue_number`, `pickup_location`, `notes`, `created_at`, `updated_at`, `ready_at`, `completed_at`, `rated boolean` | One row per student request, any service |
-| `request_items` | `request_id FK`, `item_id FK`, `qty` | Carts (supplies, hygiene, reviewer) |
+| `request_items` | `request_id FK`, `item_id FK`, `name`, `qty`, `is_loan`, `reserved` | Carts (supplies, hygiene, reviewer) and Inventory Borrow / Request. Name + loan flag copied at submit (B4) |
 | `print_jobs` | `request_id PK/FK`, `file_path`, `file_name`, `page_count`, `page_range`, `copies`, `paper`, `quality`, `color`, `arrangement`, `unit_price numeric`, `total_price numeric` | Price computed by the RPC |
 | `print_options` | `kind` (`paper`/`quality`/`color`/`arrangement`), `name`, `size`, `rate`, `add`, `sort` | Replaces `fixtures/printing.dart`; officers can change prices |
 | `request_events` | `id`, `request_id FK`, `from_status`, `to_status`, `actor_id`, `note`, `at` | Audit trail + stepper + reports |
@@ -144,6 +144,11 @@ The app's "My Requests" tabs become **filters over one `requests` table**:
 
 Stepper stages (`Uploaded → Queued → Printing → Ready`) are derived from `status` per `kind`
 (a small client-side map), so `QueueStage` lists stop being stored data.
+
+Item requests (B4) use a shorter path: given items go `submitted → ready → completed`;
+borrowed items go `submitted → ready → in_progress → completed`, where `in_progress` reads
+"On loan" and `completed` means returned. Stepper: Requested → Ready → Picked up, or
+Requested → Ready → On loan → Returned.
 
 Allowed transitions (enforced in `advance_request`):
 
@@ -390,7 +395,7 @@ format, Google Cloud project, §11 Q10); seed officer/admin accounts on hosted.
   read another student's profile or change their own `role`; bumping
   `min_supported_version` blocks an older APK.
 
-### B2 — Catalog (read-only) → *objective 1: "visibility"* — 🟡 built locally (branch `backend/b2-catalog`)
+### B2 — Catalog (read-only) → *objective 1: "visibility"* — 🟡 on hosted (branch `backend/b2-catalog`, not merged)
 **Done (2026-11-08):** migrations `0003` (catalog tables, `inventory_items_display` view deriving
 status/subtitle from stock, RLS: everyone reads, officers write, realtime on inventory) and
 `0004` (content generated from the fixtures by `acicstance_flutter/tool/gen_catalog_seed.dart`);
@@ -399,9 +404,9 @@ status/subtitle from stock, RLS: everyone reads, officers write, realtime on inv
 `inventoryChanges()`); `LoadBuilder.reloadOn` (quiet refresh); Home, Services Directory,
 Inventory, Category/Item/Event detail now read the catalog (router `_Resolve` loads by id);
 `test/live` checks the repository against a real stack (incl. realtime).
-**Open:** push `0003`/`0004` to hosted (still not pushed — B3 builds on top locally); School Supplies / Hygiene / Reviewer Hub request lists
-still fixture-backed — the prototype keeps two inconsistent copies of these items, reconcile
-in B4; Inventory's "Sample availability" footer copy is now inaccurate in Supabase mode.
+`0003`/`0004` pushed to hosted 2026-11-08. The request lists were reconciled with the
+inventory in B4.
+**Open:** Inventory's "Sample availability" footer copy is now inaccurate in Supabase mode.
 
 - **Carried from B0:** move Home (services/events), Services Directory, Inventory,
   Category/Item/Event detail and the router's fixture lookups onto `CatalogRepository`;
@@ -413,7 +418,7 @@ in B4; Inventory's "Sample availability" footer copy is now inaccurate in Supaba
 - Officers edit via Supabase Studio (temporary, until B5).
 - **Exit:** changing stock in Studio updates the Inventory screen on device within seconds.
 
-### B3 — Printing end-to-end → *the 87.5% use case* — 🟡 built locally (branch `backend/b3-printing`, on top of B2)
+### B3 — Printing end-to-end → *the 87.5% use case* — 🟡 on hosted (branch `backend/b3-printing`, on top of B2, not merged)
 **Done (2026-11-08):** migration `0005` — `requests`, `print_jobs`, `request_events`,
 `queue_counters` (daily, Asia/Manila), `points_ledger` (once per request), private
 `print-files` bucket (20 MB, picker types, `<user_id>/<random>/<file>`), RPCs
@@ -428,7 +433,8 @@ lists from `requests`; live `changes()`), `OfficerRepository` + **Print queue** 
 `SupabasePointsRepository` read-side (Rewards balance/history from the ledger — arrived early
 from B6). `test/live/supabase_printing_live_test.dart` runs the exit scenario end to end
 against the local stack.
-**Open:** push `0005` to hosted (after `0003`/`0004`); deploy the officer **web build** for the
+`0005` pushed to hosted 2026-11-08.
+**Open:** deploy the officer **web build** for the
 desk PC (needs a hosting choice, §7.4); Home/Profile points still read the fixture (B6);
 uploads left behind when a submit fails, and files of finished jobs, need a retention rule +
 cleanup job (add to the privacy notice — §8.1); Q3 (semester print allowance) still open.
@@ -452,7 +458,46 @@ cleanup job (add to the privacy notice — §8.1); Q3 (semester print allowance)
 - **Milestone: officer pilot** (MAIN.pdf rollout phase 1, 40–100 officers) can start here,
   via APK + Firebase App Distribution.
 
-### B4 — Resource requests & reservations → *objectives 2 & 4*
+### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 part 1 built locally (branch `backend/b4-requests`, on top of B3)
+**Part 1 done (2026-11-08) — item requests:** migration `0006`:
+- `inventory_categories.request_kind` / `service_id` (which categories can be requested and
+  as what), `inventory_items.is_loan` / `request_icon` (borrowed vs given; which rows appear on
+  the request screens).
+- `request_items` (name and loan flag copied at submit; `reserved` = stock was taken).
+  `requests.category_id` added and `service_id` made nullable (WiFi / SIM / Donation have no
+  service).
+- Seed reconciled: the School Supplies / Hygiene / Reviewer Hub screens now read the **same
+  rows** as Inventory. Borrowing uses Inventory's names and stock; Reviewer Hub's six resources
+  were added to the `reviewer` category next to the existing "Access" titles.
+- `inventory_items_display.action` follows stock: zero → Notify Me, restocked → Borrow / Request.
+- RPC `create_request(p_items)`. Kind and service come from the category, so the plan's
+  `kind` / `slot_id` params were dropped; slots get their own RPC in part 2. It validates
+  (1–10 lines, qty 1–10, one category, no slots / "Access" items), caps open item requests at
+  5, and reserves stock atomically (row lock + `stock_available >= qty`). Untracked stock
+  never runs out.
+- `cancel_request` / `advance_request` keep their signatures and printing behaviour. They
+  gained the item steps:
+  - given: submitted → ready → completed
+  - borrowed: submitted → ready → in_progress ("On loan") → completed ("Returned")
+  - reject / cancel give stock back; a return gives back the borrowed lines. Completion
+    points look up the earn rule by service, then by category (WiFi +8).
+- 34 pgTAP tests (103 total).
+
+The app side:
+- The three carts and Inventory's Borrow / Request call `submitItems` (guest block,
+  out-of-stock copy names the item, the cart stays open on failure). The lists reload live
+  on stock changes.
+- My Requests / View Request show items, an item stepper and "On loan". The Active Request
+  card is print jobs only.
+- Officer **Item requests** desk (Profile): Mark ready / Reject (confirm) / Picked up / Returned.
+- `test/live/supabase_item_requests_live_test.dart` runs the **exit criterion for real**: two
+  clients race for the last unit and exactly one succeeds.
+
+**Part 2 open:** `slots` + reservations (printing / binding / tutoring), Join Queue, "Notify
+Me" → `stock_watch`, Request Support (contest), "Request again"; push `0006` to hosted; an
+officer cancel of an item already on loan doesn't restock it (it's not on the shelf). Fix
+the count in Studio if it was really returned.
+
 - RPC `create_request(kind, items[], slot_id?)` with stock checks; stock reserved on submit,
   restored on cancel/reject; borrow kinds restore stock on return.
 - Wire School Supplies (granting/borrowing), Hygiene, Reviewer Hub carts, and inventory

@@ -4,6 +4,7 @@ library;
 
 import 'dart:typed_data';
 
+import 'item_request.dart';
 import 'queue.dart';
 
 /// Matches Postgres `request_status` (BACKEND.md §3.1). [dbName] is the
@@ -37,6 +38,10 @@ enum RequestState {
     ready => completed,
     _ => null,
   };
+
+  /// Status as the student reads it. Borrowed items reuse `in_progress` for
+  /// "on loan" (BACKEND.md B4).
+  String labelFor({bool loan = false}) => loan && this == inProgress ? 'On loan' : label;
 
   String get label => switch (this) {
     submitted => 'Submitted',
@@ -178,6 +183,7 @@ class RequestDetail {
     this.nowServing,
     this.pickupLocation,
     this.print,
+    this.items = const [],
   });
 
   final String id;
@@ -191,7 +197,13 @@ class RequestDetail {
   final String? pickupLocation;
   final PrintJobDetail? print;
 
+  /// What was asked for, for item requests (B4); empty for printing.
+  final List<RequestItemLine> items;
+
   bool get canCancel => state.studentCancellable;
+
+  /// Something here has to come back (a borrow).
+  bool get isLoan => items.any((i) => i.loan);
 }
 
 /// A print job in the officer's queue.
@@ -236,6 +248,9 @@ enum RequestFailure {
   invalidOptions,
   invalidPageRange,
   tooManyOpenRequests,
+  tooManyOpenItemRequests,
+  outOfStock,
+  invalidItems,
   notCancellable,
   notFound,
   notAllowed,
@@ -247,6 +262,8 @@ class RequestException implements Exception {
   const RequestException(this.failure, [this.detail]);
 
   final RequestFailure failure;
+
+  /// Log detail; for [RequestFailure.outOfStock] it is the item's name.
   final String? detail;
 
   /// User-facing copy for toasts.
@@ -257,6 +274,12 @@ class RequestException implements Exception {
     RequestFailure.invalidOptions => 'Those print settings are no longer available. Please re-check them.',
     RequestFailure.invalidPageRange => 'Enter pages like 1-3, 5, 8-10.',
     RequestFailure.tooManyOpenRequests => 'You already have 5 print jobs waiting. Try again once one is done.',
+    RequestFailure.tooManyOpenItemRequests =>
+      'You already have 5 requests waiting. Try again once one is picked up.',
+    RequestFailure.outOfStock => detail == null
+        ? 'Sorry — an item just ran out. Please check the list again.'
+        : 'Sorry — $detail just ran out. Remove it and try again.',
+    RequestFailure.invalidItems => 'Some of those items can’t be requested any more. Please check the list again.',
     RequestFailure.notCancellable => 'This request can no longer be cancelled.',
     RequestFailure.notFound => 'That request could not be found.',
     RequestFailure.notAllowed => 'You don’t have permission to do that.',

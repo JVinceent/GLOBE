@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/load_builder.dart';
@@ -12,6 +11,7 @@ import 'home/icons.dart';
 import 'reviewer_hub/cart_screen.dart';
 import 'reviewer_hub/item_row.dart';
 import 'resource_request/resource_request_controller.dart';
+import 'resource_request/submit_items.dart';
 import 'school_supplies/selected_items_bar.dart';
 
 /// Phase 13 — Reviewer Hub.
@@ -40,6 +40,9 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
   /// after something is selected, which implies the list has loaded.
   List<ResourceItem> _items = const [];
 
+  /// Stock moves live (B4): the list reloads quietly when it changes.
+  late final Stream<void> _stockChanges = context.read<CatalogRepository>().inventoryChanges();
+
   @override
   void dispose() {
     _controller.dispose();
@@ -54,13 +57,15 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
     }
   }
 
-  void _handleContinue() {
+  Future<bool> _handleContinue() async {
     final n = _controller.addedNames.length;
-    context.read<ToastStore>().show(
-          'Request sent for $n resource type${n == 1 ? '' : 's'} — the CICS help desk will process this shortly.',
-          ToastType.success,
-        );
-    _controller.reset();
+    final sent = await submitItemRequest(
+      context,
+      _controller.linesFor(_items),
+      successMessage: 'Request sent for $n resource type${n == 1 ? '' : 's'} — the CICS help desk will process this shortly.',
+    );
+    if (sent) _controller.reset();
+    return sent;
   }
 
   void _setAdded(String name, bool value) {
@@ -132,6 +137,7 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
                             const SizedBox(height: 8),
                             LoadBuilder<List<ResourceItem>>(
                               load: context.read<CatalogRepository>().reviewerItems,
+                              reloadOn: _stockChanges,
                               builder: (context, items) {
                                 _items = items;
                                 return Container(

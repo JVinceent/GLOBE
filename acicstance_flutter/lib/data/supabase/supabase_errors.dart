@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import '../../models/print_request.dart';
 
 /// Maps PostgREST / Storage / network errors from request actions to a
-/// [RequestException]. RPCs raise stable messages (migration 0005); anything
+/// [RequestException]. RPCs raise stable messages (migrations 0005, 0006); anything
 /// unrecognised becomes [RequestFailure.unknown] with the original detail so
 /// it still reaches Sentry.
 RequestException toRequestException(Object e) {
@@ -13,11 +13,14 @@ RequestException toRequestException(Object e) {
     return RequestException(RequestFailure.network, '$e');
   }
   if (e is sb.PostgrestException) {
+    // DETAIL carries the item's name, for the toast.
+    if (e.message == 'out_of_stock') return RequestException(RequestFailure.outOfStock, e.details as String?);
     final failure = switch (e.message) {
       'not_authenticated' => RequestFailure.notSignedIn,
       'invalid_print_option' || 'invalid_copies' => RequestFailure.invalidOptions,
       'invalid_page_range' => RequestFailure.invalidPageRange,
       'too_many_open_requests' => RequestFailure.tooManyOpenRequests,
+      'invalid_items' || 'not_requestable' => RequestFailure.invalidItems,
       'not_cancellable' => RequestFailure.notCancellable,
       'request_not_found' => RequestFailure.notFound,
       'not_officer' => RequestFailure.notAllowed,

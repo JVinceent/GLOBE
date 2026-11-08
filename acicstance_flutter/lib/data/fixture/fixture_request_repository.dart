@@ -7,7 +7,7 @@ import '../fixtures/transactions.dart' as transactions_fixture;
 import '../repositories/request_repository.dart';
 
 /// [RequestRepository] over the local fixtures, with just enough in-memory
-/// state for the B3 flows to behave offline: cancelling the active ticket
+/// state for the B3/B4 flows to behave offline: cancelling the active ticket
 /// removes it, and submitting returns a believable receipt. Nothing is
 /// persisted. One instance per [Repositories.fixture] call, so tests don't
 /// share state.
@@ -17,6 +17,7 @@ class FixtureRequestRepository implements RequestRepository {
   final _changes = StreamController<void>.broadcast();
   final _cancelled = <String>{};
   var _nextTicket = 1060;
+  var _nextRef = 521;
 
   static final _activeDetail = RequestDetail(
     id: transactions_fixture.queueTicket.requestId!,
@@ -60,8 +61,20 @@ class FixtureRequestRepository implements RequestRepository {
   @override
   Future<List<Transaction>> history() async => transactions_fixture.allTransactions;
 
+  /// A borrow that's out with the student (B4) — View Request for items.
+  static final _loanDetail = RequestDetail(
+    id: 'TXN-0518',
+    refCode: 'TXN-0518',
+    serviceName: 'School Essentials Borrowing',
+    state: RequestState.inProgress,
+    createdAt: DateTime(2024, 12, 16, 8, 30),
+    pickupLocation: 'CICS Help Desk',
+    items: const [RequestItemLine(name: 'Scientific Calculator', qty: 1, loan: true)],
+  );
+
   @override
   Future<RequestDetail?> request(String id) async {
+    if (id == _loanDetail.id) return _loanDetail;
     if (id != _activeDetail.id) return null;
     if (!_cancelled.contains(id)) return _activeDetail;
     return RequestDetail(
@@ -97,6 +110,15 @@ class FixtureRequestRepository implements RequestRepository {
       ticketNumber: '#24-0$n',
       total: total,
     );
+  }
+
+  @override
+  Future<ItemReceipt> submitItems(List<ItemRequestLine> lines) async {
+    if (lines.isEmpty || lines.any((l) => l.qty < 1 || l.qty > 10)) {
+      throw const RequestException(RequestFailure.invalidItems);
+    }
+    final ref = 'TXN-0${_nextRef++}';
+    return ItemReceipt(requestId: ref, refCode: ref);
   }
 
   @override

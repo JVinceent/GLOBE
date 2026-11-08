@@ -4,13 +4,13 @@ import '../../models/models.dart';
 /// queue ticket, the My Requests tabs, and past activity.
 ///
 /// In Supabase every one of these is a filter over the single `requests`
-/// table (BACKEND.md §3.3). Printing submits and cancels for real (B3);
-/// the other services' submit flows stay simulated until B4.
+/// table (BACKEND.md §3.3). Printing (B3) and item requests (B4) submit
+/// and cancel for real.
 ///
 /// Actions throw [RequestException] with a [RequestFailure] the screens turn
 /// into copy.
 abstract interface class RequestRepository {
-  /// The request currently in the queue (Inbox's Active Request card), or
+  /// The print job currently in the queue (Inbox's Active Request card), or
   /// null when the student has nothing queued.
   Future<QueueTicket?> activeTicket();
 
@@ -38,7 +38,12 @@ abstract interface class RequestRepository {
   /// price, queue number and reference code (CLAUDE.md rule 3).
   Future<PrintReceipt> submitPrint(PrintSubmission submission);
 
-  /// Cancels one of the student's requests (only before printing starts).
+  /// Requests items from one inventory category — a School Supplies /
+  /// Hygiene / Reviewer Hub cart, or one Inventory item. The server checks
+  /// and reserves the stock (B4).
+  Future<ItemReceipt> submitItems(List<ItemRequestLine> lines);
+
+  /// Cancels one of the student's requests (only before work starts).
   Future<void> cancel(String requestId);
 
   /// Fires whenever the student's requests or the queue move — screens

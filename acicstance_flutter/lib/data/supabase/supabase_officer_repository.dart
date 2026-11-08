@@ -8,6 +8,7 @@ import 'supabase_errors.dart';
 
 /// [OfficerRepository] over `requests` (officers can read every row — RLS),
 /// `advance_request`, and signed URLs from the private `print-files` bucket.
+/// Item requests (B4) add `request_items`.
 class SupabaseOfficerRepository implements OfficerRepository {
   SupabaseOfficerRepository(this._client);
 
@@ -49,6 +50,37 @@ class SupabaseOfficerRepository implements OfficerRepository {
               total: (p['total_price'] as num).toDouble(),
             ),
           ),
+    ];
+  });
+
+  @override
+  Future<List<OfficerItemRequest>> itemRequests() => guardRequest(() async {
+    final rows = await _client
+        .from('requests')
+        .select(
+          'id, ref_code, status, created_at, '
+          'student:profiles!requests_user_id_fkey(full_name, sr_code), '
+          'category:inventory_categories(name), items:request_items(name, qty, is_loan)',
+        )
+        .neq('kind', 'printing')
+        .not('category_id', 'is', null)
+        .inFilter('status', [RequestState.submitted.dbName, RequestState.ready.dbName, RequestState.inProgress.dbName])
+        .order('created_at', ascending: true);
+    return [
+      for (final r in rows)
+        OfficerItemRequest(
+          requestId: r['id'] as String,
+          refCode: r['ref_code'] as String,
+          studentName: ((r['student'] as Map?)?['full_name'] as String?) ?? 'Student',
+          srCode: (r['student'] as Map?)?['sr_code'] as String?,
+          categoryName: ((r['category'] as Map?)?['name'] as String?) ?? 'Items',
+          state: RequestState.parse(r['status']),
+          createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
+          items: [
+            for (final i in (r['items'] as List? ?? const []).cast<Map<String, dynamic>>())
+              RequestItemLine(name: i['name'] as String, qty: i['qty'] as int, loan: i['is_loan'] == true),
+          ],
+        ),
     ];
   });
 

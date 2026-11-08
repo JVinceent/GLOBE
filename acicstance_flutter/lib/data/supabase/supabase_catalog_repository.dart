@@ -4,20 +4,19 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../content/service_styles.dart';
 import '../../models/models.dart';
-import '../fixture/fixture_catalog_repository.dart';
 import '../repositories/catalog_repository.dart';
 import 'supabase_errors.dart';
 
 /// [CatalogRepository] over the B2 catalog tables (migration 0003).
 ///
 /// Inventory items are read from `inventory_items_display`, which derives
-/// status and subtitle from stock. School Supplies / Hygiene / Reviewer Hub
-/// request lists still come from fixtures until B4.
+/// status, subtitle and the Borrow / Notify Me button from stock. The School
+/// Supplies / Hygiene / Reviewer Hub request lists are the same rows (those
+/// with a `request_icon` — migration 0006).
 class SupabaseCatalogRepository implements CatalogRepository {
   SupabaseCatalogRepository(this._client);
 
   final sb.SupabaseClient _client;
-  final _fixtures = const FixtureCatalogRepository();
 
   // --- services, events, FAQs ------------------------------------------------
 
@@ -147,6 +146,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
   }
 
   static InventoryItem _item(Map<String, dynamic> r) => InventoryItem(
+        id: r['id'] as String,
         name: r['name'] as String,
         sub: r['display_sub'] as String?,
         status: _status(r['display_status_label'], r['display_status_type']),
@@ -214,12 +214,46 @@ class SupabaseCatalogRepository implements CatalogRepository {
 
   // --- request lists (B4) ---------------------------------------------------------
 
-  @override
-  Future<List<SchoolSupplyItem>> schoolSupplies(SchoolSuppliesMode mode) => _fixtures.schoolSupplies(mode);
+  /// The request list of one inventory category, in display order.
+  Future<List<Map<String, dynamic>>> _requestList(String categoryId) async => await _client
+      .from('inventory_items_display')
+      .select('id, name, request_icon, stock_available, is_loan')
+      .eq('category_id', categoryId)
+      .not('request_icon', 'is', null)
+      .order('sort', ascending: true);
+
+  static int _avail(Map<String, dynamic> r) => (r['stock_available'] as int?) ?? 0;
 
   @override
-  Future<List<ResourceItem>> hygieneItems() => _fixtures.hygieneItems();
+  Future<List<SchoolSupplyItem>> schoolSupplies(SchoolSuppliesMode mode) async {
+    final rows = await _requestList(switch (mode) {
+      SchoolSuppliesMode.granting => 'supplies-granting',
+      SchoolSuppliesMode.borrowing => 'borrowing',
+    });
+    return [
+      for (final r in rows)
+        SchoolSupplyItem(id: r['id'] as String, name: r['name'] as String, icon: r['request_icon'] as String, avail: _avail(r)),
+    ];
+  }
 
   @override
-  Future<List<ResourceItem>> reviewerItems() => _fixtures.reviewerItems();
+  Future<List<ResourceItem>> hygieneItems() async => [
+    for (final r in await _requestList('hygiene-granting'))
+      ResourceItem(id: r['id'] as String, name: r['name'] as String, icon: r['request_icon'] as String, avail: _avail(r)),
+  ];
+
+  /// Physical resources are lent ("Borrow"), the lecture-access item is given
+  /// ("Receive") — the prototype's per-item verbs (rhItems).
+  @override
+  Future<List<ResourceItem>> reviewerItems() async => [
+    for (final r in await _requestList('reviewer'))
+      ResourceItem(
+        id: r['id'] as String,
+        name: r['name'] as String,
+        icon: r['request_icon'] as String,
+        avail: _avail(r),
+        action: r['is_loan'] == true ? 'Borrow' : 'Receive',
+        addedLabel: r['is_loan'] == true ? '✓ Borrowed' : '✓ Received',
+      ),
+  ];
 }

@@ -3,9 +3,9 @@ import 'dart:async';
 import '../../models/models.dart';
 import '../repositories/officer_repository.dart';
 
-/// [OfficerRepository] with a small in-memory print queue, so the officer
-/// screen can be demoed and tested offline. Advancing a job really moves it;
-/// completing it removes it from the queue.
+/// [OfficerRepository] with a small in-memory print queue and item desk, so
+/// the officer screens can be demoed and tested offline. Advancing really
+/// moves things; completing removes them.
 class FixtureOfficerRepository implements OfficerRepository {
   FixtureOfficerRepository();
 
@@ -51,11 +51,49 @@ class FixtureOfficerRepository implements OfficerRepository {
     ),
   ];
 
+  final List<OfficerItemRequest> _items = [
+    OfficerItemRequest(
+      requestId: 'TXN-0520',
+      refCode: 'TXN-0520',
+      studentName: 'Maria Santos',
+      srCode: '22-01234',
+      categoryName: 'School Supplies Granting',
+      state: RequestState.submitted,
+      createdAt: DateTime(2024, 12, 16, 10, 2),
+      items: const [RequestItemLine(name: 'Notebook', qty: 2), RequestItemLine(name: 'Ballpen', qty: 1)],
+    ),
+    OfficerItemRequest(
+      requestId: 'TXN-0518',
+      refCode: 'TXN-0518',
+      studentName: 'Juan Dela Cruz',
+      srCode: '21-00000',
+      categoryName: 'School Essentials Borrowing',
+      state: RequestState.inProgress,
+      createdAt: DateTime(2024, 12, 16, 8, 30),
+      items: const [RequestItemLine(name: 'Scientific Calculator', qty: 1, loan: true)],
+    ),
+  ];
+
   @override
   Future<List<OfficerPrintJob>> printQueue() async => List.unmodifiable(_jobs);
 
   @override
+  Future<List<OfficerItemRequest>> itemRequests() async => List.unmodifiable(_items);
+
+  @override
   Future<void> advance(String requestId, RequestState to) async {
+    final k = _items.indexWhere((r) => r.requestId == requestId);
+    if (k >= 0) {
+      final ok = _items[k].nextStep == to || (to == RequestState.rejected && _items[k].state == RequestState.submitted);
+      if (!ok) throw const RequestException(RequestFailure.unknown, 'invalid_transition');
+      if (to == RequestState.completed || to == RequestState.rejected) {
+        _items.removeAt(k);
+      } else {
+        _items[k] = _items[k].copyWith(state: to);
+      }
+      _changes.add(null);
+      return;
+    }
     final i = _jobs.indexWhere((j) => j.requestId == requestId);
     if (i < 0) throw const RequestException(RequestFailure.notFound);
     if (_jobs[i].state.nextPrintStep != to) throw const RequestException(RequestFailure.unknown, 'invalid_transition');

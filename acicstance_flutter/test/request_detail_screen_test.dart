@@ -36,6 +36,19 @@ void main() {
     expect(find.text('Cancel request'), findsNothing);
   });
 
+  testWidgets('an item request shows its items, the loan stepper and no queue (B4)', (tester) async {
+    await pumpTestApp(tester, RequestDetailScreen(requestId: 'TXN-0518', onBack: () {}));
+
+    expect(find.text('School Essentials Borrowing'), findsOneWidget);
+    expect(find.text('ON LOAN'), findsOneWidget);
+    expect(find.text('1 × Scientific Calculator'), findsOneWidget);
+    expect(find.text('Return to'), findsOneWidget);
+    expect(find.text('On loan'), findsOneWidget, reason: 'stepper stage');
+    expect(find.text('Returned'), findsOneWidget, reason: 'stepper stage');
+    expect(find.textContaining('ahead of you'), findsNothing);
+    expect(find.text('Cancel request'), findsNothing, reason: 'it is already with the student');
+  });
+
   testWidgets('an unknown request shows a not-found message', (tester) async {
     await pumpTestApp(tester, RequestDetailScreen(requestId: 'nope', onBack: () {}));
     expect(find.text('Request not found'), findsOneWidget);
