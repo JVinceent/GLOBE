@@ -22,7 +22,7 @@ Proposed defaults. ✅ = decided; ❓ = confirm before the phase that needs it.
 | D5 | First end-to-end slice | **Auth → Catalog → Printing** | Printing was 203 of 232 pilot transactions (87.5%) | ✅ |
 | D6 | Out of scope for v1 | GCash, OTP WiFi, GlobeOne conversion, offline-first queue, group pooling/split-cost | Each depends on a third party or hardware; design hooks only | ✅ |
 | D7 | Client integration style | **Repository layer** with Fixture + Supabase implementations, picked via `--dart-define` | Keeps 193 tests and goldens offline and deterministic; lets screens move one at a time | ✅ |
-| D8 | Points rule for printing | ❓ UI shows `total × 10` pts; earn rules say `+5 pts` per printing request | Contradiction in the prototype — pick one before B3 | B3 ❓ |
+| D8 | Points rule for printing | **Flat +5 per completed print request** (from `earn_rules`, so officers can change it). The Printing screen's "or N aCICSt pts · 10 pts = ₱1" line is the *price in points* (10 pts = ₱1), not points earned — it stays as is | Decided 2026-11-08. Simpler, and students can't farm points by printing more pages | B3 ✅ |
 | D9 | App distribution | **Pilot:** APK + in-app update prompt + Firebase App Distribution (officers), web build for the officer desk PC. **Rollout:** Google Play. **Later:** App Store | Most PH students are on Android; Play has a one-time fee and auto-updates; iOS needs a Mac + yearly fee — defer until after the pilot | B1 ✅ / Play before B6 ❓ |
 | D10 | API style & evolution | **REST** (Supabase PostgREST) + **RPC functions**; no GraphQL/gRPC. RPCs change **additively only**; breaking changes get a new name (`…_v2`). Old app installs are gated by `app_config.min_supported_version` | Students won't all update — old APKs keep calling old RPCs | B0 ✅ |
 | D11 | Infra we deliberately **don't** use in v1 | No Redis, load balancer, Kubernetes, custom server, Stripe/PayPal, SendGrid/Twilio, Mixpanel/GA | Scale is 40–1,500 users (pilot: 232 transactions in 7 months). Postgres + indexes is enough; reports come from our own DB | ✅ |
@@ -399,7 +399,7 @@ status/subtitle from stock, RLS: everyone reads, officers write, realtime on inv
 `inventoryChanges()`); `LoadBuilder.reloadOn` (quiet refresh); Home, Services Directory,
 Inventory, Category/Item/Event detail now read the catalog (router `_Resolve` loads by id);
 `test/live` checks the repository against a real stack (incl. realtime).
-**Open:** push `0003`/`0004` to hosted; School Supplies / Hygiene / Reviewer Hub request lists
+**Open:** push `0003`/`0004` to hosted (still not pushed — B3 builds on top locally); School Supplies / Hygiene / Reviewer Hub request lists
 still fixture-backed — the prototype keeps two inconsistent copies of these items, reconcile
 in B4; Inventory's "Sample availability" footer copy is now inaccurate in Supabase mode.
 
@@ -413,7 +413,26 @@ in B4; Inventory's "Sample availability" footer copy is now inaccurate in Supaba
 - Officers edit via Supabase Studio (temporary, until B5).
 - **Exit:** changing stock in Studio updates the Inventory screen on device within seconds.
 
-### B3 — Printing end-to-end → *the 87.5% use case*
+### B3 — Printing end-to-end → *the 87.5% use case* — 🟡 built locally (branch `backend/b3-printing`, on top of B2)
+**Done (2026-11-08):** migration `0005` — `requests`, `print_jobs`, `request_events`,
+`queue_counters` (daily, Asia/Manila), `points_ledger` (once per request), private
+`print-files` bucket (20 MB, picker types, `<user_id>/<random>/<file>`), RPCs
+`submit_print_request` (validates, prices server-side, issues queue number + `TXN-` ref,
+max 5 open jobs per student), `cancel_request`, `advance_request` (officer only, no skipping
+steps, sets Now Serving, awards D8 points), `my_points_summary`; computed columns
+`queue_ahead` / `queue_now_serving`; realtime on `requests` + `queue_counters`. 30 pgTAP tests
+(69 total). App: `SupabaseRequestRepository` (upload → RPC → real ticket; all My Requests
+lists from `requests`; live `changes()`), `OfficerRepository` + **Print queue** screen
+(officers only, from Profile; open file via 10-minute signed URL; Start → Ready → Complete),
+**View Request** screen and **Cancel** (with confirm) un-stubbed, Inbox refreshes live,
+`SupabasePointsRepository` read-side (Rewards balance/history from the ledger — arrived early
+from B6). `test/live/supabase_printing_live_test.dart` runs the exit scenario end to end
+against the local stack.
+**Open:** push `0005` to hosted (after `0003`/`0004`); deploy the officer **web build** for the
+desk PC (needs a hosting choice, §7.4); Home/Profile points still read the fixture (B6);
+uploads left behind when a submit fails, and files of finished jobs, need a retention rule +
+cleanup job (add to the privacy notice — §8.1); Q3 (semester print allowance) still open.
+
 - Storage bucket `print-files` (private; `<user_id>/<request_id>/<file>`), size limit (e.g.
   25 MB), allowed types = current picker list.
 - Migrations: `requests`, `print_jobs`, `request_events`, `queue_counters`, ref-code sequences.
@@ -654,7 +673,7 @@ These line items feed the Globe grant budget. Re-check every price before quotin
 ## 11. Open questions
 
 1. D2 — the exact BatStateU student email format, and whether students actually use that inbox.
-2. D8 — printing points: `total × 10` or flat `+5`?
+2. ~~D8 — printing points~~ — decided: flat +5 per completed print request.
 3. Is printing free within a semester allocation (MAIN.pdf Ch. 5) in v1? If yes, add
    `print_allowances` (per user per semester) to B3.
 4. Who are the first officer/admin accounts, and who approves role changes?

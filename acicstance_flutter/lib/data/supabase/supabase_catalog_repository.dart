@@ -6,6 +6,7 @@ import '../../content/service_styles.dart';
 import '../../models/models.dart';
 import '../fixture/fixture_catalog_repository.dart';
 import '../repositories/catalog_repository.dart';
+import 'supabase_errors.dart';
 
 /// [CatalogRepository] over the B2 catalog tables (migration 0003).
 ///
@@ -167,19 +168,25 @@ class SupabaseCatalogRepository implements CatalogRepository {
 
   @override
   Stream<void> inventoryChanges() {
-    late final sb.RealtimeChannel channel;
+    // Nullable, not `late final`: a broadcast stream can be listened to again
+    // after its last listener leaves, which opens a fresh channel.
+    sb.RealtimeChannel? channel;
     late final StreamController<void> controller;
     controller = StreamController<void>.broadcast(
       onListen: () {
         void emit(sb.PostgresChangePayload _) => controller.add(null);
         channel = _client
-            .channel('inventory-changes')
+            .channel(uniqueChannel('inventory-changes'))
             .onPostgresChanges(event: sb.PostgresChangeEvent.all, schema: 'public', table: 'inventory_items', callback: emit)
             .onPostgresChanges(
                 event: sb.PostgresChangeEvent.all, schema: 'public', table: 'inventory_categories', callback: emit)
             .subscribe();
       },
-      onCancel: () => _client.removeChannel(channel),
+      onCancel: () {
+        final c = channel;
+        channel = null;
+        if (c != null) _client.removeChannel(c);
+      },
     );
     return controller.stream;
   }

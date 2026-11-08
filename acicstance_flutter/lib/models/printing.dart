@@ -47,3 +47,18 @@ class PrintOptions {
   final List<PrintPriceModifier> colorTypes;
   final List<PrintTileOption> pagesOptions;
 }
+
+/// The print price as a PREVIEW: unit = max(₱0.50, paper rate + quality add
+/// + color add); total = unit × copies. Ports `updatePrintTotal()` (~line
+/// 2259 of INDEX.HTML). The server runs the same formula in
+/// `submit_print_request` and its answer is the one that counts (CLAUDE.md
+/// rule 3). Arrangement never changes the price, in the source or here.
+double quotePrintTotal({
+  required PrintPaperType paper,
+  required PrintPriceModifier quality,
+  required PrintPriceModifier color,
+  required int copies,
+}) {
+  final unit = paper.rate + quality.add + color.add;
+  return (unit < 0.5 ? 0.5 : unit) * copies;
+}
