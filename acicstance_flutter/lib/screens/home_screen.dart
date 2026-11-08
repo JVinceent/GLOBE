@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixtures/events.dart' as events_fixture;
-import '../data/fixtures/rewards.dart' as rewards_fixture;
-import '../data/fixtures/services.dart' as services_fixture;
-import '../models/event.dart';
+import '../data/fixtures/rewards.dart' as rewards_fixture; // points: B6
+import '../data/repositories/catalog_repository.dart';
+import '../models/models.dart';
 import '../state/notifications_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 import '../widgets/section_header.dart';
 import 'home/events_section.dart';
@@ -46,11 +46,10 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onGoToFaqs;
   final VoidCallback onGoToServicesDirectory;
  
-  /// Ports `openServiceByIndex()` (~line 1887): shared by the carousel AND
-  /// the All Services directory (Phase 8) — same index, same destination,
-  /// per Migration.md Phase 8's "same destination from either entry point"
-  /// rule.
-  final ValueChanged<int> onOpenService;
+  /// Shared by the carousel AND the All Services directory (Phase 8) — same
+  /// destination from either entry point. Passes the [Service] itself (not
+  /// its index): officers can reorder or hide services server-side.
+  final ValueChanged<Service> onOpenService;
  
   /// `fromList: false` — opened directly from Home's own "Check This Out"
   /// row, not the All Events list (Phase 15's `fromList` back-target param).
@@ -175,15 +174,22 @@ class _HomeScreenState extends State<HomeScreen> {
           Reveal(
             fromX: 24,
             delay: 340,
-            child: ServicesCarousel(services: services_fixture.services, onOpen: widget.onOpenService),
+            child: LoadBuilder<List<Service>>(
+              load: context.read<CatalogRepository>().services,
+              builder: (context, services) =>
+                  ServicesCarousel(services: services, onOpen: (i) => widget.onOpenService(services[i])),
+            ),
           ),
           Reveal(
             fromX: 20,
             delay: 380,
-            child: EventsSection(
-              events: events_fixture.events,
-              onOpen: widget.onOpenEvent,
-              onViewMore: widget.onGoToEventsList,
+            child: LoadBuilder<List<EventItem>>(
+              load: context.read<CatalogRepository>().events,
+              builder: (context, events) => EventsSection(
+                events: events,
+                onOpen: widget.onOpenEvent,
+                onViewMore: widget.onGoToEventsList,
+              ),
             ),
           ),
           Reveal(

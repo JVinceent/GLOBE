@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../data/fixtures/events.dart' as events_fixture;
-import '../data/fixtures/inventory.dart' as inventory_fixture;
-import '../data/fixtures/services.dart' as services_fixture;
+import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../screens/academic_contest_screen.dart';
 import '../screens/auth_screen.dart';
@@ -35,6 +33,10 @@ import '../state/toast_store.dart';
 import '../widgets/bottom_tab_bar.dart';
 import 'open_service.dart';
 import '../screens/activity_history_screen.dart';
+import '../widgets/load_builder.dart';
+import '../widgets/screen.dart';
+import '../widgets/back_button.dart';
+import '../theme/app_theme.dart';
 
 /// Route paths, ported from acicstance-app's `app/navigation/types.ts`
 /// (`RootStackParamList` / `TabParamList`). Mirrors INDEX.HTML's own
@@ -151,11 +153,7 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
                     onGoToInventory: () => context.push(AppRoutes.inventory),
                     onGoToFaqs: () => context.push(AppRoutes.faqs),
                     onGoToServicesDirectory: () => context.push(AppRoutes.servicesDirectory),
-                    onOpenService: (index) {
-                      // services fixture order is the routing contract — see
-                      // data/fixtures/services.dart.
-                      openService(context, services_fixture.services[index], toastStore);
-                    },
+                    onOpenService: (service) => openService(context, service, toastStore),
                     onOpenEvent: (event) =>
                         context.push(Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'false'}).toString()),
                     onGoToEventsList: () => context.push(AppRoutes.eventsList),
@@ -219,14 +217,13 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.categoryDetail,
         builder: (context, state) {
-          final categoryId = state.pathParameters['categoryId'];
-          final category = _firstWhereOrNull(inventory_fixture.inventoryCategories, (c) => c.id == categoryId);
-          // Mirrors the source's `if (!category) return null;` — an
-          // unknown/stale categoryId renders nothing rather than a crash or
-          // an invented fallback.
-          if (category == null) return const SizedBox.shrink();
-
-          return CategoryDetailScreen(
+          final categoryId = state.pathParameters['categoryId']!;
+          // Loaded by id, live (stock updates while open). An unknown/stale
+          // id renders nothing, mirroring the source's `if (!category)`.
+          return _Resolve<InventoryCategory>(
+            load: (repo) => repo.inventoryCategory(categoryId),
+            live: true,
+            builder: (context, category) => CategoryDetailScreen(
             category: category,
             onBack: () => Navigator.of(context).pop(),
             onOpenItem: (item) => context.push('/inventory/$categoryId/${Uri.encodeComponent(item.name)}'),
@@ -236,6 +233,7 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
               context.push('/inventory/$categoryId/${Uri.encodeComponent(summary.title)}');
             },
             onOpenFeedback: () => context.push(AppRoutes.feedback),
+          ),
           );
         },
       ),
@@ -243,19 +241,22 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.itemDetail,
         builder: (context, state) {
-          final categoryId = state.pathParameters['categoryId'];
+          final categoryId = state.pathParameters['categoryId']!;
           final itemName = state.pathParameters['itemName'];
-          final category = _firstWhereOrNull(inventory_fixture.inventoryCategories, (c) => c.id == categoryId);
+          return _Resolve<InventoryCategory>(
+            load: (repo) => repo.inventoryCategory(categoryId),
+            live: true,
+            builder: (context, category) {
 
           // Looked up by {categoryId, itemName} rather than passed the whole
           // object (route params must be serializable) — matches against
           // items/materials/slots, or synthesizes an item from `summary`
           // when itemName matches summary.title (mirrors the source's
           // Object.assign({name:summary.title,...}, summary)).
-          final item = _firstWhereOrNull(category?.items, (i) => i.name == itemName) ??
-              _firstWhereOrNull(category?.materials, (i) => i.name == itemName) ??
-              _firstWhereOrNull(category?.slots, (i) => i.name == itemName) ??
-              (category?.summary != null && category!.summary!.title == itemName
+          final item = _firstWhereOrNull(category.items, (i) => i.name == itemName) ??
+              _firstWhereOrNull(category.materials, (i) => i.name == itemName) ??
+              _firstWhereOrNull(category.slots, (i) => i.name == itemName) ??
+              (category.summary != null && category.summary!.title == itemName
                   ? InventoryItem(
                       name: category.summary!.title,
                       sub: category.summary!.sub,
@@ -266,7 +267,7 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
                   : null);
 
           // Mirrors the source's `if (!category || !item) return null;`.
-          if (category == null || item == null) return const SizedBox.shrink();
+          if (item == null) return const SizedBox.shrink();
 
           final isService = category.kind == InventoryKind.slots || category.kind == InventoryKind.application;
 
@@ -274,6 +275,8 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
             item: item,
             isService: isService,
             onBack: () => Navigator.of(context).pop(),
+          );
+            },
           );
         },
       ),
@@ -342,22 +345,16 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.eventDetail,
         builder: (context, state) {
-          final eventId = state.pathParameters['eventId'];
-          EventItem? event;
-          for (final e in events_fixture.events) {
-            if (e.id == eventId) {
-              event = e;
-              break;
-            }
-          }
-          // Mirrors the source's `if (!event) return null;`.
-          if (event == null) return const SizedBox.shrink();
-
-          return EventDetailScreen(
-            event: event,
-            fromList: state.uri.queryParameters['fromList'] == 'true',
-            onBackToList: () => Navigator.of(context).pop(),
-            onBackToHome: () => context.go(AppRoutes.home),
+          final eventId = state.pathParameters['eventId']!;
+          // Unknown id renders nothing, mirroring the source's `if (!event)`.
+          return _Resolve<EventItem>(
+            load: (repo) => repo.event(eventId),
+            builder: (context, event) => EventDetailScreen(
+              event: event,
+              fromList: state.uri.queryParameters['fromList'] == 'true',
+              onBackToList: () => Navigator.of(context).pop(),
+              onBackToHome: () => context.go(AppRoutes.home),
+            ),
           );
         },
       ),
@@ -470,6 +467,50 @@ class _TabShell extends StatelessWidget {
         currentIndex: navigationShell.currentIndex,
         onTap: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
       ),
+    );
+  }
+}
+
+/// Route page that loads its subject by id from [CatalogRepository] before
+/// showing it. Loading and error states keep a Back button so a student is
+/// never stranded; `live` reloads quietly on inventory changes. A missing
+/// subject (deleted/stale id) renders nothing.
+class _Resolve<T extends Object> extends StatefulWidget {
+  const _Resolve({required this.load, required this.builder, this.live = false});
+
+  final Future<T?> Function(CatalogRepository repo) load;
+  final Widget Function(BuildContext context, T value) builder;
+  final bool live;
+
+  @override
+  State<_Resolve<T>> createState() => _ResolveState<T>();
+}
+
+class _ResolveState<T extends Object> extends State<_Resolve<T>> {
+  late final CatalogRepository _repo = context.read<CatalogRepository>();
+  late final Stream<void>? _changes = widget.live ? _repo.inventoryChanges() : null;
+
+  Widget _frame(BuildContext context, Widget body) => Screen(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md),
+              child: AppBackButton(onPressed: () => Navigator.of(context).maybePop()),
+            ),
+            Expanded(child: Center(child: body)),
+          ],
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return LoadBuilder<T?>(
+      load: () => widget.load(_repo),
+      reloadOn: _changes,
+      loading: _frame(context, const LoadingView()),
+      errorBuilder: (context, error, retry) => _frame(context, ErrorView(error: error, onRetry: retry)),
+      builder: (context, value) => value == null ? const SizedBox.shrink() : widget.builder(context, value),
     );
   }
 }

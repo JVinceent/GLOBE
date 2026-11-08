@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/load.dart';
@@ -18,6 +20,7 @@ class LoadBuilder<T> extends StatefulWidget {
     required this.builder,
     this.loading,
     this.errorBuilder,
+    this.reloadOn,
   });
 
   final Future<T> Function() load;
@@ -30,6 +33,11 @@ class LoadBuilder<T> extends StatefulWidget {
   /// failed state must keep some UI around (e.g. a back button).
   final Widget Function(BuildContext context, Object error, VoidCallback retry)? errorBuilder;
 
+  /// Each event re-runs [load] quietly: the current content stays on screen
+  /// (no spinner) and is swapped when the new data arrives. Used for
+  /// realtime updates, e.g. `CatalogRepository.inventoryChanges()`.
+  final Stream<void>? reloadOn;
+
   @override
   State<LoadBuilder<T>> createState() => _LoadBuilderState<T>();
 }
@@ -37,16 +45,25 @@ class LoadBuilder<T> extends StatefulWidget {
 class _LoadBuilderState<T> extends State<LoadBuilder<T>> {
   Load<T> _state = const Loading();
   int _generation = 0;
+  StreamSubscription<void>? _reloadSub;
 
   @override
   void initState() {
     super.initState();
     _run();
+    _reloadSub = widget.reloadOn?.listen((_) => _run(quiet: true));
   }
 
-  Future<void> _run() async {
+  @override
+  void dispose() {
+    _reloadSub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _run({bool quiet = false}) async {
     final generation = ++_generation;
-    if (_state is! Loading<T>) setState(() => _state = const Loading());
+    final keepContent = quiet && _state is Loaded<T>;
+    if (!keepContent && _state is! Loading<T>) setState(() => _state = const Loading());
     try {
       final value = await widget.load();
       if (!mounted || generation != _generation) return;
@@ -63,6 +80,8 @@ class _LoadBuilderState<T> extends State<LoadBuilder<T>> {
         context: ErrorDescription('while loading data for ${widget.runtimeType}'),
       ));
       if (!mounted || generation != _generation) return;
+      // A failed background refresh keeps showing the last good data.
+      if (keepContent) return;
       setState(() => _state = Failed(error, stackTrace));
     }
   }

@@ -13,6 +13,7 @@ import 'repositories/config_repository.dart';
 import 'repositories/points_repository.dart';
 import 'repositories/request_repository.dart';
 import 'supabase/supabase_auth_repository.dart';
+import 'supabase/supabase_catalog_repository.dart';
 import 'supabase/supabase_config_repository.dart';
 
 /// Which data source the app runs against, chosen at build time:
@@ -64,8 +65,8 @@ class Repositories {
   /// this initializes the client (which restores any persisted session), so
   /// call it once in `main()` before `runApp`.
   ///
-  /// B1: only auth and app config are live on Supabase; catalog/points/requests stay on
-  /// fixtures until their phases (B2/B6/B3–B4) — see BACKEND.md.
+  /// Live on Supabase: auth, app config (B1), catalog (B2). Points and
+  /// requests stay on fixtures until B6 / B3–B4 — see BACKEND.md.
   static Future<Repositories> initialize() async {
     switch (BackendKind.fromEnvironment()) {
       case BackendKind.fixture:
@@ -83,7 +84,7 @@ class Repositories {
         return Repositories(
           auth: SupabaseAuthRepository(Supabase.instance.client),
           config: SupabaseConfigRepository(Supabase.instance.client),
-          catalog: const FixtureCatalogRepository(),
+          catalog: SupabaseCatalogRepository(Supabase.instance.client),
           points: const FixturePointsRepository(),
           requests: const FixtureRequestRepository(),
         );

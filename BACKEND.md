@@ -390,7 +390,19 @@ format, Google Cloud project, §11 Q10); seed officer/admin accounts on hosted.
   read another student's profile or change their own `role`; bumping
   `min_supported_version` blocks an older APK.
 
-### B2 — Catalog (read-only) → *objective 1: "visibility"*
+### B2 — Catalog (read-only) → *objective 1: "visibility"* — 🟡 built locally (branch `backend/b2-catalog`)
+**Done (2026-11-08):** migrations `0003` (catalog tables, `inventory_items_display` view deriving
+status/subtitle from stock, RLS: everyone reads, officers write, realtime on inventory) and
+`0004` (content generated from the fixtures by `acicstance_flutter/tool/gen_catalog_seed.dart`);
+14 pgTAP tests (39 total); `SupabaseCatalogRepository` (services with app-side styles from
+`lib/content/service_styles.dart`, events, FAQs, inventory, print options, live
+`inventoryChanges()`); `LoadBuilder.reloadOn` (quiet refresh); Home, Services Directory,
+Inventory, Category/Item/Event detail now read the catalog (router `_Resolve` loads by id);
+`test/live` checks the repository against a real stack (incl. realtime).
+**Open:** push `0003`/`0004` to hosted; School Supplies / Hygiene / Reviewer Hub request lists
+still fixture-backed — the prototype keeps two inconsistent copies of these items, reconcile
+in B4; Inventory's "Sample availability" footer copy is now inaccurate in Supabase mode.
+
 - **Carried from B0:** move Home (services/events), Services Directory, Inventory,
   Category/Item/Event detail and the router's fixture lookups onto `CatalogRepository`;
   model refactor (§4.2) for catalog models.
