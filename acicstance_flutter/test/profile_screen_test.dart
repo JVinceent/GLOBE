@@ -25,8 +25,7 @@ void main() {
     AuthStore? authStore,
     ThemeStore? themeStore,
     VoidCallback? onLoggedOut,
-    VoidCallback? onOpenPrintQueue,
-    VoidCallback? onOpenItemRequests,
+    VoidCallback? onOpenOfficerConsole,
     bool withToast = false,
   }) async {
     final auth = authStore ?? AuthStore(FixtureAuthRepository());
@@ -53,8 +52,7 @@ void main() {
               onGoToInbox: () {},
               onGoToFeedback: () {},
               onLoggedOut: onLoggedOut ?? () {},
-              onOpenPrintQueue: onOpenPrintQueue ?? () {},
-              onOpenItemRequests: onOpenItemRequests,
+              onOpenOfficerConsole: onOpenOfficerConsole ?? () {},
             ),
           ),
         ),
@@ -134,34 +132,21 @@ void main() {
     expect(find.text('Personal details — this screen isn’t built yet.'), findsOneWidget);
   });
 
-  testWidgets('students do not see the officer Print queue entry', (tester) async {
+  testWidgets('students do not see the Officer console entry', (tester) async {
     await pumpProfile(tester);
-    expect(find.text('Print queue'), findsNothing);
+    expect(find.text('Officer console'), findsNothing);
   });
 
-  testWidgets('officers get a Print queue entry that opens the print desk', (tester) async {
+  testWidgets('officers get an Officer console entry (B5)', (tester) async {
     var opened = 0;
     final officer = AuthStore(
       FixtureAuthRepository(sessionUser: const User(name: 'Olive Officer', sr: '20-00001', role: UserRole.officer)),
     );
     await officer.restore();
-    await pumpProfile(tester, authStore: officer, onOpenPrintQueue: () => opened++);
+    await pumpProfile(tester, authStore: officer, onOpenOfficerConsole: () => opened++);
 
-    await tester.ensureVisible(find.text('Print queue'));
-    await tester.tap(find.text('Print queue'));
-    expect(opened, 1);
-  });
-
-  testWidgets('officers get an Item requests entry that opens the item desk (B4)', (tester) async {
-    var opened = 0;
-    final officer = AuthStore(
-      FixtureAuthRepository(sessionUser: const User(name: 'Olive Officer', sr: '20-00001', role: UserRole.officer)),
-    );
-    await officer.restore();
-    await pumpProfile(tester, authStore: officer, onOpenPrintQueue: () {}, onOpenItemRequests: () => opened++);
-
-    await tester.ensureVisible(find.text('Item requests'));
-    await tester.tap(find.text('Item requests'));
+    await tester.ensureVisible(find.text('Officer console'));
+    await tester.tap(find.text('Officer console'));
     expect(opened, 1);
   });
 }

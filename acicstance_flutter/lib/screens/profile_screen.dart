@@ -39,8 +39,7 @@ class ProfileScreen extends StatelessWidget {
     required this.onGoToInbox,
     required this.onGoToFeedback,
     required this.onLoggedOut,
-    this.onOpenPrintQueue,
-    this.onOpenItemRequests,
+    this.onOpenOfficerConsole,
   });
 
   final VoidCallback onGoToRewards;
@@ -51,11 +50,9 @@ class ProfileScreen extends StatelessWidget {
   /// Auth, mirroring the source's `navigation.replace('Auth')`.
   final VoidCallback onLoggedOut;
 
-  /// Officers only: the print desk (B3). The row is hidden for everyone else.
-  final VoidCallback? onOpenPrintQueue;
-
-  /// Officers only: the item desk (B4).
-  final VoidCallback? onOpenItemRequests;
+  /// Officers only: the officer console (B5 — print queue, item requests,
+  /// stock, slots, roles). The row is hidden for everyone else.
+  final VoidCallback? onOpenOfficerConsole;
 
   @override
   Widget build(BuildContext context) {
@@ -133,31 +130,19 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
-          if ((currentUser?.isOfficer ?? false) && onOpenPrintQueue != null) ...[
+          if ((currentUser?.isOfficer ?? false) && onOpenOfficerConsole != null) ...[
             const SectionHeader(title: 'Officer', variant: SectionHeaderVariant.small),
             Reveal(
               delay: 245,
               child: AppCard(
                 margin: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(bottom: 20),
                 padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    ProfileRow(
-                      icon: Icon(Icons.print_outlined, size: 20, color: colors.blueLight),
-                      title: 'Print queue',
-                      subtitle: 'Open files and move jobs along',
-                      onPressed: onOpenPrintQueue,
-                      isLast: onOpenItemRequests == null,
-                    ),
-                    if (onOpenItemRequests != null)
-                      ProfileRow(
-                        icon: Icon(Icons.inventory_2_outlined, size: 20, color: colors.blueLight),
-                        title: 'Item requests',
-                        subtitle: 'Hand out supplies and take back loans',
-                        onPressed: onOpenItemRequests,
-                        isLast: true,
-                      ),
-                  ],
+                child: ProfileRow(
+                  icon: Icon(Icons.admin_panel_settings_outlined, size: 20, color: colors.blueLight),
+                  title: 'Officer console',
+                  subtitle: 'Queues, stock, slots and roles',
+                  onPressed: onOpenOfficerConsole,
+                  isLast: true,
                 ),
               ),
             ),

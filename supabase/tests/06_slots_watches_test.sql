@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(16);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a1111111-1111-1111-1111-111111111111', '21-01111@g.batstate-u.edu.ph', '{"full_name":"Ana"}'),
@@ -52,6 +52,9 @@ select is((select (v->>'starts_at')::timestamptz from t where k = 'ben'),
           (select starts_at from public.slots where id = '51000000-0000-0000-0000-000000000002'),
           'a full slot is skipped for the next one');
 select is((select count(*)::int from public.stock_watches), 0, 'students cannot see each other''s watches');
+select throws_ok(
+  $$ insert into public.slots (category_id, starts_at, ends_at, capacity) values ('printing', now() + interval '1 day', now() + interval '1 day 1 hour', 9) $$,
+  '42501', null, 'students cannot add slots (B5 console is officer-only)');
 select lives_ok(format($$ select public.cancel_request('%s') $$, (select v->>'request_id' from t where k = 'ben')),
                 'a student can cancel a reservation');
 reset role;
@@ -63,6 +66,9 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c3333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
 select throws_ok(format($$ select public.advance_request('%s', 'queued') $$, (select v->>'request_id' from t where k = 'ana')),
                  'invalid_transition', 'a reservation only goes to completed');
+select lives_ok(
+  $$ insert into public.slots (category_id, starts_at, ends_at, capacity) values ('printing', now() + interval '1 day', now() + interval '1 day 1 hour', 4) $$,
+  'officers add slots from the console');
 select lives_ok(format($$ select public.advance_request('%s', 'completed') $$, (select v->>'request_id' from t where k = 'ana')),
                 'the desk marks the student as attended');
 select is((select sum(delta)::int from public.points_ledger where user_id = 'a1111111-1111-1111-1111-111111111111'),

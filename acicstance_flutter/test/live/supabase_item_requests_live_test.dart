@@ -155,6 +155,28 @@ void main() {
     );
   }, skip: skip);
 
+  test('officer console (B5): stock, slots and member search work against the real tables', () async {
+    final stock = await desk.stockItems();
+    final glue = stock.firstWhere((s) => s.name == 'Glue');
+    await desk.setStock(glue.id, available: 7, total: glue.total);
+    expect((await desk.stockItems()).firstWhere((s) => s.id == glue.id).available, 7);
+
+    final targets = await desk.slotTargets();
+    expect(targets.map((t) => t.label), containsAll(['Printing Slots', 'Binding Slots']));
+    final start = DateTime.now().add(const Duration(days: 3));
+    await desk.addSlot(NewSlot(target: targets.first, startsAt: start, minutes: 30, capacity: 2));
+    final slot = (await desk.upcomingSlots()).firstWhere((s) => s.startsAt.difference(start).inSeconds.abs() < 2);
+    await desk.removeSlot(slot.id);
+    expect((await desk.upcomingSlots()).map((s) => s.id), isNot(contains(slot.id)));
+
+    expect((await desk.members('Item Ana')).single.role, UserRole.student);
+    await expectLater(
+      desk.setRole((await desk.members('Item Ana')).single.id, UserRole.officer),
+      throwsA(isA<RequestException>().having((e) => e.failure, 'failure', RequestFailure.notAllowed)),
+      reason: 'only admins change roles',
+    );
+  }, skip: skip);
+
   test('Reviewer Hub list: lent resources say Borrow, the lecture link says Receive', () async {
     final items = await SupabaseCatalogRepository(ana).reviewerItems();
     expect(items.map((i) => i.name), contains('Past Exams'));

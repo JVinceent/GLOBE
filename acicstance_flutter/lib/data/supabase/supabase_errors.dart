@@ -23,6 +23,8 @@ RequestException toRequestException(Object e) {
       'invalid_items' || 'not_requestable' || 'not_reservable' => RequestFailure.invalidItems,
       'no_slots_available' => RequestFailure.noSlotsAvailable,
       'already_reserved' => RequestFailure.alreadyReserved,
+      'cannot_demote_self' => RequestFailure.cannotDemoteSelf,
+      _ when e.code == '23514' => RequestFailure.invalidStock, // a CHECK, e.g. available > total
       'not_cancellable' => RequestFailure.notCancellable,
       'request_not_found' => RequestFailure.notFound,
       'not_officer' => RequestFailure.notAllowed,

@@ -74,6 +74,76 @@ class FixtureOfficerRepository implements OfficerRepository {
     ),
   ];
 
+  final List<StockItem> _stock = [
+    const StockItem(id: 'pocket-wifi', categoryName: 'WiFi', name: 'Pocket WiFi Unit', available: 2, total: 4),
+    const StockItem(id: 'ballpen', categoryName: 'School Supplies Granting', name: 'Ballpen', available: 30),
+  ];
+
+  static const _targets = [
+    SlotTarget(categoryId: 'printing', label: 'Printing Slots'),
+    SlotTarget(categoryId: 'binding', label: 'Binding Slots'),
+  ];
+
+  final List<SlotInfo> _slots = [];
+  var _slotSeq = 0;
+
+  final List<Member> _members = [
+    const Member(id: 'm1', name: 'Juan Dela Cruz', srCode: '21-00000', role: UserRole.student),
+    const Member(id: 'm2', name: 'Olive Officer', srCode: '20-00001', role: UserRole.officer),
+  ];
+
+  @override
+  Future<List<StockItem>> stockItems() async => List.unmodifiable(_stock);
+
+  @override
+  Future<void> setStock(String itemId, {required int available, int? total}) async {
+    if (available < 0 || (total != null && available > total)) throw const RequestException(RequestFailure.invalidStock);
+    final i = _stock.indexWhere((s) => s.id == itemId);
+    if (i < 0) throw const RequestException(RequestFailure.notFound);
+    final s = _stock[i];
+    _stock[i] = StockItem(id: s.id, categoryName: s.categoryName, name: s.name, available: available, total: total);
+  }
+
+  @override
+  Future<List<SlotTarget>> slotTargets() async => _targets;
+
+  @override
+  Future<List<SlotInfo>> upcomingSlots() async => List.unmodifiable(_slots);
+
+  @override
+  Future<void> addSlot(NewSlot s) async {
+    _slots
+      ..add(SlotInfo(
+        id: 'slot-${_slotSeq++}',
+        label: s.target.label,
+        startsAt: s.startsAt,
+        endsAt: s.startsAt.add(Duration(minutes: s.minutes)),
+        capacity: s.capacity,
+        booked: 0,
+      ))
+      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+  }
+
+  @override
+  Future<void> removeSlot(String slotId) async => _slots.removeWhere((s) => s.id == slotId && s.removable);
+
+  @override
+  Future<List<Member>> members(String query) async {
+    final q = query.trim().toLowerCase();
+    return [
+      for (final m in _members)
+        if (q.isEmpty || m.name.toLowerCase().contains(q) || (m.srCode ?? '').contains(q)) m,
+    ];
+  }
+
+  @override
+  Future<void> setRole(String userId, UserRole role) async {
+    final i = _members.indexWhere((m) => m.id == userId);
+    if (i < 0) throw const RequestException(RequestFailure.notFound);
+    final m = _members[i];
+    _members[i] = Member(id: m.id, name: m.name, srCode: m.srCode, role: role);
+  }
+
   @override
   Future<List<OfficerPrintJob>> printQueue() async => List.unmodifiable(_jobs);
 

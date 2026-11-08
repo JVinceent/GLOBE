@@ -92,6 +92,124 @@ class SupabaseOfficerRepository implements OfficerRepository {
     ];
   });
 
+  // --- console (B5) — direct table writes, allowed by the officer RLS
+  // policies (admins: set_user_role) --------------------------------------------
+
+  @override
+  Future<List<StockItem>> stockItems() => guardRequest(() async {
+    final rows = await _client
+        .from('inventory_items')
+        .select('id, name, stock_available, stock_total, sort, category:inventory_categories(name, sort)')
+        .eq('is_active', true)
+        .not('stock_available', 'is', null);
+    int catSort(Map<String, dynamic> r) => ((r['category'] as Map?)?['sort'] as int?) ?? 0;
+    final sorted = [...rows]
+      ..sort((a, b) {
+        final c = catSort(a).compareTo(catSort(b));
+        return c != 0 ? c : (a['sort'] as int).compareTo(b['sort'] as int);
+      });
+    return [
+      for (final r in sorted)
+        StockItem(
+          id: r['id'] as String,
+          categoryName: ((r['category'] as Map?)?['name'] as String?) ?? '',
+          name: r['name'] as String,
+          available: r['stock_available'] as int,
+          total: r['stock_total'] as int?,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> setStock(String itemId, {required int available, int? total}) => guardRequest(() async {
+    if (available < 0 || (total != null && available > total)) throw const RequestException(RequestFailure.invalidStock);
+    await _client.from('inventory_items').update({'stock_available': available, 'stock_total': total}).eq('id', itemId);
+  });
+
+  @override
+  Future<List<SlotTarget>> slotTargets() => guardRequest(() async {
+    final (cats, subjects) = await (
+      _client.from('inventory_categories').select('id, summary_title').inFilter('id', ['printing', 'binding']),
+      _client
+          .from('inventory_items')
+          .select('id, name')
+          .eq('category_id', 'tutoring')
+          .eq('item_group', 'slot')
+          .eq('is_active', true)
+          .order('sort', ascending: true),
+    ).wait;
+    return [
+      for (final c in cats)
+        SlotTarget(categoryId: c['id'] as String, label: (c['summary_title'] as String?) ?? c['id'] as String),
+      for (final s in subjects)
+        SlotTarget(categoryId: 'tutoring', itemId: s['id'] as String, label: 'Tutoring · ${s['name']}'),
+    ];
+  });
+
+  @override
+  Future<List<SlotInfo>> upcomingSlots() => guardRequest(() async {
+    final rows = await _client
+        .from('slots')
+        .select('id, starts_at, ends_at, capacity, booked, item:inventory_items(name), category:inventory_categories(summary_title)')
+        .eq('is_active', true)
+        .gt('starts_at', DateTime.now().toUtc().toIso8601String())
+        .order('starts_at', ascending: true)
+        .limit(200);
+    return [
+      for (final r in rows)
+        SlotInfo(
+          id: r['id'] as String,
+          label: ((r['item'] as Map?)?['name'] as String?) ??
+              ((r['category'] as Map?)?['summary_title'] as String?) ??
+              'Slot',
+          startsAt: DateTime.parse(r['starts_at'] as String).toLocal(),
+          endsAt: DateTime.parse(r['ends_at'] as String).toLocal(),
+          capacity: r['capacity'] as int,
+          booked: r['booked'] as int,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> addSlot(NewSlot s) => guardRequest(() async {
+    await _client.from('slots').insert({
+      'category_id': s.target.categoryId,
+      'item_id': s.target.itemId,
+      'starts_at': s.startsAt.toUtc().toIso8601String(),
+      'ends_at': s.startsAt.add(Duration(minutes: s.minutes)).toUtc().toIso8601String(),
+      'capacity': s.capacity,
+    });
+  });
+
+  @override
+  Future<void> removeSlot(String slotId) => guardRequest(() async {
+    // `booked = 0` server-side too, so a slot booked a moment ago stays.
+    await _client.from('slots').update({'is_active': false}).eq('id', slotId).eq('booked', 0);
+  });
+
+  @override
+  Future<List<Member>> members(String query) => guardRequest(() async {
+    // Characters PostgREST's `or` filter treats as syntax are dropped.
+    final q = query.replaceAll(RegExp(r'[,()%*\\]'), ' ').trim();
+    var request = _client.from('profiles').select('id, full_name, sr_code, role');
+    if (q.isNotEmpty) request = request.or('full_name.ilike.%$q%,sr_code.ilike.%$q%');
+    final rows = await request.order('full_name', ascending: true).limit(30);
+    return [
+      for (final r in rows)
+        Member(
+          id: r['id'] as String,
+          name: (r['full_name'] as String?) ?? '—',
+          srCode: r['sr_code'] as String?,
+          role: UserRole.parse(r['role'] as String?),
+        ),
+    ];
+  });
+
+  @override
+  Future<void> setRole(String userId, UserRole role) => guardRequest(
+    () => _client.rpc<void>('set_user_role', params: {'target': userId, 'new_role': role.name}),
+  );
+
   @override
   Future<void> advance(String requestId, RequestState to) => guardRequest(
     () => _client.rpc<void>('advance_request', params: {'p_request_id': requestId, 'p_to': to.dbName}),

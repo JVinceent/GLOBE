@@ -31,6 +31,10 @@ import '../screens/services_directory_screen.dart';
 import '../screens/splash_screen.dart';
 import '../state/auth_store.dart';
 import '../state/toast_store.dart';
+import '../screens/officer_console/members_screen.dart';
+import '../screens/officer_console/slots_screen.dart';
+import '../screens/officer_console/stock_screen.dart';
+import '../screens/officer_console_screen.dart';
 import '../screens/officer_item_requests_screen.dart';
 import '../screens/officer_print_queue_screen.dart';
 import '../screens/request_detail_screen.dart';
@@ -102,6 +106,10 @@ class AppRoutes {
   static String requestDetailFor(String id) => '/request/${Uri.encodeComponent(id)}';
   static const officerPrintQueue = '/officer/print-queue'; // officers only
   static const officerItemRequests = '/officer/item-requests'; // officers only (B4)
+  static const officerConsole = '/officer'; // officers only (B5)
+  static const officerStock = '/officer/stock';
+  static const officerSlots = '/officer/slots';
+  static const officerMembers = '/officer/members'; // admins only
 }
 
 /// `fromHome` mirrors the source's fixed-`true` param the RN app documents
@@ -197,8 +205,7 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
                   onGoToRewards: () => _goToTab(context, AppRoutes.rewards),
                   onGoToInbox: () => _goToTab(context, AppRoutes.inbox),
                   onGoToFeedback: () => context.push(AppRoutes.feedback),
-                  onOpenPrintQueue: () => context.push(AppRoutes.officerPrintQueue),
-                  onOpenItemRequests: () => context.push(AppRoutes.officerItemRequests),
+                  onOpenOfficerConsole: () => context.push(AppRoutes.officerConsole),
                   // context.go (not push) mirrors the source's
                   // navigation.replace('Auth') — logging out is a one-way
                   // hand-off, no back-swipe into the authenticated shell.
@@ -430,6 +437,35 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
             (context.read<AuthStore>().currentUser?.isOfficer ?? false) ? null : AppRoutes.profile,
         builder: (context, state) => OfficerItemRequestsScreen(onBack: () => Navigator.of(context).pop()),
       ),
+      // B5 console. Guards are convenience only: RLS / set_user_role decide.
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerConsole,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerConsoleScreen(
+          onBack: () => Navigator.of(context).pop(),
+          onOpen: (id) => context.push('${AppRoutes.officerConsole}/$id'),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerStock,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerStockScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerSlots,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerSlotsScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerMembers,
+        redirect: (context, state) =>
+            (context.read<AuthStore>().currentUser?.isAdmin ?? false) ? null : AppRoutes.profile,
+        builder: (context, state) => OfficerMembersScreen(onBack: () => Navigator.of(context).pop()),
+      ),
     ],
   );
 }
@@ -551,3 +587,8 @@ class _ResolveState<T extends Object> extends State<_Resolve<T>> {
     );
   }
 }
+
+/// Route guard for officer screens (convenience only — the server checks
+/// `is_officer()` on every read and write).
+String? _officersOnly(BuildContext context, GoRouterState state) =>
+    (context.read<AuthStore>().currentUser?.isOfficer ?? false) ? null : AppRoutes.profile;

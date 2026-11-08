@@ -537,7 +537,26 @@ The app side:
 - **One-tap repeat request**: "Request again" on history rows clones items/options.
 - **Exit:** two students racing for the last item → exactly one succeeds (pgTAP test).
 
-### B5 — Officer console
+### B5 — Officer console — 🟡 part 1 built locally (branch `backend/b5-console`, on top of B4)
+**Part 1 done (2026-11-08):** no migration needed — the B2/B4 officer RLS policies and B1's
+`set_user_role` already allow it.
+- Profile → **Officer console** hub: Print queue, Item requests (incl. reservations),
+  **Stock** (set available / total per item, changes reach students live), **Slots** (add
+  with date, time, length, places; remove only unbooked ones), and for admins **Members &
+  roles** (search by name / SR Code, set Student / Officer / Admin).
+- `OfficerRepository` gained the console calls. The role route is admin-only (the server
+  checks again).
+- Tests kept lean: 2 pgTAP checks (only officers add slots) + one live check of the console
+  queries.
+
+**Part 2 open:**
+- events/FAQ editing
+- QR pickup (scanner package)
+- officer runbook (§10)
+- general approvals screen: nothing produces `submitted → approved` requests yet — contest
+  support will.
+- officers can't cancel a reservation from the desk yet.
+
 - Role-gated section (web-friendly layout): all queues, approvals (`submitted → approved/
   rejected`), inventory & stock editing, slots, events/FAQ editing, user role management
   (admin only).
