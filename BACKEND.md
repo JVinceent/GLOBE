@@ -765,18 +765,18 @@ These line items feed the Globe grant budget. Re-check every price before quotin
 
 ## 11. Open questions
 
-1. D2 — the exact BatStateU student email format, and whether students actually use that inbox.
+1. ~~D2 — student email format~~ — confirmed 2026-11-09: `<sr-code>@g.batstate-u.edu.ph`.
 2. ~~D8 — printing points~~ — decided: flat +5 per completed print request.
 3. Is printing free within a semester allocation (MAIN.pdf Ch. 5) in v1? If yes, add
    `print_allowances` (per user per semester) to B3.
-4. Who are the first officer/admin accounts, and who approves role changes?
+4. ~~First admins~~ — decided 2026-11-09: the student council's school emails; `24-01059` is the first admin. Pre-approved via `role_grants` (migration 0008, owner adds rows in Studio). The Corner's Gmail owns the Supabase project (D12).
 5. Pickup location(s) — one office (`aCICST Office, 2nd Floor`) or several?
 6. Does the officer console need to work on phones, or desk PC only?
 7. Which org account owns the external services (D12)? Does the org have / can it get a
    D-U-N-S number for Google Play?
-8. Does BatStateU require approval before the app collects student data?
+8. ~~University approval for data collection~~ — answered 2026-11-09: not required (the Privacy Notice + consent still apply, §8.1).
 9. iOS: needed during the grant period, or after?
-10. Does BatStateU IT allow third-party apps to use "Sign in with Google" on
+10. ~~Sign in with Google allowed?~~ — answered 2026-11-09: yes. Was: Does BatStateU IT allow third-party apps to use "Sign in with Google" on
     `@g.batstate-u.edu.ph` accounts? (Ask before B1.)
 
 ---
