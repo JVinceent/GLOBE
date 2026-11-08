@@ -51,6 +51,10 @@ enum AuthFailure {
   /// Couldn't reach the server.
   network,
 
+  /// The student closed the Google account picker (or, on web, the page is
+  /// redirecting to Google). Not an error — no message is shown.
+  canceled,
+
   unknown,
 }
 
@@ -67,8 +71,9 @@ class AuthResult {
 /// Student authentication (BACKEND.md §3.6). Guests never touch this — guest
 /// mode is local to [AuthStore].
 ///
-/// SR Code + password maps to `<sr_code>@<school domain>` behind the scenes;
-/// Google sign-in is added to this interface in the Google part of B1.
+/// SR Code + password maps to `<sr_code>@<school domain>` behind the scenes.
+/// "Continue with Google" is the primary path when configured; the school
+/// domain is enforced by the server, not the account picker.
 abstract interface class AuthRepository {
   /// The signed-in user, if a session is active (after [restoreSession]).
   User? get currentUser;
@@ -83,6 +88,18 @@ abstract interface class AuthRepository {
   Future<AuthResult> signInWithSrCode(String srCode, String password);
 
   Future<AuthResult> signUp(SignupInput input);
+
+  /// Whether "Continue with Google" is configured for this build (hidden
+  /// otherwise).
+  bool get supportsGoogle;
+
+  /// Signs in (or up, on first use) with the student's Google account. A new
+  /// account comes back with [User.needsProfile] true.
+  Future<AuthResult> signInWithGoogle();
+
+  /// First-Google-sign-in step: section, program and Privacy Notice consent,
+  /// recorded together by the server. Returns the updated user.
+  Future<User> completeProfile({required String section, required String program, required String consentVersion});
 
   Future<void> signOut();
 }

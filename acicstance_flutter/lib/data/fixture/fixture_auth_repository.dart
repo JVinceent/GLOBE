@@ -9,11 +9,14 @@ import '../repositories/auth_repository.dart';
 /// Default for tests, goldens and offline demos.
 ///
 /// [sessionUser] lets a test start "already signed in" (e.g. as an officer):
-/// [restoreSession] returns it.
+/// [restoreSession] returns it. [googleUser] turns on "Continue with Google"
+/// and is who the picker "returns" (null keeps the button hidden, like a
+/// build without a Google client ID).
 class FixtureAuthRepository implements AuthRepository {
-  FixtureAuthRepository({User? sessionUser}) : _session = sessionUser;
+  FixtureAuthRepository({User? sessionUser, this.googleUser}) : _session = sessionUser;
 
   final User? _session;
+  final User? googleUser;
 
   final Map<String, ({User user, String password})> _profiles = {};
   final _changes = StreamController<User?>.broadcast();
@@ -51,6 +54,24 @@ class FixtureAuthRepository implements AuthRepository {
     );
     _profiles[input.sr] = (user: user, password: input.password);
     return _setCurrent(user);
+  }
+
+  @override
+  bool get supportsGoogle => googleUser != null;
+
+  @override
+  Future<AuthResult> signInWithGoogle() async {
+    final user = googleUser;
+    if (user == null) return const AuthResult.failure(AuthFailure.canceled);
+    return _setCurrent(user);
+  }
+
+  @override
+  Future<User> completeProfile({required String section, required String program, required String consentVersion}) async {
+    final u = _current!;
+    final done = User(name: u.name, sr: u.sr, section: section, program: program, role: u.role);
+    _setCurrent(done);
+    return done;
   }
 
   @override

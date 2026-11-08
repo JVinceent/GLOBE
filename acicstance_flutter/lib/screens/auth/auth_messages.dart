@@ -11,5 +11,6 @@ String authFailureMessage(AuthFailure failure) => switch (failure) {
   AuthFailure.emailNotConfirmed => 'Check your school email and tap the confirmation link, then log in.',
   AuthFailure.consentRequired => 'Please agree to the Privacy Notice to create an account.',
   AuthFailure.network => 'Can’t reach the server — check your connection and try again.',
+  AuthFailure.canceled => '',
   AuthFailure.unknown => 'Something went wrong — please try again.',
 };

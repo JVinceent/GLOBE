@@ -44,6 +44,13 @@ class AuthStore extends ChangeNotifier {
 
   Future<AuthResult> signup(SignupInput input) => _repository.signUp(input);
 
+  bool get supportsGoogle => _repository.supportsGoogle;
+
+  Future<AuthResult> continueWithGoogle() => _repository.signInWithGoogle();
+
+  Future<User> completeProfile({required String section, required String program, required String consentVersion}) =>
+      _repository.completeProfile(section: section, program: program, consentVersion: consentVersion);
+
   User continueAsGuest() {
     const guest = User(name: 'Guest', guest: true);
     _currentUser = guest;

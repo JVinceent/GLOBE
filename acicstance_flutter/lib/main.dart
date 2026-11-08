@@ -52,7 +52,9 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
   void initState() {
     super.initState();
     final restored = _authStore.restore();
-    _router = buildAppRouter(isSignedIn: () async => (await restored) != null);
+    // A Google sign-in that never finished its profile step goes back to
+    // Auth, which resumes that step.
+    _router = buildAppRouter(isSignedIn: () async => !((await restored)?.needsProfile ?? true));
     _themeStore.hydrate();
   }
 

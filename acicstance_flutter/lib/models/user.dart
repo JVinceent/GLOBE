@@ -22,6 +22,7 @@ class User {
     this.referralCode,
     this.role = UserRole.student,
     this.guest = false,
+    this.consented = true,
   });
 
   /// Supabase auth user id (`profiles.id`). Null for guests and fixture users.
@@ -46,4 +47,11 @@ class User {
   bool get isOfficer => role == UserRole.officer || role == UserRole.admin;
 
   bool get isAdmin => role == UserRole.admin;
+
+  /// Agreed to the Privacy Notice (`profiles.privacy_consent_version` set).
+  final bool consented;
+
+  /// A first Google sign-in that hasn't finished the "Finish your profile"
+  /// step yet (no consent, section or program) — BACKEND.md §3.6.
+  bool get needsProfile => !guest && (!consented || section == null || program == null);
 }
