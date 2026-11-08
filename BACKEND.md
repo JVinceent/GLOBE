@@ -458,7 +458,7 @@ cleanup job (add to the privacy notice — §8.1); Q3 (semester print allowance)
 - **Milestone: officer pilot** (MAIN.pdf rollout phase 1, 40–100 officers) can start here,
   via APK + Firebase App Distribution.
 
-### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 built locally (branch `backend/b4-requests`, on top of B3)
+### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 on hosted (branch `backend/b4-requests`, on top of B3, not merged)
 **Part 1 done (2026-11-08) — item requests:** migration `0006`:
 - `inventory_categories.request_kind` / `service_id` (which categories can be requested and
   as what), `inventory_items.is_loan` / `request_icon` (borrowed vs given; which rows appear on
@@ -537,7 +537,7 @@ The app side:
 - **One-tap repeat request**: "Request again" on history rows clones items/options.
 - **Exit:** two students racing for the last item → exactly one succeeds (pgTAP test).
 
-### B5 — Officer console — 🟡 part 1 built locally (branch `backend/b5-console`, on top of B4)
+### B5 — Officer console — 🟡 part 1 on hosted (branch `backend/b5-console`, on top of B4, not merged)
 **Part 1 done (2026-11-08):** no migration needed — the B2/B4 officer RLS policies and B1's
 `set_user_role` already allow it.
 - Profile → **Officer console** hub: Print queue, Item requests (incl. reservations),
