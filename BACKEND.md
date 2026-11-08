@@ -344,7 +344,18 @@ moves into the phase where each screen gets live data (no point refactoring a sc
 Until then those files still import `data/fixtures/` — allowed only for the items above
 (CLAUDE.md rule 2 applies to all new code).
 
-### B1 — Auth & profiles
+### B1 — Auth & profiles — 🟡 in progress (branch `backend/b1-auth`)
+**Done (2026-11-08):** Supabase CLI + `supabase/` (CLI pinned in root `package.json`);
+migrations `0001` (profiles, app_config, sign-up trigger with domain lock, RLS, roles) and
+`0002` (privacy consent, enforced server-side); 25 pgTAP tests; `AuthRepository` (fixture +
+Supabase), SR Code login/sign-up, session restore; `ConfigRepository` + `UpdateGate`;
+DRAFT Privacy Notice + consent checkbox; Sentry wiring (off until `SENTRY_DSN` is set);
+CI workflow; `env/example.json`.
+**Open:** `supabase db push` to the hosted project (needs the owner's login); custom SMTP so
+confirmation emails reach students; Privacy Notice review (officers + BatStateU DPO) and a
+contact address; Sentry project + DSN; release keystore; Google sign-in (blocked on D2 email
+format, Google Cloud project, §11 Q10); seed officer/admin accounts on hosted.
+
 - **Setup (carried from B0):** Supabase CLI + `supabase init` at repo root (`supabase/`
   committed); link the `acicstance-dev` project; add `supabase_flutter`; `env/example.json`
   (+ gitignored `env/dev.json`); `Repositories.supabase()` in `backend.dart`.
