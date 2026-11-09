@@ -62,7 +62,7 @@ void main() {
 
     await submitCart(tester, 'Request Items');
 
-    expect(find.text('Request sent for 1 item type — pick up at the CICS help desk.'), findsOneWidget);
+    expect(find.text('Request sent for 1 item type — pick up at the CICSSC Office.'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text('Select items'), findsOneWidget);
   });

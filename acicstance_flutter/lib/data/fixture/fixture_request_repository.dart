@@ -28,7 +28,7 @@ class FixtureRequestRepository implements RequestRepository {
     ticketNumber: transactions_fixture.queueTicket.myTicketNumber,
     aheadCount: transactions_fixture.queueTicket.aheadCount,
     nowServing: transactions_fixture.queueTicket.nowServingNumber,
-    pickupLocation: 'aCICST Office, 2nd Floor',
+    pickupLocation: 'CICSSC Office, Ground Floor, Left Wing',
     print: const PrintJobDetail(
       fileName: 'Thesis_Chapter_3.pdf',
       paper: 'Long Bond Paper',
@@ -68,7 +68,7 @@ class FixtureRequestRepository implements RequestRepository {
     serviceName: 'School Essentials Borrowing',
     state: RequestState.inProgress,
     createdAt: DateTime(2024, 12, 16, 8, 30),
-    pickupLocation: 'CICS Help Desk',
+    pickupLocation: 'CICSSC Office, Ground Floor, Left Wing',
     items: const [RequestItemLine(name: 'Scientific Calculator', qty: 1, loan: true)],
   );
 

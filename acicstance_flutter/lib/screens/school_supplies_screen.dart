@@ -142,7 +142,7 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
     final state = _current;
     final n = state.added.length;
     final msg = mode == SchoolSuppliesMode.granting
-        ? 'Request sent for $n item type${n == 1 ? '' : 's'} — pick up at the CICS help desk.'
+        ? 'Request sent for $n item type${n == 1 ? '' : 's'} — pick up at the CICSSC Office.'
         : 'Borrow request sent for $n item type${n == 1 ? '' : 's'} — you’ll be notified once it’s ready.';
     final lines = [
       for (final item in _itemsByMode[mode] ?? const <SchoolSupplyItem>[])

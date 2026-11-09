@@ -144,6 +144,73 @@ class FixtureOfficerRepository implements OfficerRepository {
     _members[i] = Member(id: m.id, name: m.name, srCode: m.srCode, role: role);
   }
 
+  // --- console, part 2 ----------------------------------------------------------
+
+  final List<EventDraft> _events = [
+    const EventDraft(
+      id: 'acicstance-launch',
+      badge: 'CICS',
+      name: 'aCICStance Launch',
+      description: 'Meet the aCICStance Corner team.',
+      dateLabel: 'August 20, 2026',
+      timeLabel: '10:00 AM',
+      location: 'CICS Lobby',
+    ),
+  ];
+
+  final List<FaqDraft> _faqs = [
+    const FaqDraft(id: 'is-printing-free', question: 'Is printing free?', answer: 'Yes, for CICS students.'),
+  ];
+
+  @override
+  Future<void> cancelRequest(String requestId) async {
+    final before = _items.length + _jobs.length;
+    _items.removeWhere((r) => r.requestId == requestId);
+    _jobs.removeWhere((j) => j.requestId == requestId);
+    if (_items.length + _jobs.length == before) throw const RequestException(RequestFailure.notFound);
+    _changes.add(null);
+  }
+
+  @override
+  Future<List<EventDraft>> consoleEvents() async => List.unmodifiable(_events);
+
+  @override
+  Future<void> saveEvent(EventDraft e) async {
+    final i = e.id == null ? -1 : _events.indexWhere((x) => x.id == e.id);
+    final saved = EventDraft(
+      id: e.id ?? consoleSlug(e.name),
+      badge: e.badge,
+      name: e.name,
+      description: e.description,
+      dateLabel: e.dateLabel,
+      timeLabel: e.timeLabel,
+      location: e.location,
+      isPublished: e.isPublished,
+    );
+    i < 0 ? _events.add(saved) : _events[i] = saved;
+  }
+
+  @override
+  Future<void> deleteEvent(String id) async => _events.removeWhere((e) => e.id == id);
+
+  @override
+  Future<List<FaqDraft>> consoleFaqs() async => List.unmodifiable(_faqs);
+
+  @override
+  Future<void> saveFaq(FaqDraft f) async {
+    final i = f.id == null ? -1 : _faqs.indexWhere((x) => x.id == f.id);
+    final saved = FaqDraft(
+      id: f.id ?? consoleSlug(f.question),
+      question: f.question,
+      answer: f.answer,
+      isPublished: f.isPublished,
+    );
+    i < 0 ? _faqs.add(saved) : _faqs[i] = saved;
+  }
+
+  @override
+  Future<void> deleteFaq(String id) async => _faqs.removeWhere((f) => f.id == id);
+
   @override
   Future<List<OfficerPrintJob>> printQueue() async => List.unmodifiable(_jobs);
 

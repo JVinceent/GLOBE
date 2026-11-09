@@ -562,13 +562,18 @@ The app side:
 - Tests kept lean: 2 pgTAP checks (only officers add slots) + one live check of the console
   queries.
 
-**Part 2 open:**
-- events/FAQ editing
-- QR pickup (scanner package)
-- officer runbook (§10)
-- general approvals screen: nothing produces `submitted → approved` requests yet — contest
-  support will.
-- officers can't cancel a reservation from the desk yet.
+**Part 2 done (2026-11-09):**
+- **Events** and **FAQs** editors in the console (add / edit / hide / delete; hidden rows
+  never reach students — the public queries filter `is_published`).
+- **Cancel** a reservation from the desk (`cancel_request` already allowed officers).
+- One pickup place in `app_config.pickup_location`, stamped on every new request by a
+  trigger (tutoring keeps its own place); catalog copy renamed to "CICSSC Office".
+- Console pages work on phones and the desk PC.
+- `docs/OFFICER_RUNBOOK.md` written.
+- **QR pickup: deferred** (decided 2026-11-09 — officers tap the button for now).
+
+**Still open:** general approvals screen (nothing produces `submitted → approved` yet —
+contest support will); `docs/HANDOVER.md`; push 0010 to hosted.
 
 - Role-gated section (web-friendly layout): all queues, approvals (`submitted → approved/
   rejected`), inventory & stock editing, slots, events/FAQ editing, user role management
@@ -783,8 +788,9 @@ These line items feed the Globe grant budget. Re-check every price before quotin
 3. Is printing free within a semester allocation (MAIN.pdf Ch. 5) in v1? If yes, add
    `print_allowances` (per user per semester) to B3.
 4. ~~First admins~~ — decided 2026-11-09: the student council's school emails; `24-01059` is the first admin. Pre-approved via `role_grants` (migration 0008, owner adds rows in Studio). The Corner's Gmail owns the Supabase project (D12).
-5. Pickup location(s) — one office (`aCICST Office, 2nd Floor`) or several?
-6. Does the officer console need to work on phones, or desk PC only?
+5. ~~Pickup location~~ — decided 2026-11-09: one place, **CICSSC Office, Ground Floor, Left
+   Wing** (`app_config.pickup_location`, migration 0010).
+6. ~~Console device~~ — decided 2026-11-09: both phones and the desk PC.
 7. Which org account owns the external services (D12)? Does the org have / can it get a
    D-U-N-S number for Google Play?
 8. ~~University approval for data collection~~ — answered 2026-11-09: not required (the Privacy Notice + consent still apply, §8.1).

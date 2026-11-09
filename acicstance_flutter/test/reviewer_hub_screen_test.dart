@@ -5,7 +5,7 @@ import 'package:acicstance_flutter/screens/reviewer_hub_screen.dart';
 import 'helpers/test_app.dart';
 
 /// Reviewer Hub: checkbox selection over `rhItems`, the "Request to
-/// Borrow" cart action, the "resource type(s)" / "the CICS help desk will
+/// Borrow" cart action, the "resource type(s)" / "the CICSSC Office will
 /// process this shortly" toast wording (distinct from Hygiene/School
 /// Supplies), the same `fromHome`-driven back target as Hygiene, and the
 /// plain static "Back" semantic label.
@@ -59,7 +59,7 @@ void main() {
     await submitCart(tester, 'Request to Borrow');
 
     expect(
-      find.text('Request sent for 1 resource type — the CICS help desk will process this shortly.'),
+      find.text('Request sent for 1 resource type — the CICSSC Office will process this shortly.'),
       findsOneWidget,
     );
   });

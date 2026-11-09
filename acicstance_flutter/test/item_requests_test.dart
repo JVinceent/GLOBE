@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.text('Request Items'));
     await pumpToast(tester);
 
-    expect(find.text('Request sent for 2 item types — pick up at the CICS help desk.'), findsOneWidget);
+    expect(find.text('Request sent for 2 item types — pick up at the CICSSC Office.'), findsOneWidget);
     expect([for (final l in requests.sent.single) '${l.qty} × ${l.name}'], ['1 × Ballpen', '2 × Notebook']);
   });
 
@@ -96,7 +96,7 @@ void main() {
     await tester.tap(find.text('Borrow'));
     await pumpToast(tester);
 
-    expect(find.text('Borrow request sent for Pocket WiFi Unit — pick it up at the CICS help desk.'), findsOneWidget);
+    expect(find.text('Borrow request sent for Pocket WiFi Unit — pick it up at the CICSSC Office.'), findsOneWidget);
     expect(requests.sent.single.single.qty, 1);
   });
 

@@ -11,7 +11,7 @@ import '../../state/toast_store.dart';
 String inventoryActionMessage(InventoryAction action, String name, {String? slotTime}) {
   switch (action) {
     case InventoryAction.borrow:
-      return 'Borrow request sent for $name — pick it up at the CICS help desk.';
+      return 'Borrow request sent for $name — pick it up at the CICSSC Office.';
     case InventoryAction.request:
       return "Request sent for $name — you'll be notified once it's ready for pickup.";
     case InventoryAction.reserve:

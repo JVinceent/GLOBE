@@ -22,29 +22,40 @@ class ConsolePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
+    // Phones use the full width; on the desk PC / tablets the content stays a
+    // readable column instead of stretching across the screen (D4, §11 Q6).
     return Screen(
       scroll: true,
       bottom: false,
       padding: const EdgeInsets.only(bottom: 26),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
-            child: Row(
-              children: [
-                AppBackButton(onPressed: onBack, semanticLabel: 'Back'),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(title, style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary)),
-                ),
-                ?action,
-              ],
-            ),
-          ),
-          child,
-        ],
+      child: Center(
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: _body(colors)),
       ),
+    );
+  }
+
+  Widget _body(ThemeColors colors) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
+          child: Row(
+            children: [
+              AppBackButton(onPressed: onBack, semanticLabel: 'Back'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
+                ),
+              ),
+              ?action,
+            ],
+          ),
+        ),
+        child,
+      ],
     );
   }
 }
@@ -58,7 +69,8 @@ Future<T?> showConsoleSheet<T>(BuildContext context, {required String title, req
     isScrollControlled: true,
     backgroundColor: colors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-    builder: (sheetContext) => Padding(
+    // Scrolls, so a long form (Events) still fits with the keyboard up.
+    builder: (sheetContext) => SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.xxl,
         AppSpacing.xl,
@@ -69,7 +81,10 @@ Future<T?> showConsoleSheet<T>(BuildContext context, {required String title, req
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: AppFont.poppinsExtraBold(fontSize: AppFontSize.lg, color: colors.textPrimary)),
+          Text(
+            title,
+            style: AppFont.poppinsExtraBold(fontSize: AppFontSize.lg, color: colors.textPrimary),
+          ),
           SizedBox(height: AppSpacing.lg),
           builder(sheetContext),
         ],

@@ -22,6 +22,8 @@ class OfficerConsoleScreen extends StatelessWidget {
   static const itemRequests = 'item-requests';
   static const stock = 'stock';
   static const slots = 'slots';
+  static const events = 'events';
+  static const faqs = 'faqs';
   static const members = 'members';
 
   @override
@@ -33,6 +35,8 @@ class OfficerConsoleScreen extends StatelessWidget {
       (Icons.inventory_2_outlined, 'Item requests', 'Hand out supplies, take back loans, reservations', itemRequests),
       (Icons.tune, 'Stock', 'Update counts after restocking or a count', stock),
       (Icons.event_available_outlined, 'Slots', 'Open printing, binding and tutoring slots', slots),
+      (Icons.campaign_outlined, 'Events', 'Add, edit or hide events on Home', events),
+      (Icons.help_outline, 'FAQs', 'Keep the answers students see up to date', faqs),
       if (isAdmin) (Icons.manage_accounts_outlined, 'Members & roles', 'Make someone an officer (admins)', members),
     ];
     return ConsolePage(

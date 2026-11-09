@@ -160,7 +160,7 @@ class _Body extends StatelessWidget {
               ('Total', '₱${job.total.toStringAsFixed(2)}'),
             ],
             for (final item in detail.items) (item.loan ? 'Borrowing' : 'Item', '${item.qty} × ${item.name}'),
-            if (detail.isLoan) ('Return to', 'CICS Help Desk'),
+            if (detail.isLoan) ('Return to', detail.pickupLocation ?? 'CICSSC Office'),
             if (detail.slotStart case final start?) ('Slot', formatSlotTime(start)),
             ('Submitted', submitted),
             if (detail.pickupLocation case final place?) ('Pick up at', place),

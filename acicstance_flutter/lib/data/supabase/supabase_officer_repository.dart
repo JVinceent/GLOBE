@@ -210,6 +210,94 @@ class SupabaseOfficerRepository implements OfficerRepository {
     () => _client.rpc<void>('set_user_role', params: {'target': userId, 'new_role': role.name}),
   );
 
+  // --- console, part 2 ----------------------------------------------------------
+  // events / faqs: the B2 "officers write" RLS policy allows these directly.
+
+  @override
+  Future<void> cancelRequest(String requestId) =>
+      guardRequest(() => _client.rpc<void>('cancel_request', params: {'p_request_id': requestId}));
+
+  @override
+  Future<List<EventDraft>> consoleEvents() => guardRequest(() async {
+    final rows = await _client
+        .from('events')
+        .select('id, badge, name, description, date_label, time_label, location, is_published')
+        .order('sort', ascending: true);
+    return [
+      for (final r in rows)
+        EventDraft(
+          id: r['id'] as String,
+          badge: r['badge'] as String,
+          name: r['name'] as String,
+          description: r['description'] as String,
+          dateLabel: r['date_label'] as String,
+          timeLabel: r['time_label'] as String,
+          location: r['location'] as String,
+          isPublished: r['is_published'] as bool,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> saveEvent(EventDraft e) => guardRequest(() async {
+    final row = {
+      'badge': e.badge,
+      'name': e.name,
+      'description': e.description,
+      'date_label': e.dateLabel,
+      'time_label': e.timeLabel,
+      'location': e.location,
+      'is_published': e.isPublished,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+    if (e.id case final id?) {
+      await _client.from('events').update(row).eq('id', id);
+    } else {
+      await _client.from('events').insert({...row, 'id': consoleSlug(e.name), 'sort': await _nextSort('events')});
+    }
+  });
+
+  @override
+  Future<void> deleteEvent(String id) => guardRequest(() => _client.from('events').delete().eq('id', id));
+
+  @override
+  Future<List<FaqDraft>> consoleFaqs() => guardRequest(() async {
+    final rows = await _client.from('faqs').select('id, question, answer, is_published').order('sort', ascending: true);
+    return [
+      for (final r in rows)
+        FaqDraft(
+          id: r['id'] as String,
+          question: r['question'] as String,
+          answer: r['answer'] as String,
+          isPublished: r['is_published'] as bool,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> saveFaq(FaqDraft f) => guardRequest(() async {
+    final row = {
+      'question': f.question,
+      'answer': f.answer,
+      'is_published': f.isPublished,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+    if (f.id case final id?) {
+      await _client.from('faqs').update(row).eq('id', id);
+    } else {
+      await _client.from('faqs').insert({...row, 'id': consoleSlug(f.question), 'sort': await _nextSort('faqs')});
+    }
+  });
+
+  @override
+  Future<void> deleteFaq(String id) => guardRequest(() => _client.from('faqs').delete().eq('id', id));
+
+  /// New rows go to the end of the list.
+  Future<int> _nextSort(String table) async {
+    final last = await _client.from(table).select('sort').order('sort', ascending: false).limit(1).maybeSingle();
+    return ((last?['sort'] as int?) ?? 0) + 1;
+  }
+
   @override
   Future<void> advance(String requestId, RequestState to) => guardRequest(
     () => _client.rpc<void>('advance_request', params: {'p_request_id': requestId, 'p_to': to.dbName}),

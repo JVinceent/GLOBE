@@ -20,7 +20,7 @@ import 'school_supplies/selected_items_bar.dart';
 /// checkbox rows and a floating [SelectedItemsBar] leading to a dedicated
 /// [ReviewerHubCartScreen]. State logic unchanged — still the shared
 /// [ResourceRequestController]. Continue's toast wording still differs
-/// from Hygiene/School Supplies ("resource type(s)" / "the CICS help desk
+/// from Hygiene/School Supplies ("resource type(s)" / "the CICSSC Office
 /// will process this shortly") — preserved verbatim.
 class ReviewerHubScreen extends StatefulWidget {
   const ReviewerHubScreen({super.key, required this.fromHome, required this.onBack, required this.onBackToHome});
@@ -62,7 +62,7 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
     final sent = await submitItemRequest(
       context,
       _controller.linesFor(_items),
-      successMessage: 'Request sent for $n resource type${n == 1 ? '' : 's'} — the CICS help desk will process this shortly.',
+      successMessage: 'Request sent for $n resource type${n == 1 ? '' : 's'} — the CICSSC Office will process this shortly.',
     );
     if (sent) _controller.reset();
     return sent;

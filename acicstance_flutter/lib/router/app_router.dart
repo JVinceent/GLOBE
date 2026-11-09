@@ -31,6 +31,8 @@ import '../screens/services_directory_screen.dart';
 import '../screens/splash_screen.dart';
 import '../state/auth_store.dart';
 import '../state/toast_store.dart';
+import '../screens/officer_console/events_screen.dart';
+import '../screens/officer_console/faqs_screen.dart';
 import '../screens/officer_console/members_screen.dart';
 import '../screens/officer_console/slots_screen.dart';
 import '../screens/officer_console/stock_screen.dart';
@@ -110,6 +112,8 @@ class AppRoutes {
   static const officerStock = '/officer/stock';
   static const officerSlots = '/officer/slots';
   static const officerMembers = '/officer/members'; // admins only
+  static const officerEvents = '/officer/events';
+  static const officerFaqs = '/officer/faqs';
 }
 
 /// `fromHome` mirrors the source's fixed-`true` param the RN app documents
@@ -458,6 +462,18 @@ GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
         path: AppRoutes.officerSlots,
         redirect: _officersOnly,
         builder: (context, state) => OfficerSlotsScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerEvents,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerEventsScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerFaqs,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerFaqsScreen(onBack: () => Navigator.of(context).pop()),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
