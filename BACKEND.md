@@ -395,6 +395,10 @@ Corner-owned GitHub account.
   - `app_config` table + update check on launch: newer version → "Update available"
     (download button); below minimum → blocking "Please update to continue" (§7.4).
   - Release signing keystore created, stored in the org's vault, backed up (§7.4).
+    **TODO (before the first student build):** get its SHA-1 (`keytool -list -v -keystore
+    <file> -alias <alias>`) and add it in Google Cloud → Clients → Create client → Android
+    (package `com.acicstance.acicstance_flutter`). Without it, Google sign-in fails on
+    release builds; only the debug SHA-1 is registered today.
   - Sentry wired in (§7.5).
   - Privacy notice + consent checkbox on Sign Up (§8.1).
 - CI adds `supabase db reset && supabase test db`.
