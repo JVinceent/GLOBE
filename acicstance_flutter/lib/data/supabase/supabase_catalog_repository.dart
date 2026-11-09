@@ -39,7 +39,10 @@ class SupabaseCatalogRepository implements CatalogRepository {
 
   @override
   Future<List<EventItem>> events() async {
-    final rows = await _client.from('events').select(_eventColumns).order('sort', ascending: true);
+    // RLS also lets officers read hidden rows (for the console) — the
+    // student-facing list shows published ones only, for everyone.
+    final rows =
+        await _client.from('events').select(_eventColumns).eq('is_published', true).order('sort', ascending: true);
     return [for (final r in rows) _event(r)];
   }
 
@@ -62,7 +65,11 @@ class SupabaseCatalogRepository implements CatalogRepository {
 
   @override
   Future<List<FaqEntry>> faqs() async {
-    final rows = await _client.from('faqs').select('id, question, answer').order('sort', ascending: true);
+    final rows = await _client
+        .from('faqs')
+        .select('id, question, answer')
+        .eq('is_published', true)
+        .order('sort', ascending: true);
     return [
       for (final r in rows) FaqEntry(id: r['id'] as String, q: r['question'] as String, a: r['answer'] as String),
     ];

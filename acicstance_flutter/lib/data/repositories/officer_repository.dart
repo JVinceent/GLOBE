@@ -44,4 +44,25 @@ abstract interface class OfficerRepository {
 
   /// Admins only (`set_user_role`); an admin can't demote themselves.
   Future<void> setRole(String userId, UserRole role);
+
+  // --- console, part 2 ----------------------------------------------------------
+
+  /// Cancels a student's request from the desk, e.g. a reservation whose slot
+  /// can't run (`cancel_request` — frees the slot, returns reserved stock).
+  Future<void> cancelRequest(String requestId);
+
+  /// Every event, hidden ones included, in display order.
+  Future<List<EventDraft>> consoleEvents();
+
+  /// Creates ([EventDraft.id] null) or updates an event.
+  Future<void> saveEvent(EventDraft event);
+
+  Future<void> deleteEvent(String id);
+
+  /// Every FAQ, hidden ones included, in display order.
+  Future<List<FaqDraft>> consoleFaqs();
+
+  Future<void> saveFaq(FaqDraft faq);
+
+  Future<void> deleteFaq(String id);
 }

@@ -43,7 +43,7 @@ class RequestItemLine {
   String get label => '$qty × $name';
 }
 
-/// An item request at the help desk (officer view).
+/// An item request at the CICSSC Office (officer view).
 ///
 /// Given items:    submitted → ready → completed (picked up).
 /// Borrowed items: submitted → ready → in_progress (on loan) → completed

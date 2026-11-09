@@ -109,7 +109,7 @@ class SupabaseRequestRepository implements RequestRepository {
           serviceName: _serviceName(r),
           txnId: r['ref_code'] as String,
           readySince: 'Ready since ${_shortDate(_time(r['ready_at'] ?? r['created_at']))}',
-          pickupLocation: (r['pickup_location'] as String?) ?? 'aCICST Office',
+          pickupLocation: (r['pickup_location'] as String?) ?? 'CICSSC Office',
         ),
     ];
   }

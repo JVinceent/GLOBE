@@ -17,7 +17,7 @@ final List<InventoryCategory> inventoryCategories = [
     kind: InventoryKind.items,
     blurb: 'Pocket WiFi lending and connectivity support for students without reliable internet access.',
     items: [
-      InventoryItem(name: 'Pocket WiFi Unit', sub: 'Available: 2 of 4', status: _st('2 LEFT', StatusType.attention), action: InventoryAction.borrow, info: 'Borrow a fully-charged pocket WiFi router with data allowance for same-day campus use. Return by 6:00 PM at the CICS help desk.'),
+      InventoryItem(name: 'Pocket WiFi Unit', sub: 'Available: 2 of 4', status: _st('2 LEFT', StatusType.attention), action: InventoryAction.borrow, info: 'Borrow a fully-charged pocket WiFi router with data allowance for same-day campus use. Return by 6:00 PM at the CICSSC Office.'),
       InventoryItem(name: 'Globe 5G Connectivity Voucher', sub: 'Available: 0 of 10', status: _st('OUT OF STOCK', StatusType.unavailable), next: 'Aug 28', action: InventoryAction.notifyMe, info: 'Prepaid data vouchers for students without reliable home internet access.'),
     ],
   ),
@@ -42,9 +42,9 @@ final List<InventoryCategory> inventoryCategories = [
     icon: 'droplet',
     status: _st('AVAILABLE', StatusType.positive),
     kind: InventoryKind.items,
-    blurb: 'On-site hygiene resources available at the CICS help desk.',
+    blurb: 'On-site hygiene resources available at the CICSSC Office.',
     items: [
-      InventoryItem(name: 'Sanitary Napkins', sub: 'Available: 15 of 20', status: _st('15 LEFT', StatusType.positive), action: InventoryAction.request, info: 'Available at the help desk on a per-need basis.'),
+      InventoryItem(name: 'Sanitary Napkins', sub: 'Available: 15 of 20', status: _st('15 LEFT', StatusType.positive), action: InventoryAction.request, info: 'Available at the CICSSC Office on a per-need basis.'),
       InventoryItem(name: 'Soap', sub: 'Available: 6 of 10', status: _st('6 LEFT', StatusType.positive), action: InventoryAction.request, info: 'Bar or pump soap for handwashing stations.'),
       InventoryItem(name: 'Alcohol / Sanitizer', sub: 'Available: 3 of 8', status: _st('3 LEFT', StatusType.attention), action: InventoryAction.request, info: 'Small bottles for personal use.'),
       InventoryItem(name: 'Tissue / Wet Wipes', sub: 'Available: 0 of 5', status: _st('OUT OF STOCK', StatusType.unavailable), next: 'Aug 26', action: InventoryAction.notifyMe, info: 'Restocked weekly, subject to donations and supply orders.'),
@@ -58,9 +58,9 @@ final List<InventoryCategory> inventoryCategories = [
     icon: 'archive',
     status: _st('AVAILABLE', StatusType.positive),
     kind: InventoryKind.items,
-    blurb: 'Borrow shared equipment for the day and return it at the CICS help desk.',
+    blurb: 'Borrow shared equipment for the day and return it at the CICSSC Office.',
     items: [
-      InventoryItem(name: 'Scientific Calculator', sub: 'Available: 3 of 5', status: _st('3 LEFT', StatusType.positive), action: InventoryAction.borrow, info: 'Borrow for the day. Return by 6:00 PM at the CICS help desk.'),
+      InventoryItem(name: 'Scientific Calculator', sub: 'Available: 3 of 5', status: _st('3 LEFT', StatusType.positive), action: InventoryAction.borrow, info: 'Borrow for the day. Return by 6:00 PM at the CICSSC Office.'),
       InventoryItem(name: 'Ruler Set', sub: 'Available: 4 of 6', status: _st('4 LEFT', StatusType.positive), action: InventoryAction.borrow, info: 'Includes a 12-inch ruler and a triangle set.'),
       InventoryItem(name: 'Drafting / Drawing Tools', sub: 'Available: 2 of 4', status: _st('2 LEFT', StatusType.attention), action: InventoryAction.borrow, info: 'Compass, protractor, and set squares for drafting classes.'),
       InventoryItem(name: 'Extra Bag', sub: 'Available: 1 of 2', status: _st('1 LEFT', StatusType.attention), action: InventoryAction.borrow, info: 'Spare bag for carrying borrowed equipment or requirements.'),

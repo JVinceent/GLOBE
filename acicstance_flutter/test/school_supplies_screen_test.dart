@@ -84,7 +84,7 @@ void main() {
 
     await submitCart(tester, 'Request Items');
 
-    expect(find.text('Request sent for 1 item type — pick up at the CICS help desk.'), findsOneWidget);
+    expect(find.text('Request sent for 1 item type — pick up at the CICSSC Office.'), findsOneWidget);
     // Submitting doesn't leave the screen — only the header Back does.
     expect(backCount, 0);
     await tester.pumpAndSettle();

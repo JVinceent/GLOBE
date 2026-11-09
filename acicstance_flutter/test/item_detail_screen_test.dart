@@ -96,7 +96,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(
-      find.text('Borrow request sent for Pocket WiFi Unit — pick it up at the CICS help desk.'),
+      find.text('Borrow request sent for Pocket WiFi Unit — pick it up at the CICSSC Office.'),
       findsOneWidget,
     );
   });

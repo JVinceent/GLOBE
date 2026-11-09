@@ -84,6 +84,29 @@ class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
     if (confirmed && mounted) await _move(r, RequestState.rejected);
   }
 
+  /// A reservation the desk can't honour (slot called off, student asked at
+  /// the desk). The place is freed for someone else (`cancel_request`).
+  Future<void> _cancel(OfficerItemRequest r) async {
+    final confirmed = await showConfirmSheet(
+      context,
+      title: 'Cancel ${r.refCode}?',
+      message: '${r.studentName}’s reservation is cancelled and the place opens up for someone else.',
+      confirmLabel: 'Cancel reservation',
+    );
+    if (!confirmed || !mounted) return;
+    final repo = context.read<OfficerRepository>();
+    final toast = context.read<ToastStore>();
+    setState(() => _busy.add(r.requestId));
+    try {
+      await repo.cancelRequest(r.requestId);
+      toast.show('${r.refCode} cancelled.', ToastType.success);
+    } on RequestException catch (e) {
+      toast.show(e.message, ToastType.error);
+    } finally {
+      if (mounted) setState(() => _busy.remove(r.requestId));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
@@ -96,12 +119,16 @@ class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl)
+                .copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
             child: Row(
               children: [
                 AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Profile'),
                 const SizedBox(width: 12),
-                Text('Item requests', style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary)),
+                Text(
+                  'Item requests',
+                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
+                ),
               ],
             ),
           ),
@@ -112,14 +139,41 @@ class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
               if (requests.isEmpty) {
                 return Padding(
                   padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-                  child: const EmptyState(title: 'No item requests waiting', subtitle: 'New requests appear here live.'),
+                  child: const EmptyState(
+                    title: 'No item requests waiting',
+                    subtitle: 'New requests appear here live.',
+                  ),
                 );
               }
               final sections = <(String, List<OfficerItemRequest>)>[
-                ('New', [for (final r in requests) if (r.state == RequestState.submitted) r]),
-                ('Reservations', [for (final r in requests) if (r.slotStart != null && r.state == RequestState.approved) r]),
-                ('Ready for pickup', [for (final r in requests) if (r.state == RequestState.ready) r]),
-                ('On loan', [for (final r in requests) if (r.state == RequestState.inProgress) r]),
+                (
+                  'New',
+                  [
+                    for (final r in requests)
+                      if (r.state == RequestState.submitted) r,
+                  ],
+                ),
+                (
+                  'Reservations',
+                  [
+                    for (final r in requests)
+                      if (r.slotStart != null && r.state == RequestState.approved) r,
+                  ],
+                ),
+                (
+                  'Ready for pickup',
+                  [
+                    for (final r in requests)
+                      if (r.state == RequestState.ready) r,
+                  ],
+                ),
+                (
+                  'On loan',
+                  [
+                    for (final r in requests)
+                      if (r.state == RequestState.inProgress) r,
+                  ],
+                ),
               ];
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -133,7 +187,12 @@ class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
                           busy: _busy.contains(r.requestId),
                           actionLabel: r.nextStep == null ? null : _actionLabel(r, r.nextStep!),
                           onAdvance: () => _move(r, r.nextStep!),
-                          onReject: r.state == RequestState.submitted ? () => _reject(r) : null,
+                          onReject: switch (r) {
+                            _ when r.state == RequestState.submitted => () => _reject(r),
+                            _ when r.slotStart != null && r.state == RequestState.approved => () => _cancel(r),
+                            _ => null,
+                          },
+                          rejectLabel: r.slotStart != null ? 'Cancel' : 'Reject',
                         ),
                     ],
                 ],
@@ -153,6 +212,7 @@ class _RequestCard extends StatelessWidget {
     required this.actionLabel,
     required this.onAdvance,
     required this.onReject,
+    this.rejectLabel = 'Reject',
   });
 
   final OfficerItemRequest request;
@@ -160,6 +220,7 @@ class _RequestCard extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback onAdvance;
   final VoidCallback? onReject;
+  final String rejectLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -215,12 +276,19 @@ class _RequestCard extends StatelessWidget {
               children: [
                 if (onReject case final reject?) ...[
                   Expanded(
-                    child: AppButton(label: 'Reject', variant: AppButtonVariant.secondary, onPressed: busy ? null : reject),
+                    child: AppButton(
+                      label: rejectLabel,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: busy ? null : reject,
+                    ),
                   ),
                   SizedBox(width: AppSpacing.md),
                 ],
                 if (actionLabel case final label?)
-                  Expanded(flex: 2, child: AppButton(label: label, loading: busy, onPressed: onAdvance)),
+                  Expanded(
+                    flex: 2,
+                    child: AppButton(label: label, loading: busy, onPressed: onAdvance),
+                  ),
               ],
             ),
           ],

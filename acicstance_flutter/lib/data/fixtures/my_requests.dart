@@ -51,7 +51,7 @@ final List<ToReceiveItem> toReceiveItems = [
     serviceName: 'Free Printing',
     txnId: 'TXN-0509',
     readySince: 'Ready since Dec 10',
-    pickupLocation: 'aCICST Office, 2nd Floor',
+    pickupLocation: 'CICSSC Office, Ground Floor, Left Wing',
   ),
 ];
 
