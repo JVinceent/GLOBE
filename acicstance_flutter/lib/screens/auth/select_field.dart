@@ -38,35 +38,51 @@ class SelectField extends StatelessWidget {
       // concern-type list) use much longer option text than Auth's original
       // program picker, which can overflow a short viewport otherwise.
       isScrollControlled: true,
+      showDragHandle: true,
       builder: (sheetContext) {
+        // Full sheet width: the sheet hands its child LOOSE width constraints,
+        // so without this a short option list shrinks to its text and floats
+        // as a narrow box at the bottom.
         return SafeArea(
           top: false,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.of(sheetContext).size.height * 0.8),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
-                    child: Text(label, style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary)),
-                  ),
-                  for (final opt in options)
-                    InkWell(
-                      onTap: () => Navigator.of(sheetContext).pop(opt),
-                      child: Container(
-                        decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.border))),
-                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 22),
-                        child: Text(
-                          opt,
-                          style: opt == value
-                              ? AppFont.interBold(fontSize: AppFontSize.lg, color: colors.blueLight)
-                              : AppFont.interRegular(fontSize: AppFontSize.lg, color: colors.textPrimary),
+          child: SizedBox(
+            width: double.infinity,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.of(sheetContext).size.height * 0.8),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.only(bottom: AppSpacing.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(AppSpacing.xxl, 0, AppSpacing.xxl, AppSpacing.md),
+                      child: Text(label, style: AppFont.poppinsBold(fontSize: AppFontSize.lg, color: colors.textPrimary)),
+                    ),
+                    for (final opt in options)
+                      InkWell(
+                        onTap: () => Navigator.of(sheetContext).pop(opt),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 52),
+                          decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.border))),
+                          padding: EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.xxl),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  opt,
+                                  style: opt == value
+                                      ? AppFont.interBold(fontSize: AppFontSize.lg, color: colors.blueLight)
+                                      : AppFont.interRegular(fontSize: AppFontSize.lg, color: colors.textPrimary),
+                                ),
+                              ),
+                              if (opt == value) Icon(Icons.check_rounded, size: 20, color: colors.blueLight),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -98,11 +114,13 @@ class SelectField extends StatelessWidget {
               boxShadow: theme.shadows.card,
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  value.isEmpty ? placeholder : value,
-                  style: AppFont.interMedium(fontSize: AppFontSize.lg, color: value.isEmpty ? colors.textTertiary : colors.textPrimary),
+                Expanded(
+                  child: Text(
+                    value.isEmpty ? placeholder : value,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFont.interMedium(fontSize: AppFontSize.lg, color: value.isEmpty ? colors.textTertiary : colors.textPrimary),
+                  ),
                 ),
                 Icon(Icons.keyboard_arrow_down, size: 18, color: colors.textSecondary),
               ],

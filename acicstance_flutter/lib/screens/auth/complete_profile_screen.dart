@@ -7,7 +7,9 @@ import '../../models/user.dart';
 import '../../state/auth_store.dart';
 import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/ambient.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/screen.dart';
 import '../privacy_notice_screen.dart';
 import 'form_field.dart';
@@ -72,68 +74,132 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
     final muted = AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.4);
+    // Same frame as AuthScreen: side gutter, vertically centred when it
+    // fits, scrolls when the keyboard is up, and a readable max width on
+    // tablets / the desk-PC web build.
     return PopScope(
       canPop: false,
       child: Screen(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: AppSpacing.xxl),
-            Text('Finish your profile', style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xxl, color: colors.textPrimary)),
-            SizedBox(height: AppSpacing.sm),
-            Text(
-              'Hi ${widget.user.name.split(' ').first}! One last step${widget.user.sr == null ? '' : ' for ${widget.user.sr}'}.',
-              style: muted,
-            ),
-            SizedBox(height: AppSpacing.xl),
-            AppFormField(
-              label: 'Section',
-              placeholder: 'BSCS 3A',
-              controller: _section,
-              invalid: _sectionInvalid,
-              error: 'Enter your section.',
-              textCapitalization: TextCapitalization.characters,
-              onChanged: (_) {
-                if (_sectionInvalid) setState(() => _sectionInvalid = false);
-              },
-            ),
-            SizedBox(height: AppSpacing.md),
-            SelectField(
-              label: 'Program',
-              placeholder: 'Select program',
-              error: 'Select your program.',
-              invalid: _programInvalid,
-              value: _program,
-              options: programOptions,
-              onChanged: (v) => setState(() {
-                _program = v;
-                _programInvalid = false;
-              }),
-            ),
-            SizedBox(height: AppSpacing.lg),
-            Wrap(
-              children: [
-                Text('By finishing, you agree to the ', style: muted),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const PrivacyNoticeScreen()),
-                  ),
-                  child: Text(
-                    'Privacy Notice',
-                    style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.blueLight)
-                        .copyWith(decoration: TextDecoration.underline, decorationColor: colors.blueLight),
-                  ),
+        scroll: false,
+        padding: EdgeInsets.zero,
+        background: const Ambient(),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Padding(padding: const EdgeInsets.only(top: 32, bottom: 22), child: _form(colors, muted)),
                 ),
-                Text('.', style: muted),
-              ],
+              ),
             ),
-            SizedBox(height: AppSpacing.lg),
-            AppButton(label: 'Finish', loading: _busy, onPressed: _submit),
-            SizedBox(height: AppSpacing.sm),
-            AppButton(label: 'Use a different account', variant: AppButtonVariant.text, onPressed: _switchAccount),
-          ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _form(ThemeColors colors, TextStyle muted) {
+    final user = widget.user;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(child: Image.asset('assets/brand/logo-mark.png', width: 52, height: 52, fit: BoxFit.contain)),
+        const SizedBox(height: 14),
+        Text(
+          'Finish your profile',
+          textAlign: TextAlign.center,
+          style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xxl, color: colors.textPrimary),
+        ),
+        const SizedBox(height: 6),
+        Text('One last step before you start.', textAlign: TextAlign.center, style: muted),
+        SizedBox(height: AppSpacing.xxl),
+        AppCard(
+          padding: EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: colors.blueLight.withValues(alpha: 0.14),
+                child: Text(
+                  user.name.trim().isEmpty ? '?' : user.name.trim()[0].toUpperCase(),
+                  style: AppFont.poppinsBold(fontSize: AppFontSize.lg, color: colors.blueLight),
+                ),
+              ),
+              SizedBox(width: AppSpacing.md + 2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFont.interBold(fontSize: AppFontSize.md, color: colors.textPrimary),
+                    ),
+                    if (user.sr case final sr?)
+                      Text(
+                        'SR Code $sr',
+                        style: AppFont.interRegular(fontSize: AppFontSize.sm, color: colors.textTertiary),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: AppSpacing.xl),
+        AppFormField(
+          label: 'Section',
+          placeholder: 'BSCS 3A',
+          controller: _section,
+          invalid: _sectionInvalid,
+          error: 'Enter your section.',
+          textCapitalization: TextCapitalization.characters,
+          onChanged: (_) {
+            if (_sectionInvalid) setState(() => _sectionInvalid = false);
+          },
+        ),
+        SizedBox(height: AppSpacing.lg),
+        SelectField(
+          label: 'Program',
+          placeholder: 'Select program',
+          error: 'Select your program.',
+          invalid: _programInvalid,
+          value: _program,
+          options: programOptions,
+          onChanged: (v) => setState(() {
+            _program = v;
+            _programInvalid = false;
+          }),
+        ),
+        SizedBox(height: AppSpacing.xl),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            Text('By finishing, you agree to the ', style: muted),
+            GestureDetector(
+              onTap: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyNoticeScreen())),
+              child: Text(
+                'Privacy Notice',
+                style: AppFont.interBold(
+                  fontSize: AppFontSize.base,
+                  color: colors.blueLight,
+                ).copyWith(decoration: TextDecoration.underline, decorationColor: colors.blueLight),
+              ),
+            ),
+            Text('.', style: muted),
+          ],
+        ),
+        SizedBox(height: AppSpacing.md),
+        AppButton(label: 'Finish', loading: _busy, onPressed: _submit),
+        SizedBox(height: AppSpacing.sm),
+        AppButton(label: 'Use a different account', variant: AppButtonVariant.text, onPressed: _switchAccount),
+      ],
     );
   }
 }
