@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import '../data/fixtures/notifications.dart' as notifications_fixture;
+import '../data/fixture_data/notifications.dart' as notifications_fixture;
 import '../models/models.dart';
 
 /// Backs the Home top-strip bell icon's unread badge. Mirrors [ToastStore]'s

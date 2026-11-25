@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:acicstance_flutter/data/fixtures/events.dart' as events_fixture;
+import 'package:acicstance_flutter/data/fixture_data/events.dart' as events_fixture;
 import 'package:acicstance_flutter/screens/event_detail_screen.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:acicstance_flutter/data/fixtures/rewards.dart' as rewards_fixture;
+import 'package:acicstance_flutter/data/fixture_data/rewards.dart' as rewards_fixture;
 import 'package:acicstance_flutter/screens/rewards_screen.dart';
 import 'helpers/test_app.dart';
 
