@@ -39,6 +39,7 @@ class ProfileScreen extends StatelessWidget {
     required this.onGoToInbox,
     required this.onGoToFeedback,
     required this.onLoggedOut,
+    this.onOpenOfficerConsole,
   });
 
   final VoidCallback onGoToRewards;
@@ -48,6 +49,10 @@ class ProfileScreen extends StatelessWidget {
   /// Called after [AuthStore.logout] — the caller replaces the stack back to
   /// Auth, mirroring the source's `navigation.replace('Auth')`.
   final VoidCallback onLoggedOut;
+
+  /// Officers only: the officer console (B5 — print queue, item requests,
+  /// stock, slots, roles). The row is hidden for everyone else.
+  final VoidCallback? onOpenOfficerConsole;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +130,23 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
+          if ((currentUser?.isOfficer ?? false) && onOpenOfficerConsole != null) ...[
+            const SectionHeader(title: 'Officer', variant: SectionHeaderVariant.small),
+            Reveal(
+              delay: 245,
+              child: AppCard(
+                margin: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(bottom: 20),
+                padding: EdgeInsets.zero,
+                child: ProfileRow(
+                  icon: Icon(Icons.admin_panel_settings_outlined, size: 20, color: colors.blueLight),
+                  title: 'Officer console',
+                  subtitle: 'Queues, stock, slots and roles',
+                  onPressed: onOpenOfficerConsole,
+                  isLast: true,
+                ),
+              ),
+            ),
+          ],
           const SectionHeader(title: 'Support', variant: SectionHeaderVariant.small),
           Reveal(
             delay: 280,

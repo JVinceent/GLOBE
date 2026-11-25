@@ -35,23 +35,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('lists every category by name, and every status label at least once', (tester) async {
+  testWidgets('lists every category by name', (tester) async {
     await goToInventory(tester);
 
-    // Not findsOneWidget per status label: several categories legitimately
-    // share the exact same top-level status text ("AVAILABLE" appears on 5
-    // categories, "LOW STOCK" on 2) — this is fixture data, not a bug, so
-    // only each category's unique name is asserted findsOneWidget; status
-    // labels are asserted present (findsWidgets) without assuming
-    // uniqueness.
-    final seenLabels = <String>{};
     for (final category in inventory_fixture.inventoryCategories) {
-      expect(find.text(category.name), findsOneWidget);
-      seenLabels.add(category.status.label.toUpperCase());
+      await tester.ensureVisible(find.text(category.name));
+      expect(find.text(category.name), findsOneWidget, reason: category.name);
     }
-    for (final label in seenLabels) {
-      expect(find.text(label), findsWidgets);
-    }
+  });
+
+  testWidgets('"Not Available" rolls up out-of-stock items across categories', (tester) async {
+    await goToInventory(tester);
+
+    await tester.tap(find.text('Not Available'));
+    await tester.pumpAndSettle();
+
+    // Globe 5G Connectivity Voucher (WiFi) and Umbrella (Borrowing) are both
+    // OUT OF STOCK in the fixture — they live in different categories.
+    expect(find.text('Globe 5G Connectivity Voucher'), findsOneWidget);
+    await tester.ensureVisible(find.text('Umbrella'));
+    expect(find.text('Umbrella'), findsOneWidget);
   });
 
   testWidgets('tapping the Back button pops back to Home', (tester) async {

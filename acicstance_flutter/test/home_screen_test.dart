@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/data/fixtures/rewards.dart' as rewards_fixture;
+import 'package:acicstance_flutter/models/models.dart';
 import 'package:acicstance_flutter/screens/home_screen.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
+import 'helpers/test_app.dart';
 
 /// Behavioral parity for Home against acicstance-app's
 /// `app/screens/Home.tsx`: every card is an entry point with the correct
@@ -15,25 +16,21 @@ void main() {
     VoidCallback? onGoToInventory,
     VoidCallback? onGoToFaqs,
     VoidCallback? onGoToServicesDirectory,
-    ValueChanged<int>? onOpenService,
+    ValueChanged<Service>? onOpenService,
     VoidCallback? onGoToEventsList,
   }) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: theme.toThemeData(),
-        home: AppThemeScope(
-          theme: theme,
-          child: HomeScreen(
-            onGoToRewards: onGoToRewards ?? () {},
-            onGoToInventory: onGoToInventory ?? () {},
-            onGoToFaqs: onGoToFaqs ?? () {},
-            onGoToServicesDirectory: onGoToServicesDirectory ?? () {},
-            onOpenService: onOpenService ?? (_) {},
-            onOpenEvent: (_) {},
-            onGoToEventsList: onGoToEventsList ?? () {},
-          ),
+      testApp(
+        HomeScreen(
+          onGoToRewards: onGoToRewards ?? () {},
+          onGoToInventory: onGoToInventory ?? () {},
+          onGoToFaqs: onGoToFaqs ?? () {},
+          onGoToServicesDirectory: onGoToServicesDirectory ?? () {},
+          onOpenService: onOpenService ?? (_) {},
+          onOpenEvent: (_) {},
+          onGoToEventsList: onGoToEventsList ?? () {},
         ),
+        withToast: false,
       ),
     );
     // pumpAndSettle — see the golden test's doc comment for why a single
@@ -85,12 +82,12 @@ void main() {
     expect(called, true);
   });
 
-  testWidgets('tapping the first service card calls onOpenService with index 0', (tester) async {
-    int? openedIndex;
-    await pumpHome(tester, onOpenService: (i) => openedIndex = i);
+  testWidgets('tapping the first service card calls onOpenService with that service', (tester) async {
+    Service? opened;
+    await pumpHome(tester, onOpenService: (s) => opened = s);
 
     await tester.tap(find.text('Free Printing'));
-    expect(openedIndex, 0);
+    expect(opened?.id, 'printing');
   });
 
   testWidgets('affordable rewards count matches redeemOptions <= userPoints', (tester) async {

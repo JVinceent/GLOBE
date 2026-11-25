@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'faqs/faq_item.dart';
-import '../data/fixtures/fixtures.dart';
+import '../data/repositories/catalog_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
+import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 
 /// Phase 15 — FAQs.
@@ -52,13 +54,16 @@ class FaqsScreen extends StatelessWidget {
                   style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.55),
                 ),
                 const SizedBox(height: 14),
-                Column(
-                  children: [
-                    for (final (i, faq) in faqs.indexed) ...[
-                      if (i > 0) const SizedBox(height: 10),
-                      FaqItem(faq: faq),
+                LoadBuilder(
+                  load: context.read<CatalogRepository>().faqs,
+                  builder: (context, faqs) => Column(
+                    children: [
+                      for (final (i, faq) in faqs.indexed) ...[
+                        if (i > 0) const SizedBox(height: 10),
+                        FaqItem(faq: faq),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ],
             ),

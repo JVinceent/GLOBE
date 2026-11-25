@@ -1,4 +1,4 @@
-import '../../models/models.dart';
+import '../models/models.dart';
 
 /// Ported verbatim from `acsItems` (INDEX.HTML ~line 2856-2863), via
 /// acicstance-app's `app/data/fixtures/academicContest.ts`. Deliberately

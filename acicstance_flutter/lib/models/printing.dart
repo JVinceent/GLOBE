@@ -28,3 +28,37 @@ class PrintPriceModifier extends PrintTileOption {
 
   final double add;
 }
+
+/// Every option the Free Printing settings card offers, with its pricing.
+/// Server-side (`print_options`, BACKEND.md B2) so officers can change
+/// prices; the server recomputes the total on submit (B3).
+class PrintOptions {
+  const PrintOptions({
+    required this.paperTypes,
+    required this.qualities,
+    required this.arrangements,
+    required this.colorTypes,
+    required this.pagesOptions,
+  });
+
+  final List<PrintPaperType> paperTypes;
+  final List<PrintPriceModifier> qualities;
+  final List<PrintPriceModifier> arrangements;
+  final List<PrintPriceModifier> colorTypes;
+  final List<PrintTileOption> pagesOptions;
+}
+
+/// The print price as a PREVIEW: unit = max(₱0.50, paper rate + quality add
+/// + color add); total = unit × copies. Ports `updatePrintTotal()` (~line
+/// 2259 of INDEX.HTML). The server runs the same formula in
+/// `submit_print_request` and its answer is the one that counts (CLAUDE.md
+/// rule 3). Arrangement never changes the price, in the source or here.
+double quotePrintTotal({
+  required PrintPaperType paper,
+  required PrintPriceModifier quality,
+  required PrintPriceModifier color,
+  required int copies,
+}) {
+  final unit = paper.rate + quality.add + color.add;
+  return (unit < 0.5 ? 0.5 : unit) * copies;
+}

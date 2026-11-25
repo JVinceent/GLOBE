@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-import 'package:acicstance_flutter/data/fixtures/academic_contest.dart' as acs_fixture;
+import 'package:acicstance_flutter/content/academic_contest.dart' as acs_fixture;
 import 'package:acicstance_flutter/screens/academic_contest_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
+
+import 'helpers/test_app.dart';
 
 /// Behavioral parity for Academic Contest Support against acicstance-app's
 /// `app/screens/AcademicContest.tsx`: a static, non-stateful support list
@@ -20,28 +18,10 @@ void main() {
     bool fromHome = false,
     VoidCallback? onBack,
     VoidCallback? onBackToHome,
-  }) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
-
-    await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => ToastStore(),
-        child: AppThemeScope(
-          theme: theme,
-          child: MaterialApp(
-            theme: theme.toThemeData(),
-            builder: (context, child) => Stack(children: [?child, const AppToast()]),
-            home: AcademicContestScreen(
-              fromHome: fromHome,
-              onBack: onBack ?? () {},
-              onBackToHome: onBackToHome ?? () {},
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  }) => pumpTestApp(
+    tester,
+    AcademicContestScreen(fromHome: fromHome, onBack: onBack ?? () {}, onBackToHome: onBackToHome ?? () {}),
+  );
 
   testWidgets('lists every acsItems entry with its name and description', (tester) async {
     await pumpScreen(tester);
@@ -93,12 +73,7 @@ void main() {
   testWidgets('fromHome:true routes the back button to onBackToHome, not onBack', (tester) async {
     var backCount = 0;
     var backToHomeCount = 0;
-    await pumpScreen(
-      tester,
-      fromHome: true,
-      onBack: () => backCount++,
-      onBackToHome: () => backToHomeCount++,
-    );
+    await pumpScreen(tester, fromHome: true, onBack: () => backCount++, onBackToHome: () => backToHomeCount++);
 
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pump();
@@ -110,12 +85,7 @@ void main() {
   testWidgets('fromHome:false routes the back button to onBack, not onBackToHome', (tester) async {
     var backCount = 0;
     var backToHomeCount = 0;
-    await pumpScreen(
-      tester,
-      fromHome: false,
-      onBack: () => backCount++,
-      onBackToHome: () => backToHomeCount++,
-    );
+    await pumpScreen(tester, fromHome: false, onBack: () => backCount++, onBackToHome: () => backToHomeCount++);
 
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pump();

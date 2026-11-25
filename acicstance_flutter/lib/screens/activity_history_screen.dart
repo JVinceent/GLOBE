@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import '../data/fixtures/transactions.dart' as transactions_fixture;
+import 'package:provider/provider.dart';
 import '../models/models.dart';
 import 'inbox/transaction_row.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/screen.dart';
+import '../data/repositories/request_repository.dart';
+import '../widgets/load_builder.dart';
 
 enum _HistoryFilter { all, completed, cancelled }
 
@@ -29,13 +31,6 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final all = transactions_fixture.allTransactions;
-
-    final items = switch (_filter) {
-      _HistoryFilter.all => all,
-      _HistoryFilter.completed => all.where((t) => t.status == RequestStatus.completed).toList(),
-      _HistoryFilter.cancelled => all.where((t) => t.status == RequestStatus.cancelled).toList(),
-    };
 
     return Screen(
       scroll: true,
@@ -79,7 +74,15 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-            child: items.isEmpty
+            child: LoadBuilder<List<Transaction>>(
+              load: context.read<RequestRepository>().history,
+              builder: (context, all) {
+                final items = switch (_filter) {
+                  _HistoryFilter.all => all,
+                  _HistoryFilter.completed => all.where((t) => t.status == RequestStatus.completed).toList(),
+                  _HistoryFilter.cancelled => all.where((t) => t.status == RequestStatus.cancelled).toList(),
+                };
+                return items.isEmpty
                 ? EmptyState(
                     title: switch (_filter) {
                       _HistoryFilter.all => 'No activity yet',
@@ -101,7 +104,9 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                           TransactionRow(tx: items[i], isLast: i == items.length - 1),
                       ],
                     ),
-                  ),
+                  );
+              },
+            ),
           ),
         ],
       ),

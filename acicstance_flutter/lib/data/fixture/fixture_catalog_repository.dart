@@ -1,0 +1,69 @@
+import '../../models/models.dart';
+import '../fixtures/events.dart' as events_fixture;
+import '../fixtures/faqs.dart' as faqs_fixture;
+import '../fixtures/hygiene.dart' as hygiene_fixture;
+import '../fixtures/inventory.dart' as inventory_fixture;
+import '../fixtures/printing.dart' as printing_fixture;
+import '../fixtures/reviewer_hub.dart' as reviewer_fixture;
+import '../fixtures/school_supplies.dart' as supplies_fixture;
+import '../fixtures/services.dart' as services_fixture;
+import '../repositories/catalog_repository.dart';
+
+/// [CatalogRepository] over the local fixtures. Default for tests, goldens,
+/// and offline demos (`--dart-define=BACKEND=fixture`, the default).
+class FixtureCatalogRepository implements CatalogRepository {
+  const FixtureCatalogRepository();
+
+  @override
+  Future<List<Service>> services() async => services_fixture.services;
+
+  @override
+  Future<Service?> service(String id) async => _byId(services_fixture.services, (s) => s.id, id);
+
+  @override
+  Future<List<EventItem>> events() async => events_fixture.events;
+
+  @override
+  Future<EventItem?> event(String id) async => _byId(events_fixture.events, (e) => e.id, id);
+
+  @override
+  Future<List<FaqEntry>> faqs() async => faqs_fixture.faqs;
+
+  @override
+  Future<List<InventoryCategory>> inventoryCategories() async => inventory_fixture.inventoryCategories;
+
+  @override
+  Future<InventoryCategory?> inventoryCategory(String id) async =>
+      _byId(inventory_fixture.inventoryCategories, (c) => c.id, id);
+
+  @override
+  Stream<void> inventoryChanges() => const Stream.empty();
+
+  @override
+  Future<PrintOptions> printOptions() async => PrintOptions(
+        paperTypes: printing_fixture.paperTypes,
+        qualities: printing_fixture.qualities,
+        arrangements: printing_fixture.arrangements,
+        colorTypes: printing_fixture.colorTypes,
+        pagesOptions: printing_fixture.pagesOptions,
+      );
+
+  @override
+  Future<List<SchoolSupplyItem>> schoolSupplies(SchoolSuppliesMode mode) async => switch (mode) {
+        SchoolSuppliesMode.granting => supplies_fixture.ssGrantingItems,
+        SchoolSuppliesMode.borrowing => supplies_fixture.ssBorrowingItems,
+      };
+
+  @override
+  Future<List<ResourceItem>> hygieneItems() async => hygiene_fixture.hgItems;
+
+  @override
+  Future<List<ResourceItem>> reviewerItems() async => reviewer_fixture.rhItems;
+
+  static T? _byId<T>(List<T> items, String Function(T) idOf, String id) {
+    for (final item in items) {
+      if (idOf(item) == id) return item;
+    }
+    return null;
+  }
+}

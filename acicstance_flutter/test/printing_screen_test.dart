@@ -1,10 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
+import 'package:acicstance_flutter/models/print_request.dart';
 import 'package:acicstance_flutter/screens/printing_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
+
+import 'helpers/test_app.dart';
 
 /// Behavioral parity for Free Printing against acicstance-app's
 /// `app/screens/Printing.tsx` (and INDEX.HTML's `updatePrintTotal()`, ~line
@@ -14,23 +15,19 @@ import 'package:acicstance_flutter/widgets/app_toast.dart';
 /// a selected file produces a success toast and pops back, and none of it
 /// touches a backend (Migration.md Phase 11's "not backend printing" rule).
 void main() {
-  Future<void> pumpPrinting(WidgetTester tester, {VoidCallback? onBack}) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
+  Future<void> pumpPrinting(WidgetTester tester, {VoidCallback? onBack, PrintFile? file}) =>
+      pumpTestApp(tester, PrintingScreen(onBack: onBack ?? () {}, pickFile: () async => file));
 
-    await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => ToastStore(),
-        child: AppThemeScope(
-          theme: theme,
-          child: MaterialApp(
-            theme: theme.toThemeData(),
-            builder: (context, child) => Stack(children: [?child, const AppToast()]),
-            home: PrintingScreen(onBack: onBack ?? () {}),
-          ),
-        ),
-      ),
-    );
+  PrintFile pdf([int bytes = 1024]) => PrintFile(name: 'thesis.pdf', bytes: Uint8List(bytes));
+
+  Future<void> pickAndSubmit(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Tap to select a file'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Tap to select a file'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Submit print request'));
+    await tester.tap(find.text('Submit print request'));
+    await pumpToast(tester);
   }
 
   testWidgets('defaults to Short Bond, High Quality, Color, 1 copy => ₱2.00, 20 pts', (tester) async {
@@ -47,7 +44,9 @@ void main() {
     expect(find.textContaining('or 25 aCICSt pts'), findsOneWidget);
   });
 
-  testWidgets('the cheapest combination (Short Bond, Draft, B&W) computes 1.5-0.5-0.25=₱0.75, above the floor', (tester) async {
+  testWidgets('the cheapest combination (Short Bond, Draft, B&W) computes 1.5-0.5-0.25=₱0.75, above the floor', (
+    tester,
+  ) async {
     await pumpPrinting(tester);
 
     await tester.tap(find.bySemanticsLabel('Edit print settings'));
@@ -159,5 +158,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1-3, 5'), findsOneWidget); // summary now shows the typed value
+  });
+
+  testWidgets('submitting a picked file shows the server ticket and price, then goes back', (tester) async {
+    var backCount = 0;
+    await pumpPrinting(tester, onBack: () => backCount++, file: pdf());
+
+    await pickAndSubmit(tester);
+
+    // Fixture receipt: next ticket number, default settings ₱2.50.
+    expect(find.text('Sent to print — ticket #24-01060 · ₱2.50.'), findsOneWidget);
+    expect(backCount, 1);
+  });
+
+  testWidgets('the picked file name replaces the upload prompt', (tester) async {
+    await pumpPrinting(tester, file: pdf());
+    await tester.tap(find.text('Tap to select a file'));
+    await tester.pumpAndSettle();
+    expect(find.text('thesis.pdf'), findsOneWidget);
+  });
+
+  testWidgets('files over 20MB are refused before upload', (tester) async {
+    await pumpPrinting(tester, file: pdf(maxPrintFileBytes + 1));
+    await tester.tap(find.text('Tap to select a file'));
+    await pumpToast(tester);
+    expect(find.text('That file is over 20MB. Try a smaller file.'), findsOneWidget);
+    expect(find.text('Tap to select a file'), findsOneWidget);
+  });
+
+  testWidgets('Custom Pages with nothing typed is caught before submitting', (tester) async {
+    var backCount = 0;
+    await pumpPrinting(tester, onBack: () => backCount++, file: pdf());
+
+    await tester.tap(find.bySemanticsLabel('Edit print settings'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Custom Pages'));
+    await tester.tap(find.text('Custom Pages'));
+    await tester.pumpAndSettle();
+
+    await pickAndSubmit(tester);
+    expect(find.text('Enter the pages to print, e.g. 1-3, 5.'), findsOneWidget);
+    expect(backCount, 0);
   });
 }

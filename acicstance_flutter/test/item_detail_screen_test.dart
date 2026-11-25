@@ -1,21 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/data/fixtures/inventory.dart' as inventory_fixture;
 import 'package:acicstance_flutter/models/models.dart';
 import 'package:acicstance_flutter/screens/item_detail_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
+
+import 'helpers/test_app.dart';
 
 /// Behavioral parity for Item Detail against acicstance-app's
 /// `app/screens/ItemDetail.tsx`: the detail-list rows only render for
 /// fields that are actually present, the unavailable-note banner only
 /// shows for `unavailable`-status items (with the copy matching whether
-/// the category is a service or physical stock), and every action still
-/// only shows a prototype toast — `invPerformAction()`'s message map,
-/// preserved verbatim (Migration.md's critical distinction: no real
-/// transaction, queue, reservation, or notification actually happens).
+/// the category is a service or physical stock), and the action shows
+/// `invPerformAction()`'s message, verbatim. Borrow / Request send a real
+/// request first (B4 — the fixture repository accepts it); the other
+/// actions are still prototype toasts.
 void main() {
   Future<void> pumpItem(
     WidgetTester tester, {
@@ -23,7 +20,6 @@ void main() {
     required String itemName,
     bool isService = false,
   }) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
     final category = inventory_fixture.inventoryCategories.firstWhere((c) => c.id == categoryId);
     // Mirrors the router's own lookup (app_router.dart's itemDetail route):
     // items/materials/slots first, falling back to a summary-synthesized
@@ -41,20 +37,7 @@ void main() {
             ? InventoryItem(name: summary.title, sub: summary.sub, status: summary.status, action: summary.action, info: summary.info)
             : throw StateError('No item "$itemName" found in category "$categoryId"'));
 
-    await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => ToastStore(),
-        child: AppThemeScope(
-          theme: theme,
-          child: MaterialApp(
-            theme: theme.toThemeData(),
-            builder: (context, child) => Stack(children: [?child, const AppToast()]),
-            home: ItemDetailScreen(item: item, isService: isService, onBack: () {}),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await pumpTestApp(tester, ItemDetailScreen(item: item, isService: isService, onBack: () {}));
   }
 
   testWidgets('an out-of-stock item shows Status, Quantity, and Next availability rows', (tester) async {
@@ -113,7 +96,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(
-      find.text('Borrow request sent for Pocket WiFi Unit — pick it up at the CICS help desk.'),
+      find.text('Borrow request sent for Pocket WiFi Unit — pick it up at the CICSSC Office.'),
       findsOneWidget,
     );
   });

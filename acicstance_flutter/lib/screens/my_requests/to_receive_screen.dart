@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../data/fixtures/my_requests.dart' as my_requests_fixture;
-import '../../models/my_requests.dart';
-import '../../models/status.dart';
+import 'package:provider/provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/back_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/screen.dart';
 import '../../widgets/status_pill.dart';
+import '../../data/repositories/request_repository.dart';
+import '../../models/models.dart';
+import '../../widgets/load_builder.dart';
 
 /// My Requests -> To Receive: completed requests already ready for
 /// pickup/claim, showing the service, transaction id, and pickup details.
@@ -19,7 +20,6 @@ class ToReceiveScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final items = my_requests_fixture.toReceiveItems;
 
     return Screen(
       scroll: true,
@@ -39,7 +39,9 @@ class ToReceiveScreen extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-            child: items.isEmpty
+            child: LoadBuilder<List<ToReceiveItem>>(
+              load: context.read<RequestRepository>().toReceive,
+              builder: (context, items) => items.isEmpty
                 ? const EmptyState(
                     title: 'Nothing to receive',
                     subtitle: 'Completed requests ready for pickup will show up here.',
@@ -47,6 +49,7 @@ class ToReceiveScreen extends StatelessWidget {
                 : Column(
                     children: [for (final item in items) _ToReceiveRow(item: item)],
                   ),
+            ),
           ),
         ],
       ),

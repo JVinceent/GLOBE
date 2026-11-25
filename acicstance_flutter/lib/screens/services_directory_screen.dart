@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixtures/services.dart' as services_fixture;
+import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../router/open_service.dart';
 import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
+import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 
 /// Phase 8 — Services Directory.
@@ -29,7 +30,6 @@ class ServicesDirectoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
     final toastStore = context.read<ToastStore>();
-    final services = services_fixture.services;
 
     return Screen(
       scroll: true,
@@ -53,7 +53,9 @@ class ServicesDirectoryScreen extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-            child: GridView.builder(
+            child: LoadBuilder<List<Service>>(
+              load: context.read<CatalogRepository>().services,
+              builder: (context, services) => GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: services.length,
@@ -70,6 +72,7 @@ class ServicesDirectoryScreen extends StatelessWidget {
                   onPressed: () => openService(context, service, toastStore),
                 );
               },
+            ),
             ),
           ),
         ],

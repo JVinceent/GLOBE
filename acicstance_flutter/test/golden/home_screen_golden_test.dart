@@ -2,18 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/screens/home_screen.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
+import '../helpers/test_app.dart';
 
 /// Visual-parity golden for Home against acicstance-app's
 /// `app/testing/references/home.png` (itself captured from INDEX.HTML's
 /// `#homeView`). Captures the settled (post entrance-tween) state.
 void main() {
-  Widget wrap(ThemeMode2 mode) {
-    final theme = AppTheme.forMode(mode);
-    return MaterialApp(
-      theme: theme.toThemeData(),
-      home: AppThemeScope(
-        theme: theme,
-        child: HomeScreen(
+  Widget wrap(ThemeMode2 mode) => testApp(
+        HomeScreen(
           onGoToRewards: () {},
           onGoToInventory: () {},
           onGoToFaqs: () {},
@@ -22,9 +18,9 @@ void main() {
           onOpenEvent: (_) {},
           onGoToEventsList: () {},
         ),
-      ),
-    );
-  }
+        mode: mode,
+        withToast: false,
+      );
 
   testWidgets('HomeScreen matches the settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));

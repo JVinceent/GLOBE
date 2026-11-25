@@ -11,6 +11,9 @@ import 'inventory/actions.dart';
 import 'inventory/detail_row.dart';
 import 'inventory/icons.dart' show InfoIcon;
 import 'inventory/proto_note.dart';
+import '../data/repositories/request_repository.dart';
+import '../state/auth_store.dart';
+import 'resource_request/submit_items.dart';
 
 /// Phase 10 — Inventory Item Detail.
 ///
@@ -21,8 +24,9 @@ import 'inventory/proto_note.dart';
 /// "next line" which only shows one of `next`/`queue`), an "unavailable"
 /// explanation banner whose copy depends on whether the category is a
 /// service (slots/application) or physical stock, and the action CTA
-/// (`invPerformAction()`, preserved verbatim as a prototype toast), via
-/// acicstance-app's `app/screens/ItemDetail.tsx`.
+/// (`invPerformAction()`), via acicstance-app's `app/screens/ItemDetail.tsx`.
+/// Borrow / Request send a real one-item request (B4); the other actions are
+/// still the prototype's toasts.
 ///
 /// Looked up by `{categoryId, itemName}` rather than passed the whole
 /// object (route params must be serializable) — [item] here is resolved by
@@ -30,13 +34,17 @@ import 'inventory/proto_note.dart';
 /// `items`/`materials`/`slots`, or synthesized from `summary` when
 /// `itemName` matches `summary.title` (mirrors the source's
 /// `Object.assign({name:summary.title,...}, summary)`).
-class ItemDetailScreen extends StatelessWidget {
+class ItemDetailScreen extends StatefulWidget {
   const ItemDetailScreen({
     super.key,
     required this.item,
     required this.isService,
     required this.onBack,
+    this.categoryId,
   });
+
+  /// The owning category — Reserve needs it (B4 part 2).
+  final String? categoryId;
 
   final InventoryItem item;
 
@@ -46,8 +54,68 @@ class ItemDetailScreen extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
+  State<ItemDetailScreen> createState() => _ItemDetailScreenState();
+}
+
+class _ItemDetailScreenState extends State<ItemDetailScreen> {
+  bool _busy = false;
+
+  InventoryItem get item => widget.item;
+
+  Future<void> _act() async {
+    final action = item.action;
+    if (isItemRequestAction(action)) {
+      setState(() => _busy = true);
+      await submitItemRequest(
+        context,
+        [ItemRequestLine(itemId: item.id ?? item.name, name: item.name, qty: 1)],
+        successMessage: inventoryActionMessage(action, item.name),
+      );
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
+    final categoryId = widget.categoryId;
+    final reserve = isReserveAction(action) && categoryId != null;
+    if (!reserve && !isWatchAction(action)) {
+      performInventoryAction(context.read<ToastStore>(), item);
+      return;
+    }
+    final toast = context.read<ToastStore>();
+    // Guests browse only (BACKEND.md D3).
+    if (context.read<AuthStore>().currentUser?.guest ?? false) {
+      toast.show('Sign in with your student account to do this.', ToastType.error);
+      return;
+    }
+    final repo = context.read<RequestRepository>();
+    setState(() => _busy = true);
+    try {
+      String? slotTime;
+      if (reserve) {
+        // A tutoring subject books its own slots; the summary books the category's.
+        final r = await repo.reserveSlot(
+          categoryId: categoryId,
+          itemId: action == InventoryAction.reserve ? item.id : null,
+        );
+        slotTime = formatSlotTime(r.startsAt);
+      } else {
+        await repo.watchItem(item.id ?? item.name);
+      }
+      toast.show(inventoryActionMessage(action, item.name, slotTime: slotTime), ToastType.success);
+    } on RequestException catch (e) {
+      toast.show(e.message, ToastType.error);
+      if (e.failure == RequestFailure.unknown) {
+        FlutterError.reportError(FlutterErrorDetails(exception: e, library: 'inventory'));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
+    final isService = widget.isService;
+    final onBack = widget.onBack;
 
     final rows = <(String, String)>[
       ('Status', item.status.label),
@@ -123,10 +191,7 @@ class ItemDetailScreen extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
-                AppButton(
-                  label: item.action.label,
-                  onPressed: () => performInventoryAction(context.read<ToastStore>(), item),
-                ),
+                AppButton(label: item.action.label, loading: _busy, onPressed: _act),
                 const SizedBox(height: 16),
                 const Center(child: ProtoNote()),
               ],

@@ -6,6 +6,10 @@ import '../../models/models.dart';
 /// Granting items are given away outright (no return leg), Borrowing items
 /// are loaned and expected back. `avail: 0` is the source's out-of-stock
 /// marker.
+///
+/// B4: the Borrowing list now uses the Inventory's names and stock
+/// ("School Essentials Borrowing" in `inventory.dart`) — the prototype kept
+/// two different copies, and in Supabase both screens read the same rows.
 final List<SchoolSupplyItem> ssGrantingItems = [
   const SchoolSupplyItem(name: 'Ballpen', icon: 'pen', avail: 30),
   const SchoolSupplyItem(name: 'Pencil', icon: 'pen', avail: 25),
@@ -19,14 +23,11 @@ final List<SchoolSupplyItem> ssGrantingItems = [
 ];
 
 final List<SchoolSupplyItem> ssBorrowingItems = [
-  const SchoolSupplyItem(name: 'Calculator', icon: 'calculator', avail: 5),
-  const SchoolSupplyItem(name: 'Ruler', icon: 'ruler', avail: 6),
-  const SchoolSupplyItem(name: 'Drafting / Drawing Tools', icon: 'compass', avail: 4),
-  const SchoolSupplyItem(name: 'Extra Bag', icon: 'bag', avail: 0),
-  const SchoolSupplyItem(name: 'Umbrella', icon: 'umbrella', avail: 4),
-  const SchoolSupplyItem(name: 'Charger / Cable', icon: 'plug', avail: 3),
+  const SchoolSupplyItem(name: 'Scientific Calculator', icon: 'calculator', avail: 3),
+  const SchoolSupplyItem(name: 'Ruler Set', icon: 'ruler', avail: 4),
+  const SchoolSupplyItem(name: 'Drafting / Drawing Tools', icon: 'compass', avail: 2),
+  const SchoolSupplyItem(name: 'Extra Bag', icon: 'bag', avail: 1),
+  const SchoolSupplyItem(name: 'Umbrella', icon: 'umbrella', avail: 0),
+  const SchoolSupplyItem(name: 'Charger / Cable', icon: 'plug', avail: 5),
   const SchoolSupplyItem(name: 'Stapler', icon: 'stapler', avail: 2),
 ];
-
-/// Items at or below this available count show the "Low stock" attention state.
-const int ssLowStock = 3;

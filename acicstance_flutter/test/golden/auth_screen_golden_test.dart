@@ -5,6 +5,7 @@ import 'package:acicstance_flutter/screens/auth_screen.dart';
 import 'package:acicstance_flutter/state/auth_store.dart';
 import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
+import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 
 /// Visual-parity golden for Auth against acicstance-app's
 /// `app/testing/references/auth.png` (itself captured from INDEX.HTML's
@@ -16,7 +17,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => AuthStore()),
+          ChangeNotifierProvider(create: (_) => AuthStore(FixtureAuthRepository())),
           ChangeNotifierProvider(create: (_) => ToastStore()),
         ],
         child: MaterialApp(
