@@ -5,7 +5,7 @@
 > distribution (§7), compliance (§8.1), docs & handover (§10), checklist appendix.
 > Then: D2 → Google sign-in (domain-locked) primary + SR Code fallback; Clerk rejected (§3.6).
 > **Scope:** Replace the Flutter app's local fixtures and simulated submits with a real
-> backend, and add the officer (admin) side the proposal requires (`WRITEUPS/MAIN.pdf` Ch. 4).
+> backend, and add the officer (admin) side the proposal requires (`docs/proposal/proposal.pdf` Ch. 4).
 
 ---
 
@@ -468,7 +468,7 @@ cleanup job (add to the privacy notice — §8.1); Q3 (semester print allowance)
 - Officer web build deployed to static hosting (§7.4) for the desk PC.
 - **Exit:** student submits on phone → officer sees it on desk PC → advances it → student's
   stepper moves live → points appear after completion.
-- **Milestone: officer pilot** (MAIN.pdf rollout phase 1, 40–100 officers) can start here,
+- **Milestone: officer pilot** (proposal.pdf rollout phase 1, 40–100 officers) can start here,
   via APK + Firebase App Distribution.
 
 ### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 on hosted (branch `backend/b4-requests`, on top of B3, not merged)
@@ -582,7 +582,7 @@ contest support will); `docs/HANDOVER.md`; push 0010 to hosted.
   `completed`. (Needs a scanner package — add then, not before.)
 - Officer runbook written (§10) — the console is only useful if next year's officers can run it.
 - **Exit:** officers run a full day without opening Supabase Studio.
-- **Milestone: members rollout** (MAIN.pdf phase 2) → publish to **Google Play** (D9) before
+- **Milestone: members rollout** (proposal.pdf phase 2) → publish to **Google Play** (D9) before
   opening to 300+ students, so updates are automatic.
 
 ### B6 — Points, rewards, referrals → *objective 5*
@@ -592,7 +592,7 @@ contest support will); `docs/HANDOVER.md`; push 0010 to hosted.
   `redemptions` row (`pending`); officer fulfils manually (e.g. sends load) → `fulfilled`.
   GlobeOne conversion stays out of scope (D6), but this table is the hook for it.
 - Referrals: both inviter and invitee earn points when the invitee **completes their first
-  request** (per MAIN.pdf Ch. 5), not on sign-up. Sign-up bonus per `earn_rules`.
+  request** (per proposal.pdf Ch. 5), not on sign-up. Sign-up bonus per `earn_rules`.
 - Abuse guards: one referral per invitee, no self-referral, daily earn caps if needed.
 - **Exit:** ledger sums always equal displayed balance; redemption can't overdraw (pgTAP).
 
@@ -610,7 +610,7 @@ contest support will); `docs/HANDOVER.md`; push 0010 to hosted.
 - SQL views: transactions per service/day, pages printed, items granted/borrowed, points
   issued/redeemed, donations, average rating, NPS-style feedback score.
 - Officer dashboard screen + **CSV export** (Edge Function or client-side) for Globe reports.
-- **Exit:** the pilot's own metrics table (MAIN.pdf Ch. 1) can be regenerated from live data,
+- **Exit:** the pilot's own metrics table (proposal.pdf Ch. 1) can be regenerated from live data,
   and the "17 unexplained transactions" gap can't happen (every request is logged).
 
 ### Later (designed for, not built in v1)
@@ -718,7 +718,7 @@ These line items feed the Globe grant budget. Re-check every price before quotin
   - **Privacy notice** (what we collect, why, retention per §7.3, who sees it, how to request
     deletion) + **consent checkbox** at Sign Up — B1, before any real student signs up.
   - **Terms of Use**: acceptable use, print content rules, points have no cash value,
-    rewards depend on the partnership continuing (MAIN.pdf limitation).
+    rewards depend on the partnership continuing (proposal.pdf limitation).
   - Coordinate with **BatStateU's Data Privacy Office** / student affairs before the
     members rollout; designate a data protection contact among officers.
 - **Accessibility (WCAG 2.1 AA basics):** colour contrast in both themes, `Semantics`
@@ -785,7 +785,7 @@ These line items feed the Globe grant budget. Re-check every price before quotin
 
 1. ~~D2 — student email format~~ — confirmed 2026-11-09: `<sr-code>@g.batstate-u.edu.ph`.
 2. ~~D8 — printing points~~ — decided: flat +5 per completed print request.
-3. Is printing free within a semester allocation (MAIN.pdf Ch. 5) in v1? If yes, add
+3. Is printing free within a semester allocation (proposal.pdf Ch. 5) in v1? If yes, add
    `print_allowances` (per user per semester) to B3.
 4. ~~First admins~~ — decided 2026-11-09: the student council's school emails; `24-01059` is the first admin. Pre-approved via `role_grants` (migration 0008, owner adds rows in Studio). The Corner's Gmail owns the Supabase project (D12).
 5. ~~Pickup location~~ — decided 2026-11-09: one place, **CICSSC Office, Ground Floor, Left

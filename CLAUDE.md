@@ -7,7 +7,7 @@ Guidance for Claude Code (and humans) working in this repository.
 **aCICStance** — a student-services app for the aCICStance Corner (CICS, BatStateU Alangilan):
 free printing, school supplies, hygiene kits, reviewer hub, tutoring, academic-contest support,
 DRRM assistance, rewards (aCICSt Points), feedback/referral, events, FAQs. Proposed as a
-Globe-integrated platform — business context lives in `WRITEUPS/MAIN.pdf`.
+Globe-integrated platform — business context lives in `docs/proposal/proposal.pdf`.
 
 Current state: **front-end complete, no backend.** Every screen runs on local fixtures.
 Backend integration is planned in [BACKEND.md](BACKEND.md) — read it before touching data,
@@ -22,7 +22,8 @@ state, auth, or anything that "submits".
 | `FLUTTER_MIGRATION.md` | Historical record of the HTML → RN → Flutter port (Phases 0–16, all done) |
 | `Migration.md` | Original phase spec for the port (historical) |
 | `INDEX.HTML` | Original single-file prototype (~2.5 MB). Visual source of truth. Don't read it whole — grep it |
-| `WRITEUPS/` | Proposal PDFs, script, images. Binary docs, not code |
+| `docs/proposal/` | Proposal, pitch deck, presentation script (PDFs). Business context, not code |
+| `docs/OFFICER_RUNBOOK.md` | Day-to-day guide for officers running the desk |
 | `agent-skills/` | Git **submodule** (third-party). Do not edit |
 | `oracleJdk-26/` | Local JDK, gitignored. Ignore |
 
