@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import '../../models/models.dart';
-import '../fixtures/my_requests.dart' as my_requests_fixture;
-import '../fixtures/printing.dart' as printing_fixture;
-import '../fixtures/transactions.dart' as transactions_fixture;
+import '../fixture_data/my_requests.dart' as my_requests_fixture;
+import '../fixture_data/printing.dart' as printing_fixture;
+import '../fixture_data/transactions.dart' as transactions_fixture;
 import '../repositories/request_repository.dart';
 
 /// [RequestRepository] over the local fixtures, with just enough in-memory

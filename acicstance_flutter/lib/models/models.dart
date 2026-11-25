@@ -1,7 +1,7 @@
 /// Barrel export — mirrors acicstance-app's `app/data/index.ts` pattern.
 /// Domain data contracts for the migration. These describe the SHAPE of
 /// prototype data only — nothing here implies a real backend. Every value
-/// currently comes from local fixtures under `lib/data/fixtures`, mirroring
+/// currently comes from local fixtures under `lib/data/fixture_data`, mirroring
 /// the arrays/objects hardcoded in INDEX.HTML (`services`,
 /// `inventoryCategories`, `events`, `redeemOptions`, etc). Do not put mock
 /// data directly in screens — import fixtures, which satisfy these types.

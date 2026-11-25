@@ -7,11 +7,12 @@ Guidance for Claude Code (and humans) working in this repository.
 **aCICStance** — a student-services app for the aCICStance Corner (CICS, BatStateU Alangilan):
 free printing, school supplies, hygiene kits, reviewer hub, tutoring, academic-contest support,
 DRRM assistance, rewards (aCICSt Points), feedback/referral, events, FAQs. Proposed as a
-Globe-integrated platform — business context lives in `WRITEUPS/MAIN.pdf`.
+Globe-integrated platform — business context lives in `docs/proposal/proposal.pdf`.
 
-Current state: **front-end complete, no backend.** Every screen runs on local fixtures.
-Backend integration is planned in [BACKEND.md](BACKEND.md) — read it before touching data,
-state, auth, or anything that "submits".
+Current state: backend phases **B0–B5 are merged** (Supabase auth, catalog, printing, item
+requests, officer console). The app still runs on local fixtures by default; Supabase is
+opt-in via `--dart-define-from-file`. Remaining phases (B6+) are in [BACKEND.md](BACKEND.md) —
+read it before touching data, state, auth, or anything that "submits".
 
 ## Repository layout
 
@@ -22,7 +23,8 @@ state, auth, or anything that "submits".
 | `FLUTTER_MIGRATION.md` | Historical record of the HTML → RN → Flutter port (Phases 0–16, all done) |
 | `Migration.md` | Original phase spec for the port (historical) |
 | `INDEX.HTML` | Original single-file prototype (~2.5 MB). Visual source of truth. Don't read it whole — grep it |
-| `WRITEUPS/` | Proposal PDFs, script, images. Binary docs, not code |
+| `docs/proposal/` | Proposal, pitch deck, presentation script (PDFs). Business context, not code |
+| `docs/OFFICER_RUNBOOK.md` | Day-to-day guide for officers running the desk |
 | `agent-skills/` | Git **submodule** (third-party). Do not edit |
 | `oracleJdk-26/` | Local JDK, gitignored. Ignore |
 
@@ -51,7 +53,13 @@ router/            go_router. AppRoutes constants; ShellRoute = 4 bottom tabs
                    shell so the tab bar hides. open_service.dart maps Service → route
 state/             ChangeNotifier stores (provider). Deliberately minimal
 models/            Plain immutable Dart classes, barrel-exported from models.dart
-data/fixtures/     Hard-coded data, one file per domain (being replaced — see BACKEND.md)
+data/
+  backend.dart     Picks fixture or Supabase repositories (BACKEND dart-define)
+  repositories/    Repository interfaces — the only data API screens use
+  fixture/         Offline implementations (default; used by all tests)
+  supabase/        Supabase implementations
+  fixture_data/    Hard-coded data behind fixture/, one file per domain
+content/           Fixed app copy (not backend data)
 screens/           One file per screen + a same-named folder for its parts
 widgets/           Shared primitives (AppButton, StatusPill, Screen, ServiceCard, …)
 theme/             Tokens ported 1:1 from INDEX.HTML CSS vars; light (default) + dark
@@ -78,7 +86,7 @@ Conventions:
    DRRM quick actions, Personal details, Linked accounts, Language, the FAB, inventory
    `access`/`receive`). Un-stubbing one is a scoped decision, not a drive-by fix.
 2. **Data access goes through repositories** (`lib/data/repositories/`, provided via
-   `lib/data/backend.dart`). New code must not import `data/fixtures/` directly; the few
+   `lib/data/backend.dart`). New code must not import `data/fixture_data/` directly; the few
    screens that still do are listed in BACKEND.md B0 "Deferred". Read async data with
    `LoadBuilder`. Fixed app copy (not backend data) lives in `lib/content/`.
    Screen tests use `test/helpers/test_app.dart` (`testApp` / `pumpTestApp`).

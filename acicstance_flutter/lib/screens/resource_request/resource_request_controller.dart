@@ -16,8 +16,7 @@ import '../../models/models.dart';
 /// out of stock) rather than the source's memoizing read — same technique
 /// already used for School Supplies (Phase 12): nothing depends on the
 /// quantity being persisted into state until it's actually changed or the
-/// item is added, at which point [ResourceCart]'s own `qty[name] ?? 1`
-/// fallback covers an item added without ever touching its stepper.
+/// item is added.
 class ResourceRequestController extends ChangeNotifier {
   Map<String, int> _qty = const {};
   Map<String, bool> _added = const {};

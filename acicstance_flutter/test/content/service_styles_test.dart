@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/content/service_styles.dart';
-import 'package:acicstance_flutter/data/fixtures/services.dart';
+import 'package:acicstance_flutter/data/fixture_data/services.dart';
 
 /// The fixture services and the app-side style map describe the same look;
 /// this catches the two drifting apart.

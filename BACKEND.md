@@ -1,11 +1,12 @@
 # BACKEND.md — Backend Integration Plan
 
-> **Status:** B0 ✅ (closed early — see B0 for what moved to later phases). **B1 is next.**
+> **Status:** B0–B5 merged to `main` (PR #1, 2026-11-25); open items are listed in each phase.
+> **B6 is next.**
 > **Revised:** 2026-11-08 — added D9–D12, API evolution/pagination/indexes (§3.5), ops &
 > distribution (§7), compliance (§8.1), docs & handover (§10), checklist appendix.
 > Then: D2 → Google sign-in (domain-locked) primary + SR Code fallback; Clerk rejected (§3.6).
 > **Scope:** Replace the Flutter app's local fixtures and simulated submits with a real
-> backend, and add the officer (admin) side the proposal requires (`WRITEUPS/MAIN.pdf` Ch. 4).
+> backend, and add the officer (admin) side the proposal requires (`docs/proposal/proposal.pdf` Ch. 4).
 
 ---
 
@@ -35,7 +36,7 @@ Proposed defaults. ✅ = decided; ❓ = confirm before the phase that needs it.
 - Flutter app in `acicstance_flutter/`, all 16 product phases built, **zero network code**.
 - **4 ChangeNotifier stores** (`lib/state/`): `AuthStore` (in-memory map, resets on launch),
   `ThemeStore` (shared_preferences), `ToastStore`, `NotificationsStore` (fixture-seeded).
-- **17 fixture files** (`lib/data/fixtures/`) imported **directly by ~28 screens/widgets** —
+- **17 fixture files** (`lib/data/fixture_data/`) imported **directly by ~28 screens/widgets** —
   there is no data-access seam yet.
 - **Models carry display strings, not data:** `date: 'Dec 15'`, `pts: '15 pts'`,
   `timeAgo: '2h ago'`, `readySince: 'Ready since Dec 10'`, `delta: '−30'`.
@@ -114,14 +115,14 @@ ledger_reason   : request_completed | referral | signup | redemption | adjustmen
 | `requests` | `id uuid PK`, `ref_code text unique` (`TXN-0001`), `user_id FK`, `service_id FK`, `kind`, `status`, `queue_number`, `pickup_location`, `notes`, `created_at`, `updated_at`, `ready_at`, `completed_at`, `rated boolean` | One row per student request, any service |
 | `request_items` | `request_id FK`, `item_id FK`, `name`, `qty`, `is_loan`, `reserved` | Carts (supplies, hygiene, reviewer) and Inventory Borrow / Request. Name + loan flag copied at submit (B4) |
 | `print_jobs` | `request_id PK/FK`, `file_path`, `file_name`, `page_count`, `page_range`, `copies`, `paper`, `quality`, `color`, `arrangement`, `unit_price numeric`, `total_price numeric` | Price computed by the RPC |
-| `print_options` | `kind` (`paper`/`quality`/`color`/`arrangement`), `name`, `size`, `rate`, `add`, `sort` | Replaces `fixtures/printing.dart`; officers can change prices |
+| `print_options` | `kind` (`paper`/`quality`/`color`/`arrangement`), `name`, `size`, `rate`, `add`, `sort` | Replaces `fixture_data/printing.dart`; officers can change prices |
 | `request_events` | `id`, `request_id FK`, `from_status`, `to_status`, `actor_id`, `note`, `at` | Audit trail + stepper + reports |
 | `queue_counters` | `service_id PK`, `day date`, `last_issued int`, `now_serving int` | Drives "Now Serving" and "N ahead" |
 | `points_ledger` | `id`, `user_id`, `delta int`, `reason`, `request_id?`, `redemption_id?`, `note`, `created_at` | Append-only. View `points_balance` = sum |
 | `earn_rules` | `id text PK`, `name`, `points int`, `is_active` | Replaces `earnRules` fixture |
 | `rewards` | `id text PK`, `name`, `cost_points int`, `stock int?`, `is_active` | Replaces `redeemOptions` |
 | `redemptions` | `id`, `ref_code`, `user_id`, `reward_id`, `points int`, `status` (`pending`/`fulfilled`/`rejected`), `fulfilled_by`, timestamps | Officer fulfils manually in v1 |
-| `feedback` | `id`, `ref_code` (`FB-0001`), `user_id?`, `concern_type`, `description`, `contact`, `routed_office`, `status` (`new`/`forwarded`/`resolved`), `created_at` | Office routing table seeded from `fixtures/feedback.dart` |
+| `feedback` | `id`, `ref_code` (`FB-0001`), `user_id?`, `concern_type`, `description`, `contact`, `routed_office`, `status` (`new`/`forwarded`/`resolved`), `created_at` | Office routing table seeded from the map in `screens/feedback_screen.dart` |
 | `ratings` | `request_id PK/FK`, `user_id`, `stars smallint 1–5`, `comment`, `created_at` | Un-stubs "Rate Service" |
 | `notifications` | `id`, `user_id`, `title`, `body`, `request_id?`, `read_at`, `created_at` | Written by triggers on status change |
 | `events` | `id`, `badge`, `name`, `description`, `starts_at`, `location`, `image_path` | Content; officers edit |
@@ -346,10 +347,10 @@ moves into the phase where each screen gets live data (no point refactoring a sc
 | Home + Profile points balance | B6 |
 | `NotificationsStore` behind a `NotificationRepository` | B7 |
 
-Until then those files still import `data/fixtures/` — allowed only for the items above
+Until then those files still import `data/fixture_data/` — allowed only for the items above
 (CLAUDE.md rule 2 applies to all new code).
 
-### B1 — Auth & profiles — 🟡 in progress (branch `backend/b1-auth`)
+### B1 — Auth & profiles — 🟡 merged to `main`; release-build Google sign-in still open
 **Done (2026-11-08):** Supabase CLI + `supabase/` (CLI pinned in root `package.json`);
 migrations `0001` (profiles, app_config, sign-up trigger with domain lock, RLS, roles) and
 `0002` (privacy consent, enforced server-side) — **pushed to hosted ACICST 2026-11-08**; 25 pgTAP tests; `AuthRepository` (fixture +
@@ -408,7 +409,7 @@ Corner-owned GitHub account.
   read another student's profile or change their own `role`; bumping
   `min_supported_version` blocks an older APK.
 
-### B2 — Catalog (read-only) → *objective 1: "visibility"* — 🟡 on hosted (branch `backend/b2-catalog`, not merged)
+### B2 — Catalog (read-only) → *objective 1: "visibility"* — 🟡 on hosted, merged to `main`
 **Done (2026-11-08):** migrations `0003` (catalog tables, `inventory_items_display` view deriving
 status/subtitle from stock, RLS: everyone reads, officers write, realtime on inventory) and
 `0004` (content generated from the fixtures by `acicstance_flutter/tool/gen_catalog_seed.dart`);
@@ -431,7 +432,7 @@ inventory in B4.
 - Officers edit via Supabase Studio (temporary, until B5).
 - **Exit:** changing stock in Studio updates the Inventory screen on device within seconds.
 
-### B3 — Printing end-to-end → *the 87.5% use case* — 🟡 on hosted (branch `backend/b3-printing`, on top of B2, not merged)
+### B3 — Printing end-to-end → *the 87.5% use case* — 🟡 on hosted, merged to `main`
 **Done (2026-11-08):** migration `0005` — `requests`, `print_jobs`, `request_events`,
 `queue_counters` (daily, Asia/Manila), `points_ledger` (once per request), private
 `print-files` bucket (20 MB, picker types, `<user_id>/<random>/<file>`), RPCs
@@ -468,10 +469,10 @@ cleanup job (add to the privacy notice — §8.1); Q3 (semester print allowance)
 - Officer web build deployed to static hosting (§7.4) for the desk PC.
 - **Exit:** student submits on phone → officer sees it on desk PC → advances it → student's
   stepper moves live → points appear after completion.
-- **Milestone: officer pilot** (MAIN.pdf rollout phase 1, 40–100 officers) can start here,
+- **Milestone: officer pilot** (proposal.pdf rollout phase 1, 40–100 officers) can start here,
   via APK + Firebase App Distribution.
 
-### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 on hosted (branch `backend/b4-requests`, on top of B3, not merged)
+### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 on hosted, merged to `main`
 **Part 1 done (2026-11-08) — item requests:** migration `0006`:
 - `inventory_categories.request_kind` / `service_id` (which categories can be requested and
   as what), `inventory_items.is_loan` / `request_icon` (borrowed vs given; which rows appear on
@@ -550,7 +551,7 @@ The app side:
 - **One-tap repeat request**: "Request again" on history rows clones items/options.
 - **Exit:** two students racing for the last item → exactly one succeeds (pgTAP test).
 
-### B5 — Officer console — 🟡 part 1 on hosted (branch `backend/b5-console`, on top of B4, not merged)
+### B5 — Officer console — 🟡 part 1 on hosted, merged to `main`
 **Part 1 done (2026-11-08):** no migration needed — the B2/B4 officer RLS policies and B1's
 `set_user_role` already allow it.
 - Profile → **Officer console** hub: Print queue, Item requests (incl. reservations),
@@ -582,7 +583,7 @@ contest support will); `docs/HANDOVER.md`; push 0010 to hosted.
   `completed`. (Needs a scanner package — add then, not before.)
 - Officer runbook written (§10) — the console is only useful if next year's officers can run it.
 - **Exit:** officers run a full day without opening Supabase Studio.
-- **Milestone: members rollout** (MAIN.pdf phase 2) → publish to **Google Play** (D9) before
+- **Milestone: members rollout** (proposal.pdf phase 2) → publish to **Google Play** (D9) before
   opening to 300+ students, so updates are automatic.
 
 ### B6 — Points, rewards, referrals → *objective 5*
@@ -592,7 +593,7 @@ contest support will); `docs/HANDOVER.md`; push 0010 to hosted.
   `redemptions` row (`pending`); officer fulfils manually (e.g. sends load) → `fulfilled`.
   GlobeOne conversion stays out of scope (D6), but this table is the hook for it.
 - Referrals: both inviter and invitee earn points when the invitee **completes their first
-  request** (per MAIN.pdf Ch. 5), not on sign-up. Sign-up bonus per `earn_rules`.
+  request** (per proposal.pdf Ch. 5), not on sign-up. Sign-up bonus per `earn_rules`.
 - Abuse guards: one referral per invitee, no self-referral, daily earn caps if needed.
 - **Exit:** ledger sums always equal displayed balance; redemption can't overdraw (pgTAP).
 
@@ -610,7 +611,7 @@ contest support will); `docs/HANDOVER.md`; push 0010 to hosted.
 - SQL views: transactions per service/day, pages printed, items granted/borrowed, points
   issued/redeemed, donations, average rating, NPS-style feedback score.
 - Officer dashboard screen + **CSV export** (Edge Function or client-side) for Globe reports.
-- **Exit:** the pilot's own metrics table (MAIN.pdf Ch. 1) can be regenerated from live data,
+- **Exit:** the pilot's own metrics table (proposal.pdf Ch. 1) can be regenerated from live data,
   and the "17 unexplained transactions" gap can't happen (every request is logged).
 
 ### Later (designed for, not built in v1)
@@ -718,7 +719,7 @@ These line items feed the Globe grant budget. Re-check every price before quotin
   - **Privacy notice** (what we collect, why, retention per §7.3, who sees it, how to request
     deletion) + **consent checkbox** at Sign Up — B1, before any real student signs up.
   - **Terms of Use**: acceptable use, print content rules, points have no cash value,
-    rewards depend on the partnership continuing (MAIN.pdf limitation).
+    rewards depend on the partnership continuing (proposal.pdf limitation).
   - Coordinate with **BatStateU's Data Privacy Office** / student affairs before the
     members rollout; designate a data protection contact among officers.
 - **Accessibility (WCAG 2.1 AA basics):** colour contrast in both themes, `Semantics`
@@ -785,7 +786,7 @@ These line items feed the Globe grant budget. Re-check every price before quotin
 
 1. ~~D2 — student email format~~ — confirmed 2026-11-09: `<sr-code>@g.batstate-u.edu.ph`.
 2. ~~D8 — printing points~~ — decided: flat +5 per completed print request.
-3. Is printing free within a semester allocation (MAIN.pdf Ch. 5) in v1? If yes, add
+3. Is printing free within a semester allocation (proposal.pdf Ch. 5) in v1? If yes, add
    `print_allowances` (per user per semester) to B3.
 4. ~~First admins~~ — decided 2026-11-09: the student council's school emails; `24-01059` is the first admin. Pre-approved via `role_grants` (migration 0008, owner adds rows in Studio). The Corner's Gmail owns the Supabase project (D12).
 5. ~~Pickup location~~ — decided 2026-11-09: one place, **CICSSC Office, Ground Floor, Left

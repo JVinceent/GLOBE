@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixtures/rewards.dart' as rewards_fixture;
+import '../data/fixture_data/rewards.dart' as rewards_fixture;
 import '../state/auth_store.dart';
 import '../state/theme_store.dart';
 import '../state/toast_store.dart';

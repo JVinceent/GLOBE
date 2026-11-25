@@ -4,7 +4,7 @@ import '../profile/icons.dart' show ChatIcon;
 /// Ports `INV_ICON` (~line 3136 of INDEX.HTML) — the inventory category icon
 /// set, kept as its own self-contained namespace exactly like the source
 /// does (a standalone set, separate from each service's own icon in
-/// `data/fixtures/services.dart`/`screens/home/icons.dart`, even where a
+/// `data/fixture_data/services.dart`/`screens/home/icons.dart`, even where a
 /// couple of shapes happen to look similar — printer/droplet/pencil/trophy
 /// below are visually close to some service icons but are ported as
 /// independent glyphs here, matching the source's own duplication rather

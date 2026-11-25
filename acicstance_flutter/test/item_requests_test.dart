@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/data/backend.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_request_repository.dart';
-import 'package:acicstance_flutter/data/fixtures/inventory.dart' as inventory_fixture;
+import 'package:acicstance_flutter/data/fixture_data/inventory.dart' as inventory_fixture;
 import 'package:acicstance_flutter/models/models.dart';
 import 'package:acicstance_flutter/screens/hygiene_screen.dart';
 import 'package:acicstance_flutter/screens/item_detail_screen.dart';

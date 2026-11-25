@@ -63,9 +63,6 @@ import '../theme/app_theme.dart';
 ///    top-level route OUTSIDE the shell, which is exactly how the source
 ///    hides `.bottom-nav` while one is open — a go_router route outside the
 ///    shell does the same for free.
-///
-/// All routes are now implemented as of Phase 16 — no [PlaceholderScreen]
-/// routes remain.
 class AppRoutes {
   const AppRoutes._();
 

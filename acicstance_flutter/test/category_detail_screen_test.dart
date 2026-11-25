@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:acicstance_flutter/data/fixtures/inventory.dart' as inventory_fixture;
+import 'package:acicstance_flutter/data/fixture_data/inventory.dart' as inventory_fixture;
 import 'package:acicstance_flutter/main.dart';
 import 'package:acicstance_flutter/models/models.dart';
 import 'package:acicstance_flutter/router/app_router.dart';

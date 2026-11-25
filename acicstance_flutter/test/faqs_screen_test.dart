@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:acicstance_flutter/data/fixtures/faqs.dart' as faqs_fixture;
+import 'package:acicstance_flutter/data/fixture_data/faqs.dart' as faqs_fixture;
 import 'package:acicstance_flutter/screens/faqs_screen.dart';
 import 'helpers/test_app.dart';
 

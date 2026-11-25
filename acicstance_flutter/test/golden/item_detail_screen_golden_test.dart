@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:acicstance_flutter/data/fixtures/inventory.dart' as inventory_fixture;
+import 'package:acicstance_flutter/data/fixture_data/inventory.dart' as inventory_fixture;
 import 'package:acicstance_flutter/screens/item_detail_screen.dart';
 import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
