@@ -1,6 +1,7 @@
 # BACKEND.md — Backend Integration Plan
 
-> **Status:** B0 ✅ (closed early — see B0 for what moved to later phases). **B1 is next.**
+> **Status:** B0–B5 merged to `main` (PR #1, 2026-11-25); open items are listed in each phase.
+> **B6 is next.**
 > **Revised:** 2026-11-08 — added D9–D12, API evolution/pagination/indexes (§3.5), ops &
 > distribution (§7), compliance (§8.1), docs & handover (§10), checklist appendix.
 > Then: D2 → Google sign-in (domain-locked) primary + SR Code fallback; Clerk rejected (§3.6).
@@ -349,7 +350,7 @@ moves into the phase where each screen gets live data (no point refactoring a sc
 Until then those files still import `data/fixture_data/` — allowed only for the items above
 (CLAUDE.md rule 2 applies to all new code).
 
-### B1 — Auth & profiles — 🟡 in progress (branch `backend/b1-auth`)
+### B1 — Auth & profiles — 🟡 merged to `main`; release-build Google sign-in still open
 **Done (2026-11-08):** Supabase CLI + `supabase/` (CLI pinned in root `package.json`);
 migrations `0001` (profiles, app_config, sign-up trigger with domain lock, RLS, roles) and
 `0002` (privacy consent, enforced server-side) — **pushed to hosted ACICST 2026-11-08**; 25 pgTAP tests; `AuthRepository` (fixture +
@@ -408,7 +409,7 @@ Corner-owned GitHub account.
   read another student's profile or change their own `role`; bumping
   `min_supported_version` blocks an older APK.
 
-### B2 — Catalog (read-only) → *objective 1: "visibility"* — 🟡 on hosted (branch `backend/b2-catalog`, not merged)
+### B2 — Catalog (read-only) → *objective 1: "visibility"* — 🟡 on hosted, merged to `main`
 **Done (2026-11-08):** migrations `0003` (catalog tables, `inventory_items_display` view deriving
 status/subtitle from stock, RLS: everyone reads, officers write, realtime on inventory) and
 `0004` (content generated from the fixtures by `acicstance_flutter/tool/gen_catalog_seed.dart`);
@@ -431,7 +432,7 @@ inventory in B4.
 - Officers edit via Supabase Studio (temporary, until B5).
 - **Exit:** changing stock in Studio updates the Inventory screen on device within seconds.
 
-### B3 — Printing end-to-end → *the 87.5% use case* — 🟡 on hosted (branch `backend/b3-printing`, on top of B2, not merged)
+### B3 — Printing end-to-end → *the 87.5% use case* — 🟡 on hosted, merged to `main`
 **Done (2026-11-08):** migration `0005` — `requests`, `print_jobs`, `request_events`,
 `queue_counters` (daily, Asia/Manila), `points_ledger` (once per request), private
 `print-files` bucket (20 MB, picker types, `<user_id>/<random>/<file>`), RPCs
@@ -471,7 +472,7 @@ cleanup job (add to the privacy notice — §8.1); Q3 (semester print allowance)
 - **Milestone: officer pilot** (proposal.pdf rollout phase 1, 40–100 officers) can start here,
   via APK + Firebase App Distribution.
 
-### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 on hosted (branch `backend/b4-requests`, on top of B3, not merged)
+### B4 — Resource requests & reservations → *objectives 2 & 4* — 🟡 on hosted, merged to `main`
 **Part 1 done (2026-11-08) — item requests:** migration `0006`:
 - `inventory_categories.request_kind` / `service_id` (which categories can be requested and
   as what), `inventory_items.is_loan` / `request_icon` (borrowed vs given; which rows appear on
@@ -550,7 +551,7 @@ The app side:
 - **One-tap repeat request**: "Request again" on history rows clones items/options.
 - **Exit:** two students racing for the last item → exactly one succeeds (pgTAP test).
 
-### B5 — Officer console — 🟡 part 1 on hosted (branch `backend/b5-console`, on top of B4, not merged)
+### B5 — Officer console — 🟡 part 1 on hosted, merged to `main`
 **Part 1 done (2026-11-08):** no migration needed — the B2/B4 officer RLS policies and B1's
 `set_user_role` already allow it.
 - Profile → **Officer console** hub: Print queue, Item requests (incl. reservations),

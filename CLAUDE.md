@@ -9,9 +9,10 @@ free printing, school supplies, hygiene kits, reviewer hub, tutoring, academic-c
 DRRM assistance, rewards (aCICSt Points), feedback/referral, events, FAQs. Proposed as a
 Globe-integrated platform — business context lives in `docs/proposal/proposal.pdf`.
 
-Current state: **front-end complete, no backend.** Every screen runs on local fixtures.
-Backend integration is planned in [BACKEND.md](BACKEND.md) — read it before touching data,
-state, auth, or anything that "submits".
+Current state: backend phases **B0–B5 are merged** (Supabase auth, catalog, printing, item
+requests, officer console). The app still runs on local fixtures by default; Supabase is
+opt-in via `--dart-define-from-file`. Remaining phases (B6+) are in [BACKEND.md](BACKEND.md) —
+read it before touching data, state, auth, or anything that "submits".
 
 ## Repository layout
 
