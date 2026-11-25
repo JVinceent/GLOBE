@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/queue.dart';
 import '../../theme/app_theme.dart';
 
@@ -16,11 +17,15 @@ class QueueStepper extends StatelessWidget {
 
   final List<QueueStage> stages;
 
-  static const circleSize = 32.0;
+  static const circleSize = 15.0;
 
   Color _lineColor(ThemeColors colors, int segmentIndex) {
-    if (segmentIndex < 0 || segmentIndex >= stages.length) return Colors.transparent;
-    return stages[segmentIndex].state == QueueStageState.done ? colors.blueLight : colors.border;
+    if (segmentIndex < 0 || segmentIndex >= stages.length) {
+      return Colors.transparent;
+    }
+    return stages[segmentIndex].state == QueueStageState.done
+        ? colors.blueLight
+        : colors.border;
   }
 
   Widget _circle(ThemeColors colors, QueueStageState state) {
@@ -30,7 +35,10 @@ class QueueStepper extends StatelessWidget {
           width: circleSize,
           height: circleSize,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: colors.blueLight, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: colors.blueLight,
+            shape: BoxShape.circle,
+          ),
           child: const Icon(Icons.check, size: 16, color: Colors.white),
         );
       case QueueStageState.active:
@@ -38,11 +46,17 @@ class QueueStepper extends StatelessWidget {
           width: circleSize,
           height: circleSize,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: colors.blueLight, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: colors.blueLight,
+            shape: BoxShape.circle,
+          ),
           child: Container(
             width: 10,
             height: 10,
-            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
           ),
         );
       case QueueStageState.pending:
@@ -50,11 +64,17 @@ class QueueStepper extends StatelessWidget {
           width: circleSize,
           height: circleSize,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: colors.surface2, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: colors.surface2,
+            shape: BoxShape.circle,
+          ),
           child: Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(color: colors.border, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: colors.border,
+              shape: BoxShape.circle,
+            ),
           ),
         );
     }
@@ -74,13 +94,20 @@ class QueueStepper extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Container(height: 2, color: i == 0 ? Colors.transparent : _lineColor(colors, i - 1)),
+                      child: Container(
+                        height: 2,
+                        color: i == 0
+                            ? Colors.transparent
+                            : _lineColor(colors, i - 1),
+                      ),
                     ),
                     _circle(colors, stages[i].state),
                     Expanded(
                       child: Container(
                         height: 2,
-                        color: i == stages.length - 1 ? Colors.transparent : _lineColor(colors, i),
+                        color: i == stages.length - 1
+                            ? Colors.transparent
+                            : _lineColor(colors, i),
                       ),
                     ),
                   ],
@@ -90,8 +117,14 @@ class QueueStepper extends StatelessWidget {
                   stages[i].label,
                   textAlign: TextAlign.center,
                   style: stages[i].state != QueueStageState.pending
-                      ? AppFont.interBold(fontSize: 11, color: colors.textSecondary)
-                      : AppFont.interSemiBold(fontSize: 11, color: colors.textTertiary),
+                      ? AppFont.interBold(
+                          fontSize: 11,
+                          color: colors.textSecondary,
+                        )
+                      : AppFont.interSemiBold(
+                          fontSize: 11,
+                          color: colors.textTertiary,
+                        ),
                 ),
               ],
             ),

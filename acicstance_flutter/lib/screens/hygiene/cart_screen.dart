@@ -31,7 +31,9 @@ class HygieneCartScreen extends StatefulWidget {
   final Map<String, int> qty;
   final void Function(String name, int delta) onChangeQty;
   final ValueChanged<String> onRemove;
-  final VoidCallback onContinue;
+  /// Sends the request; resolves to whether it went through. The screen
+  /// stays open (cart intact) when it didn't, so the student can fix it.
+  final Future<bool> Function() onContinue;
 
   @override
   State<HygieneCartScreen> createState() => _HygieneCartScreenState();
@@ -54,9 +56,15 @@ class _HygieneCartScreenState extends State<HygieneCartScreen> {
     if (_addedNames.isEmpty) Navigator.of(context).pop();
   }
 
-  void _requestItems() {
-    widget.onContinue();
-    Navigator.of(context).pop();
+  bool _busy = false;
+
+  Future<void> _requestItems() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final sent = await widget.onContinue();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (sent) Navigator.of(context).pop();
   }
 
   @override
@@ -135,7 +143,7 @@ class _HygieneCartScreenState extends State<HygieneCartScreen> {
                   ),
                 ),
                 SizedBox(width: AppSpacing.md),
-                Expanded(child: AppButton(label: 'Request Items', onPressed: _requestItems)),
+                Expanded(child: AppButton(label: 'Request Items', loading: _busy, onPressed: _requestItems)),
               ],
             ),
           ),

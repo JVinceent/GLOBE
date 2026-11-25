@@ -3,6 +3,23 @@
 /// yet.')` in the source. Ported from acicstance-app's `app/data/types.ts`.
 library;
 
+/// The student's points position: current balance plus the Rewards
+/// screen's lifetime/redeemed/completed stats. In the backend (B6) the
+/// balance is the sum of the points ledger, never a stored column.
+class PointsSummary {
+  const PointsSummary({
+    required this.balance,
+    required this.lifetime,
+    required this.redeemed,
+    required this.completedRequests,
+  });
+
+  final int balance;
+  final int lifetime;
+  final int redeemed;
+  final int completedRequests;
+}
+
 class Reward {
   const Reward({required this.id, required this.name, required this.costPts});
 

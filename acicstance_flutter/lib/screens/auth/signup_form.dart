@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../data/fixtures/onboarding.dart';
+import '../../content/onboarding.dart';
+import '../../content/privacy_notice.dart';
+import '../privacy_notice_screen.dart';
 import '../../state/auth_store.dart';
 import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
+import 'auth_messages.dart';
 import 'form_field.dart';
 import 'password_field.dart';
 import 'select_field.dart';
@@ -39,6 +42,9 @@ class _SignUpFormState extends State<SignUpForm> {
   bool _sectionInvalid = false;
   bool _programInvalid = false;
   bool _passwordInvalid = false;
+  bool _busy = false;
+  bool _consented = false;
+  bool _consentInvalid = false;
 
   @override
   void dispose() {
@@ -50,7 +56,8 @@ class _SignUpFormState extends State<SignUpForm> {
     super.dispose();
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
+    if (_busy) return;
     final trimmedName = _nameController.text.trim();
     final trimmedSr = _srController.text.trim();
     final trimmedSection = _sectionController.text.trim();
@@ -61,12 +68,19 @@ class _SignUpFormState extends State<SignUpForm> {
       _sectionInvalid = trimmedSection.isEmpty;
       _programInvalid = _program.isEmpty;
       _passwordInvalid = _passwordController.text.length < 8;
+      _consentInvalid = !_consented;
     });
     if (_nameInvalid || _srInvalid || _sectionInvalid || _programInvalid || _passwordInvalid) return;
+    if (!_consented) {
+      context.read<ToastStore>().show(authFailureMessage(AuthFailure.consentRequired), ToastType.error);
+      return;
+    }
 
     final trimmedReferral = _referralController.text.trim();
     final authStore = context.read<AuthStore>();
-    final result = authStore.signup(
+    final toastStore = context.read<ToastStore>();
+    setState(() => _busy = true);
+    final result = await authStore.signup(
       SignupInput(
         name: trimmedName,
         sr: trimmedSr,
@@ -74,18 +88,27 @@ class _SignUpFormState extends State<SignUpForm> {
         program: _program,
         password: _passwordController.text,
         referral: trimmedReferral.isEmpty ? null : trimmedReferral,
+        privacyConsentVersion: privacyNoticeVersion,
       ),
     );
 
+    if (!mounted) return;
+    setState(() => _busy = false);
     if (!result.ok) {
-      if (result.duplicate) {
-        context.read<ToastStore>().show('That SR Code already has a profile — try Log In.', ToastType.error);
+      final failure = result.failure!;
+      // Confirmation pending is an info message, not an error.
+      toastStore.show(
+        authFailureMessage(failure),
+        failure == AuthFailure.emailNotConfirmed ? ToastType.normal : ToastType.error,
+      );
+      // Both cases continue on the Log In tab.
+      if (failure == AuthFailure.duplicateAccount || failure == AuthFailure.emailNotConfirmed) {
         widget.onDuplicate();
       }
       return;
     }
 
-    context.read<ToastStore>().show(
+    toastStore.show(
           trimmedReferral.isNotEmpty ? 'Account created — referral applied!' : 'Account created.',
           ToastType.success,
         );
@@ -194,8 +217,78 @@ class _SignUpFormState extends State<SignUpForm> {
                 )
               : const SizedBox(width: double.infinity, height: 0),
         ),
+        SizedBox(height: AppSpacing.md),
+        _ConsentRow(
+          checked: _consented,
+          invalid: _consentInvalid,
+          onChanged: (v) => setState(() {
+            _consented = v;
+            _consentInvalid = false;
+          }),
+          onOpenNotice: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const PrivacyNoticeScreen()),
+          ),
+        ),
         SizedBox(height: AppSpacing.md + AppSpacing.xs),
-        AppButton(label: 'Create account', onPressed: _handleSubmit),
+        AppButton(label: 'Create account', loading: _busy, onPressed: _handleSubmit),
+      ],
+    );
+  }
+}
+
+/// "I agree to the Privacy Notice" — required before Create account.
+class _ConsentRow extends StatelessWidget {
+  const _ConsentRow({required this.checked, required this.invalid, required this.onChanged, required this.onOpenNotice});
+
+  final bool checked;
+  final bool invalid;
+  final ValueChanged<bool> onChanged;
+  final VoidCallback onOpenNotice;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.of(context).colors;
+    final boxColor = checked ? colors.blueLight : (invalid ? colors.error : colors.border);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Semantics(
+          checked: checked,
+          label: 'I agree to the Privacy Notice',
+          child: GestureDetector(
+            onTap: () => onChanged(!checked),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: checked ? colors.blueLight : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: boxColor, width: 1.6),
+              ),
+              child: checked ? const Icon(Icons.check, size: 15, color: Colors.white) : null,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Wrap(
+            children: [
+              GestureDetector(
+                onTap: () => onChanged(!checked),
+                child: Text('I agree to the ', style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary)),
+              ),
+              GestureDetector(
+                onTap: onOpenNotice,
+                child: Text(
+                  'Privacy Notice',
+                  style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.blueLight)
+                      .copyWith(decoration: TextDecoration.underline, decorationColor: colors.blueLight),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

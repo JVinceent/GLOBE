@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/data/fixtures/faqs.dart' as faqs_fixture;
 import 'package:acicstance_flutter/screens/faqs_screen.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
+import 'helpers/test_app.dart';
 
 /// Behavioral parity for FAQs against acicstance-app's
 /// `app/screens/Faqs.tsx`: every question renders, each accordion row opens
@@ -11,20 +11,8 @@ import 'package:acicstance_flutter/theme/app_theme.dart';
 /// button always calls the "go to Home" callback (single entry point, no
 /// `fromHome` branch needed here).
 void main() {
-  Future<void> pumpScreen(WidgetTester tester, {VoidCallback? onBack}) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
-
-    await tester.pumpWidget(
-      AppThemeScope(
-        theme: theme,
-        child: MaterialApp(
-          theme: theme.toThemeData(),
-          home: FaqsScreen(onBack: onBack ?? () {}),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  Future<void> pumpScreen(WidgetTester tester, {VoidCallback? onBack}) =>
+      pumpTestApp(tester, FaqsScreen(onBack: onBack ?? () {}), withToast: false);
 
   testWidgets('lists every FAQ question, with all answers collapsed by default', (tester) async {
     await pumpScreen(tester);

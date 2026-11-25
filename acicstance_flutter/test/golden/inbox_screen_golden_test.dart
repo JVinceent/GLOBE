@@ -3,17 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/screens/inbox_screen.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 
+import '../helpers/test_app.dart';
+
 /// Visual-parity golden for Inbox against acicstance-app's
 /// `app/testing/references/inbox.png` (itself captured from INDEX.HTML's
 /// `#notificationsView`). Captures the settled (post entrance-tween) state.
 void main() {
-  Widget wrap(ThemeMode2 mode) {
-    final theme = AppTheme.forMode(mode);
-    return MaterialApp(
-      theme: theme.toThemeData(),
-      home: AppThemeScope(theme: theme, child: const InboxScreen()),
-    );
-  }
+  Widget wrap(ThemeMode2 mode) => testApp(const InboxScreen(), mode: mode, withToast: false);
 
   testWidgets('InboxScreen matches the settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));

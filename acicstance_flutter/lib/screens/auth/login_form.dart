@@ -4,6 +4,7 @@ import '../../state/auth_store.dart';
 import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
+import 'auth_messages.dart';
 import 'form_field.dart';
 import 'password_field.dart';
 
@@ -23,6 +24,7 @@ class _LoginFormState extends State<LoginForm> {
   final _passwordController = TextEditingController();
   bool _invalidSr = false;
   bool _invalidPw = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -31,7 +33,8 @@ class _LoginFormState extends State<LoginForm> {
     super.dispose();
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
+    if (_busy) return;
     final trimmedSr = _srController.text.trim();
     final srInvalid = trimmedSr.isEmpty;
     final pwInvalid = _passwordController.text.isEmpty;
@@ -42,13 +45,17 @@ class _LoginFormState extends State<LoginForm> {
     if (srInvalid || pwInvalid) return;
 
     final authStore = context.read<AuthStore>();
-    final result = authStore.login(trimmedSr, _passwordController.text);
+    final toastStore = context.read<ToastStore>();
+    setState(() => _busy = true);
+    final result = await authStore.login(trimmedSr, _passwordController.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
     if (!result.ok) {
-      context.read<ToastStore>().show('No matching profile — try Sign Up instead.', ToastType.error);
+      toastStore.show(authFailureMessage(result.failure!), ToastType.error);
       return;
     }
     final firstName = result.user!.name.trim().split(' ').first;
-    context.read<ToastStore>().show('Welcome back, $firstName.', ToastType.success);
+    toastStore.show('Welcome back, $firstName.', ToastType.success);
     widget.onSuccess(firstName);
   }
 
@@ -83,7 +90,7 @@ class _LoginFormState extends State<LoginForm> {
           },
         ),
         SizedBox(height: AppSpacing.md + AppSpacing.xs),
-        AppButton(label: 'Log In', onPressed: _handleSubmit),
+        AppButton(label: 'Log In', loading: _busy, onPressed: _handleSubmit),
         SizedBox(height: AppSpacing.md),
         Center(
           child: GestureDetector(

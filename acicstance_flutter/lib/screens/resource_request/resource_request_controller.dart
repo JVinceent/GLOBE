@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../models/models.dart';
+
 /// Shared state/logic behind the single-list "compact item-selection/
 /// request" flow — ports `hgGetQty`/`hgChangeBrowseQty`/`hgAddItem`/
 /// `hgChangeCartQty`/`hgRemoveItem` and Reviewer Hub's identical `rh*`
@@ -50,6 +52,13 @@ class ResourceRequestController extends ChangeNotifier {
     _added = {..._added}..remove(name);
     notifyListeners();
   }
+
+  /// The cart as request lines for `create_request` (B4). An item added
+  /// without touching its stepper counts as 1.
+  List<ItemRequestLine> linesFor(List<ResourceItem> items) => [
+    for (final item in items)
+      if (_added[item.name] ?? false) ItemRequestLine(itemId: item.id ?? item.name, name: item.name, qty: _qty[item.name] ?? 1),
+  ];
 
   void reset() {
     _qty = const {};

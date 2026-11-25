@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../data/fixtures/events.dart' as events_fixture;
-import '../data/fixtures/inventory.dart' as inventory_fixture;
-import '../data/fixtures/services.dart' as services_fixture;
+import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../screens/academic_contest_screen.dart';
 import '../screens/auth_screen.dart';
@@ -31,10 +29,24 @@ import '../screens/school_supplies_screen.dart';
 import '../screens/rewards_screen.dart';
 import '../screens/services_directory_screen.dart';
 import '../screens/splash_screen.dart';
+import '../state/auth_store.dart';
 import '../state/toast_store.dart';
+import '../screens/officer_console/events_screen.dart';
+import '../screens/officer_console/faqs_screen.dart';
+import '../screens/officer_console/members_screen.dart';
+import '../screens/officer_console/slots_screen.dart';
+import '../screens/officer_console/stock_screen.dart';
+import '../screens/officer_console_screen.dart';
+import '../screens/officer_item_requests_screen.dart';
+import '../screens/officer_print_queue_screen.dart';
+import '../screens/request_detail_screen.dart';
 import '../widgets/bottom_tab_bar.dart';
 import 'open_service.dart';
 import '../screens/activity_history_screen.dart';
+import '../widgets/load_builder.dart';
+import '../widgets/screen.dart';
+import '../widgets/back_button.dart';
+import '../theme/app_theme.dart';
 
 /// Route paths, ported from acicstance-app's `app/navigation/types.ts`
 /// (`RootStackParamList` / `TabParamList`). Mirrors INDEX.HTML's own
@@ -90,6 +102,18 @@ class AppRoutes {
   static const inProgress = '/inbox/in-progress';
   static const toReceive = '/inbox/to-receive';
   static const toRate = '/inbox/to-rate';
+
+  // B3
+  static const requestDetail = '/request/:requestId'; // View Request
+  static String requestDetailFor(String id) => '/request/${Uri.encodeComponent(id)}';
+  static const officerPrintQueue = '/officer/print-queue'; // officers only
+  static const officerItemRequests = '/officer/item-requests'; // officers only (B4)
+  static const officerConsole = '/officer'; // officers only (B5)
+  static const officerStock = '/officer/stock';
+  static const officerSlots = '/officer/slots';
+  static const officerMembers = '/officer/members'; // admins only
+  static const officerEvents = '/officer/events';
+  static const officerFaqs = '/officer/faqs';
 }
 
 /// `fromHome` mirrors the source's fixed-`true` param the RN app documents
@@ -105,7 +129,9 @@ class AppRoutes {
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
-GoRouter buildAppRouter() {
+/// [isSignedIn] resolves once session restore finishes; the splash awaits it
+/// to skip Auth for a student who is still signed in from last time.
+GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.splash,
@@ -114,7 +140,13 @@ GoRouter buildAppRouter() {
         path: AppRoutes.splash,
         // context.go (not push) mirrors the source's navigation.replace —
         // Splash is a one-way hand-off, never a back-stack destination.
-        builder: (context, state) => SplashScreen(onDone: () => context.go(AppRoutes.auth)),
+        builder: (context, state) => SplashScreen(
+          onDone: () async {
+            final signedIn = await (isSignedIn?.call() ?? Future.value(false));
+            if (!context.mounted) return;
+            context.go(signedIn ? AppRoutes.home : AppRoutes.auth);
+          },
+        ),
       ),
       GoRoute(
         path: AppRoutes.auth,
@@ -143,11 +175,7 @@ GoRouter buildAppRouter() {
                     onGoToInventory: () => context.push(AppRoutes.inventory),
                     onGoToFaqs: () => context.push(AppRoutes.faqs),
                     onGoToServicesDirectory: () => context.push(AppRoutes.servicesDirectory),
-                    onOpenService: (index) {
-                      // services fixture order is the routing contract — see
-                      // data/fixtures/services.dart.
-                      openService(context, services_fixture.services[index], toastStore);
-                    },
+                    onOpenService: (service) => openService(context, service, toastStore),
                     onOpenEvent: (event) =>
                         context.push(Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'false'}).toString()),
                     onGoToEventsList: () => context.push(AppRoutes.eventsList),
@@ -181,6 +209,7 @@ GoRouter buildAppRouter() {
                   onGoToRewards: () => _goToTab(context, AppRoutes.rewards),
                   onGoToInbox: () => _goToTab(context, AppRoutes.inbox),
                   onGoToFeedback: () => context.push(AppRoutes.feedback),
+                  onOpenOfficerConsole: () => context.push(AppRoutes.officerConsole),
                   // context.go (not push) mirrors the source's
                   // navigation.replace('Auth') — logging out is a one-way
                   // hand-off, no back-swipe into the authenticated shell.
@@ -211,14 +240,13 @@ GoRouter buildAppRouter() {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.categoryDetail,
         builder: (context, state) {
-          final categoryId = state.pathParameters['categoryId'];
-          final category = _firstWhereOrNull(inventory_fixture.inventoryCategories, (c) => c.id == categoryId);
-          // Mirrors the source's `if (!category) return null;` — an
-          // unknown/stale categoryId renders nothing rather than a crash or
-          // an invented fallback.
-          if (category == null) return const SizedBox.shrink();
-
-          return CategoryDetailScreen(
+          final categoryId = state.pathParameters['categoryId']!;
+          // Loaded by id, live (stock updates while open). An unknown/stale
+          // id renders nothing, mirroring the source's `if (!category)`.
+          return _Resolve<InventoryCategory>(
+            load: (repo) => repo.inventoryCategory(categoryId),
+            live: true,
+            builder: (context, category) => CategoryDetailScreen(
             category: category,
             onBack: () => Navigator.of(context).pop(),
             onOpenItem: (item) => context.push('/inventory/$categoryId/${Uri.encodeComponent(item.name)}'),
@@ -228,6 +256,7 @@ GoRouter buildAppRouter() {
               context.push('/inventory/$categoryId/${Uri.encodeComponent(summary.title)}');
             },
             onOpenFeedback: () => context.push(AppRoutes.feedback),
+          ),
           );
         },
       ),
@@ -235,19 +264,22 @@ GoRouter buildAppRouter() {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.itemDetail,
         builder: (context, state) {
-          final categoryId = state.pathParameters['categoryId'];
+          final categoryId = state.pathParameters['categoryId']!;
           final itemName = state.pathParameters['itemName'];
-          final category = _firstWhereOrNull(inventory_fixture.inventoryCategories, (c) => c.id == categoryId);
+          return _Resolve<InventoryCategory>(
+            load: (repo) => repo.inventoryCategory(categoryId),
+            live: true,
+            builder: (context, category) {
 
           // Looked up by {categoryId, itemName} rather than passed the whole
           // object (route params must be serializable) — matches against
           // items/materials/slots, or synthesizes an item from `summary`
           // when itemName matches summary.title (mirrors the source's
           // Object.assign({name:summary.title,...}, summary)).
-          final item = _firstWhereOrNull(category?.items, (i) => i.name == itemName) ??
-              _firstWhereOrNull(category?.materials, (i) => i.name == itemName) ??
-              _firstWhereOrNull(category?.slots, (i) => i.name == itemName) ??
-              (category?.summary != null && category!.summary!.title == itemName
+          final item = _firstWhereOrNull(category.items, (i) => i.name == itemName) ??
+              _firstWhereOrNull(category.materials, (i) => i.name == itemName) ??
+              _firstWhereOrNull(category.slots, (i) => i.name == itemName) ??
+              (category.summary != null && category.summary!.title == itemName
                   ? InventoryItem(
                       name: category.summary!.title,
                       sub: category.summary!.sub,
@@ -258,14 +290,17 @@ GoRouter buildAppRouter() {
                   : null);
 
           // Mirrors the source's `if (!category || !item) return null;`.
-          if (category == null || item == null) return const SizedBox.shrink();
+          if (item == null) return const SizedBox.shrink();
 
           final isService = category.kind == InventoryKind.slots || category.kind == InventoryKind.application;
 
           return ItemDetailScreen(
             item: item,
+            categoryId: category.id,
             isService: isService,
             onBack: () => Navigator.of(context).pop(),
+          );
+            },
           );
         },
       ),
@@ -334,22 +369,16 @@ GoRouter buildAppRouter() {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.eventDetail,
         builder: (context, state) {
-          final eventId = state.pathParameters['eventId'];
-          EventItem? event;
-          for (final e in events_fixture.events) {
-            if (e.id == eventId) {
-              event = e;
-              break;
-            }
-          }
-          // Mirrors the source's `if (!event) return null;`.
-          if (event == null) return const SizedBox.shrink();
-
-          return EventDetailScreen(
-            event: event,
-            fromList: state.uri.queryParameters['fromList'] == 'true',
-            onBackToList: () => Navigator.of(context).pop(),
-            onBackToHome: () => context.go(AppRoutes.home),
+          final eventId = state.pathParameters['eventId']!;
+          // Unknown id renders nothing, mirroring the source's `if (!event)`.
+          return _Resolve<EventItem>(
+            load: (repo) => repo.event(eventId),
+            builder: (context, event) => EventDetailScreen(
+              event: event,
+              fromList: state.uri.queryParameters['fromList'] == 'true',
+              onBackToList: () => Navigator.of(context).pop(),
+              onBackToHome: () => context.go(AppRoutes.home),
+            ),
           );
         },
       ),
@@ -387,6 +416,71 @@ GoRouter buildAppRouter() {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.activityHistory,
         builder: (context, state) => ActivityHistoryScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.requestDetail,
+        builder: (context, state) => RequestDetailScreen(
+          requestId: state.pathParameters['requestId']!,
+          onBack: () => Navigator.of(context).pop(),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerPrintQueue,
+        // Convenience only: the server rejects non-officers on every read
+        // and action regardless (is_officer()).
+        redirect: (context, state) =>
+            (context.read<AuthStore>().currentUser?.isOfficer ?? false) ? null : AppRoutes.profile,
+        builder: (context, state) => OfficerPrintQueueScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerItemRequests,
+        redirect: (context, state) =>
+            (context.read<AuthStore>().currentUser?.isOfficer ?? false) ? null : AppRoutes.profile,
+        builder: (context, state) => OfficerItemRequestsScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      // B5 console. Guards are convenience only: RLS / set_user_role decide.
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerConsole,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerConsoleScreen(
+          onBack: () => Navigator.of(context).pop(),
+          onOpen: (id) => context.push('${AppRoutes.officerConsole}/$id'),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerStock,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerStockScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerSlots,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerSlotsScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerEvents,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerEventsScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerFaqs,
+        redirect: _officersOnly,
+        builder: (context, state) => OfficerFaqsScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.officerMembers,
+        redirect: (context, state) =>
+            (context.read<AuthStore>().currentUser?.isAdmin ?? false) ? null : AppRoutes.profile,
+        builder: (context, state) => OfficerMembersScreen(onBack: () => Navigator.of(context).pop()),
       ),
     ],
   );
@@ -465,3 +559,52 @@ class _TabShell extends StatelessWidget {
     );
   }
 }
+
+/// Route page that loads its subject by id from [CatalogRepository] before
+/// showing it. Loading and error states keep a Back button so a student is
+/// never stranded; `live` reloads quietly on inventory changes. A missing
+/// subject (deleted/stale id) renders nothing.
+class _Resolve<T extends Object> extends StatefulWidget {
+  const _Resolve({required this.load, required this.builder, this.live = false});
+
+  final Future<T?> Function(CatalogRepository repo) load;
+  final Widget Function(BuildContext context, T value) builder;
+  final bool live;
+
+  @override
+  State<_Resolve<T>> createState() => _ResolveState<T>();
+}
+
+class _ResolveState<T extends Object> extends State<_Resolve<T>> {
+  late final CatalogRepository _repo = context.read<CatalogRepository>();
+  late final Stream<void>? _changes = widget.live ? _repo.inventoryChanges() : null;
+
+  Widget _frame(BuildContext context, Widget body) => Screen(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md),
+              child: AppBackButton(onPressed: () => Navigator.of(context).maybePop()),
+            ),
+            Expanded(child: Center(child: body)),
+          ],
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return LoadBuilder<T?>(
+      load: () => widget.load(_repo),
+      reloadOn: _changes,
+      loading: _frame(context, const LoadingView()),
+      errorBuilder: (context, error, retry) => _frame(context, ErrorView(error: error, onRetry: retry)),
+      builder: (context, value) => value == null ? const SizedBox.shrink() : widget.builder(context, value),
+    );
+  }
+}
+
+/// Route guard for officer screens (convenience only — the server checks
+/// `is_officer()` on every read and write).
+String? _officersOnly(BuildContext context, GoRouterState state) =>
+    (context.read<AuthStore>().currentUser?.isOfficer ?? false) ? null : AppRoutes.profile;

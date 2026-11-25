@@ -9,7 +9,11 @@ library;
 enum SchoolSuppliesMode { granting, borrowing }
 
 class SchoolSupplyItem {
-  const SchoolSupplyItem({required this.name, required this.icon, required this.avail});
+  const SchoolSupplyItem({this.id, required this.name, required this.icon, required this.avail});
+
+  /// `inventory_items.id` (B4) — what a request sends. Null in fixtures,
+  /// where the name stands in.
+  final String? id;
 
   final String name;
 

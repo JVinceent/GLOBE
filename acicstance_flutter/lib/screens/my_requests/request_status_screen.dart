@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../data/fixtures/my_requests.dart' as my_requests_fixture;
-import '../../models/my_requests.dart';
-import '../../models/status.dart';
+import 'package:provider/provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/back_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/screen.dart';
 import '../../widgets/status_pill.dart';
+import '../../data/repositories/request_repository.dart';
+import '../../models/models.dart';
+import '../../widgets/load_builder.dart';
 
 /// My Requests -> Request Status: requests still awaiting approval or
 /// review, each showing whether it's Pending, Approved, or Rejected.
@@ -20,7 +21,6 @@ class RequestStatusScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final items = my_requests_fixture.requestStatusItems;
 
     return Screen(
       scroll: true,
@@ -40,7 +40,9 @@ class RequestStatusScreen extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-            child: items.isEmpty
+            child: LoadBuilder<List<RequestStatusItem>>(
+              load: context.read<RequestRepository>().requestStatus,
+              builder: (context, items) => items.isEmpty
                 ? const EmptyState(
                     title: 'No pending requests',
                     subtitle: 'Requests awaiting approval or review will show up here.',
@@ -48,6 +50,7 @@ class RequestStatusScreen extends StatelessWidget {
                 : Column(
                     children: [for (final item in items) _RequestStatusRow(item: item)],
                   ),
+            ),
           ),
         ],
       ),

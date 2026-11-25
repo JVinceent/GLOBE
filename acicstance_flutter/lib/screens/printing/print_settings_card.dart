@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../data/fixtures/fixtures.dart';
+import '../../models/printing.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
@@ -59,7 +59,10 @@ class PrintState {
 /// the source's "two mutually-exclusive states... the pencil toggles either
 /// way; Save Settings only ever closes" comment (~line 2246) exactly.
 class PrintSettingsCard extends StatefulWidget {
-  const PrintSettingsCard({super.key, required this.state, required this.onChanged});
+  const PrintSettingsCard({super.key, required this.options, required this.state, required this.onChanged});
+
+  /// Selectable options and their prices (from CatalogRepository).
+  final PrintOptions options;
 
   final PrintState state;
   final ValueChanged<PrintState> onChanged;
@@ -115,10 +118,10 @@ class _PrintSettingsCardState extends State<PrintSettingsCard> {
         ? (state.customPages.trim().isEmpty ? 'Custom Pages' : state.customPages.trim())
         : 'All Pages';
     final summaryRows = <(String, String)>[
-      ('Paper type', paperTypes[state.paperIdx].name),
-      ('Color type', colorTypes[state.colorIdx].name),
-      ('Print quality', qualities[state.qualityIdx].name),
-      ('Page arrangement', arrangements[state.arrangeIdx].name),
+      ('Paper type', widget.options.paperTypes[state.paperIdx].name),
+      ('Color type', widget.options.colorTypes[state.colorIdx].name),
+      ('Print quality', widget.options.qualities[state.qualityIdx].name),
+      ('Page arrangement', widget.options.arrangements[state.arrangeIdx].name),
       ('Pages to print', pagesValue),
       ('Copies', '${state.copies}'),
     ];
@@ -210,11 +213,11 @@ class _PrintSettingsCardState extends State<PrintSettingsCard> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      PaperPreview(label: paperTypes[state.paperIdx].size),
+                      PaperPreview(label: widget.options.paperTypes[state.paperIdx].size),
                       SizedBox(width: AppSpacing.lg),
                       Expanded(
                         child: TileGrid(
-                          options: paperTypes,
+                          options: widget.options.paperTypes,
                           selectedIndex: state.paperIdx,
                           onSelect: (i) => _change((s) => s.copyWith(paperIdx: i)),
                         ),
@@ -230,7 +233,7 @@ class _PrintSettingsCardState extends State<PrintSettingsCard> {
                 label('Color type'),
                 SizedBox(height: AppSpacing.sm),
                 TileGrid(
-                  options: colorTypes,
+                  options: widget.options.colorTypes,
                   selectedIndex: state.colorIdx,
                   onSelect: (i) => _change((s) => s.copyWith(colorIdx: i)),
                 ),
@@ -242,7 +245,7 @@ class _PrintSettingsCardState extends State<PrintSettingsCard> {
                 label('Print quality'),
                 SizedBox(height: AppSpacing.sm),
                 TileGrid(
-                  options: qualities,
+                  options: widget.options.qualities,
                   selectedIndex: state.qualityIdx,
                   onSelect: (i) => _change((s) => s.copyWith(qualityIdx: i)),
                 ),
@@ -254,7 +257,7 @@ class _PrintSettingsCardState extends State<PrintSettingsCard> {
                 label('Page arrangement'),
                 SizedBox(height: AppSpacing.sm),
                 TileGrid(
-                  options: arrangements,
+                  options: widget.options.arrangements,
                   selectedIndex: state.arrangeIdx,
                   onSelect: (i) => _change((s) => s.copyWith(arrangeIdx: i)),
                 ),
@@ -266,7 +269,7 @@ class _PrintSettingsCardState extends State<PrintSettingsCard> {
                 label('Pages to print'),
                 SizedBox(height: AppSpacing.sm),
                 TileGrid(
-                  options: pagesOptions,
+                  options: widget.options.pagesOptions,
                   selectedIndex: state.pagesIdx,
                   onSelect: (i) => _change((s) => s.copyWith(pagesIdx: i)),
                 ),

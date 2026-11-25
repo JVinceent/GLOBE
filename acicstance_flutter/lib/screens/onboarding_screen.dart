@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../data/fixtures/onboarding.dart';
+import '../content/onboarding.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ambient.dart';
 import '../widgets/app_button.dart';

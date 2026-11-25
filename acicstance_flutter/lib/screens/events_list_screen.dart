@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'events/event_card.dart';
-import '../data/fixtures/fixtures.dart';
+import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
+import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 
 /// Phase 15 — All Events.
@@ -50,13 +52,16 @@ class EventsListScreen extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-            child: Column(
-              children: [
-                for (final (i, event) in events.indexed) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  EventCard(event: event, onPressed: () => onOpenEvent(event), variant: EventCardVariant.full),
+            child: LoadBuilder(
+              load: context.read<CatalogRepository>().events,
+              builder: (context, events) => Column(
+                children: [
+                  for (final (i, event) in events.indexed) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    EventCard(event: event, onPressed: () => onOpenEvent(event), variant: EventCardVariant.full),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ],

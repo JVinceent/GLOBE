@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/data/fixtures/events.dart' as events_fixture;
 import 'package:acicstance_flutter/models/models.dart';
 import 'package:acicstance_flutter/screens/events_list_screen.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
+import 'helpers/test_app.dart';
 
 /// Behavioral parity for All Events against acicstance-app's
 /// `app/screens/EventsList.tsx`: every event from the shared `events`
@@ -15,20 +15,12 @@ void main() {
     WidgetTester tester, {
     VoidCallback? onBack,
     ValueChanged<EventItem>? onOpenEvent,
-  }) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
-
-    await tester.pumpWidget(
-      AppThemeScope(
-        theme: theme,
-        child: MaterialApp(
-          theme: theme.toThemeData(),
-          home: EventsListScreen(onBack: onBack ?? () {}, onOpenEvent: onOpenEvent ?? (_) {}),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  }) =>
+      pumpTestApp(
+        tester,
+        EventsListScreen(onBack: onBack ?? () {}, onOpenEvent: onOpenEvent ?? (_) {}),
+        withToast: false,
+      );
 
   testWidgets('lists every event by name and badge', (tester) async {
     await pumpScreen(tester);

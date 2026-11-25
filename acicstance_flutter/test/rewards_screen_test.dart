@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/data/fixtures/rewards.dart' as rewards_fixture;
 import 'package:acicstance_flutter/screens/rewards_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
-import 'package:acicstance_flutter/theme/app_theme.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
+import 'helpers/test_app.dart';
 
 /// Behavioral parity for Rewards against acicstance-app's
 /// `app/screens/Rewards.tsx` and `rewards/RedeemCard.tsx`: the balance,
@@ -14,27 +11,8 @@ import 'package:acicstance_flutter/widgets/app_toast.dart';
 /// rather than doing anything real (Migration.md Phase 6: redemption stays
 /// a prototype stub, not a live transaction).
 void main() {
-  Future<void> pumpRewards(WidgetTester tester, {bool withToast = false}) async {
-    final theme = AppTheme.forMode(ThemeMode2.light);
-    await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => ToastStore(),
-        // AppThemeScope wraps the WHOLE MaterialApp (matching main.dart),
-        // not just `home:` — otherwise AppToast, injected by `builder`
-        // above `home:` in the tree, has no AppThemeScope ancestor (see
-        // inbox_screen_test.dart, which found this the hard way in Phase 5).
-        child: AppThemeScope(
-          theme: theme,
-          child: MaterialApp(
-            theme: theme.toThemeData(),
-            builder: withToast ? (context, child) => Stack(children: [?child, const AppToast()]) : null,
-            home: const RewardsScreen(),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  Future<void> pumpRewards(WidgetTester tester, {bool withToast = false}) =>
+      pumpTestApp(tester, const RewardsScreen(), withToast: withToast);
 
   testWidgets('Balance, stats, and ledger render straight from the fixtures', (tester) async {
     await pumpRewards(tester);
