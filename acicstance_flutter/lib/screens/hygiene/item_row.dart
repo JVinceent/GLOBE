@@ -8,10 +8,6 @@ import '../../widgets/stepper.dart';
 /// a checkbox (checking = adding to the cart, unchecking = removing it)
 /// instead of a separate icon + "Add Item"/"Unavailable" pill, one compact
 /// line (name + availability on the left, quantity stepper on the right).
-/// Kept as Hygiene's own copy (rather than generalizing the shared
-/// `resource_request/ResourceItemRow`) since Reviewer Hub still uses that
-/// shared component's per-item action verbs ('Borrow'/'Receive'), which
-/// this checkbox design has no room for.
 class HygieneItemRow extends StatelessWidget {
   const HygieneItemRow({
     super.key,
