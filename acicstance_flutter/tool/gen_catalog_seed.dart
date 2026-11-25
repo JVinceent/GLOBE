@@ -6,12 +6,12 @@
 //
 // One-off: after the first push, officers own this content in the database;
 // edit rows there, not the fixtures.
-import 'package:acicstance_flutter/data/fixtures/events.dart';
-import 'package:acicstance_flutter/data/fixtures/faqs.dart';
-import 'package:acicstance_flutter/data/fixtures/inventory.dart';
-import 'package:acicstance_flutter/data/fixtures/printing.dart';
-import 'package:acicstance_flutter/data/fixtures/rewards.dart';
-import 'package:acicstance_flutter/data/fixtures/services.dart';
+import 'package:acicstance_flutter/data/fixture_data/events.dart';
+import 'package:acicstance_flutter/data/fixture_data/faqs.dart';
+import 'package:acicstance_flutter/data/fixture_data/inventory.dart';
+import 'package:acicstance_flutter/data/fixture_data/printing.dart';
+import 'package:acicstance_flutter/data/fixture_data/rewards.dart';
+import 'package:acicstance_flutter/data/fixture_data/services.dart';
 import 'package:acicstance_flutter/models/models.dart';
 
 String q(String? s) => s == null ? 'null' : "'${s.replaceAll("'", "''")}'";

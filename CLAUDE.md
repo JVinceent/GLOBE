@@ -52,7 +52,13 @@ router/            go_router. AppRoutes constants; ShellRoute = 4 bottom tabs
                    shell so the tab bar hides. open_service.dart maps Service → route
 state/             ChangeNotifier stores (provider). Deliberately minimal
 models/            Plain immutable Dart classes, barrel-exported from models.dart
-data/fixtures/     Hard-coded data, one file per domain (being replaced — see BACKEND.md)
+data/
+  backend.dart     Picks fixture or Supabase repositories (BACKEND dart-define)
+  repositories/    Repository interfaces — the only data API screens use
+  fixture/         Offline implementations (default; used by all tests)
+  supabase/        Supabase implementations
+  fixture_data/    Hard-coded data behind fixture/, one file per domain
+content/           Fixed app copy (not backend data)
 screens/           One file per screen + a same-named folder for its parts
 widgets/           Shared primitives (AppButton, StatusPill, Screen, ServiceCard, …)
 theme/             Tokens ported 1:1 from INDEX.HTML CSS vars; light (default) + dark
@@ -79,7 +85,7 @@ Conventions:
    DRRM quick actions, Personal details, Linked accounts, Language, the FAB, inventory
    `access`/`receive`). Un-stubbing one is a scoped decision, not a drive-by fix.
 2. **Data access goes through repositories** (`lib/data/repositories/`, provided via
-   `lib/data/backend.dart`). New code must not import `data/fixtures/` directly; the few
+   `lib/data/backend.dart`). New code must not import `data/fixture_data/` directly; the few
    screens that still do are listed in BACKEND.md B0 "Deferred". Read async data with
    `LoadBuilder`. Fixed app copy (not backend data) lives in `lib/content/`.
    Screen tests use `test/helpers/test_app.dart` (`testApp` / `pumpTestApp`).

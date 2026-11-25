@@ -1,12 +1,12 @@
 import '../../models/models.dart';
-import '../fixtures/events.dart' as events_fixture;
-import '../fixtures/faqs.dart' as faqs_fixture;
-import '../fixtures/hygiene.dart' as hygiene_fixture;
-import '../fixtures/inventory.dart' as inventory_fixture;
-import '../fixtures/printing.dart' as printing_fixture;
-import '../fixtures/reviewer_hub.dart' as reviewer_fixture;
-import '../fixtures/school_supplies.dart' as supplies_fixture;
-import '../fixtures/services.dart' as services_fixture;
+import '../fixture_data/events.dart' as events_fixture;
+import '../fixture_data/faqs.dart' as faqs_fixture;
+import '../fixture_data/hygiene.dart' as hygiene_fixture;
+import '../fixture_data/inventory.dart' as inventory_fixture;
+import '../fixture_data/printing.dart' as printing_fixture;
+import '../fixture_data/reviewer_hub.dart' as reviewer_fixture;
+import '../fixture_data/school_supplies.dart' as supplies_fixture;
+import '../fixture_data/services.dart' as services_fixture;
 import '../repositories/catalog_repository.dart';
 
 /// [CatalogRepository] over the local fixtures. Default for tests, goldens,

@@ -1,5 +1,5 @@
 /// Fixed app copy and display rules that ship with the app — NOT backend
-/// data. Kept apart from `data/fixtures/` (which the repository layer
+/// data. Kept apart from `data/fixture_data/` (which the repository layer
 /// replaces) so it's obvious what stays local after the backend lands.
 library;
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:acicstance_flutter/data/fixtures/reviewer_hub.dart';
+import 'package:acicstance_flutter/data/fixture_data/reviewer_hub.dart';
 import 'package:acicstance_flutter/screens/reviewer_hub_screen.dart';
 import 'helpers/test_app.dart';
 

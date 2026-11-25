@@ -50,7 +50,7 @@ class Service {
 
   /// The source embeds each photo as an inline base64 data URI with no
   /// standalone file in the repo, so most could not be extracted during
-  /// migration — see `fixtures/services.dart` for which services currently
+  /// migration — see `fixture_data/services.dart` for which services currently
   /// have a real asset wired in (sourced separately, post-migration) vs.
   /// which still degrade gracefully to gradient-only pending a real photo.
   final String? imageAsset;

@@ -135,7 +135,7 @@ class _FaqsPainter extends CustomPainter {
 
 /// Each service's icon (~line 1852-1878 of INDEX.HTML), always white since
 /// every service icon sits on its own gradient tile. Keyed by ServiceRoute
-/// id from `data/fixtures/services.dart`.
+/// id from `data/fixture_data/services.dart`.
 Widget serviceIcon(String id, {double size = 22}) {
   switch (id) {
     case 'printing':

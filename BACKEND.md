@@ -35,7 +35,7 @@ Proposed defaults. ✅ = decided; ❓ = confirm before the phase that needs it.
 - Flutter app in `acicstance_flutter/`, all 16 product phases built, **zero network code**.
 - **4 ChangeNotifier stores** (`lib/state/`): `AuthStore` (in-memory map, resets on launch),
   `ThemeStore` (shared_preferences), `ToastStore`, `NotificationsStore` (fixture-seeded).
-- **17 fixture files** (`lib/data/fixtures/`) imported **directly by ~28 screens/widgets** —
+- **17 fixture files** (`lib/data/fixture_data/`) imported **directly by ~28 screens/widgets** —
   there is no data-access seam yet.
 - **Models carry display strings, not data:** `date: 'Dec 15'`, `pts: '15 pts'`,
   `timeAgo: '2h ago'`, `readySince: 'Ready since Dec 10'`, `delta: '−30'`.
@@ -114,14 +114,14 @@ ledger_reason   : request_completed | referral | signup | redemption | adjustmen
 | `requests` | `id uuid PK`, `ref_code text unique` (`TXN-0001`), `user_id FK`, `service_id FK`, `kind`, `status`, `queue_number`, `pickup_location`, `notes`, `created_at`, `updated_at`, `ready_at`, `completed_at`, `rated boolean` | One row per student request, any service |
 | `request_items` | `request_id FK`, `item_id FK`, `name`, `qty`, `is_loan`, `reserved` | Carts (supplies, hygiene, reviewer) and Inventory Borrow / Request. Name + loan flag copied at submit (B4) |
 | `print_jobs` | `request_id PK/FK`, `file_path`, `file_name`, `page_count`, `page_range`, `copies`, `paper`, `quality`, `color`, `arrangement`, `unit_price numeric`, `total_price numeric` | Price computed by the RPC |
-| `print_options` | `kind` (`paper`/`quality`/`color`/`arrangement`), `name`, `size`, `rate`, `add`, `sort` | Replaces `fixtures/printing.dart`; officers can change prices |
+| `print_options` | `kind` (`paper`/`quality`/`color`/`arrangement`), `name`, `size`, `rate`, `add`, `sort` | Replaces `fixture_data/printing.dart`; officers can change prices |
 | `request_events` | `id`, `request_id FK`, `from_status`, `to_status`, `actor_id`, `note`, `at` | Audit trail + stepper + reports |
 | `queue_counters` | `service_id PK`, `day date`, `last_issued int`, `now_serving int` | Drives "Now Serving" and "N ahead" |
 | `points_ledger` | `id`, `user_id`, `delta int`, `reason`, `request_id?`, `redemption_id?`, `note`, `created_at` | Append-only. View `points_balance` = sum |
 | `earn_rules` | `id text PK`, `name`, `points int`, `is_active` | Replaces `earnRules` fixture |
 | `rewards` | `id text PK`, `name`, `cost_points int`, `stock int?`, `is_active` | Replaces `redeemOptions` |
 | `redemptions` | `id`, `ref_code`, `user_id`, `reward_id`, `points int`, `status` (`pending`/`fulfilled`/`rejected`), `fulfilled_by`, timestamps | Officer fulfils manually in v1 |
-| `feedback` | `id`, `ref_code` (`FB-0001`), `user_id?`, `concern_type`, `description`, `contact`, `routed_office`, `status` (`new`/`forwarded`/`resolved`), `created_at` | Office routing table seeded from `fixtures/feedback.dart` |
+| `feedback` | `id`, `ref_code` (`FB-0001`), `user_id?`, `concern_type`, `description`, `contact`, `routed_office`, `status` (`new`/`forwarded`/`resolved`), `created_at` | Office routing table seeded from the map in `screens/feedback_screen.dart` |
 | `ratings` | `request_id PK/FK`, `user_id`, `stars smallint 1–5`, `comment`, `created_at` | Un-stubs "Rate Service" |
 | `notifications` | `id`, `user_id`, `title`, `body`, `request_id?`, `read_at`, `created_at` | Written by triggers on status change |
 | `events` | `id`, `badge`, `name`, `description`, `starts_at`, `location`, `image_path` | Content; officers edit |
@@ -346,7 +346,7 @@ moves into the phase where each screen gets live data (no point refactoring a sc
 | Home + Profile points balance | B6 |
 | `NotificationsStore` behind a `NotificationRepository` | B7 |
 
-Until then those files still import `data/fixtures/` — allowed only for the items above
+Until then those files still import `data/fixture_data/` — allowed only for the items above
 (CLAUDE.md rule 2 applies to all new code).
 
 ### B1 — Auth & profiles — 🟡 in progress (branch `backend/b1-auth`)

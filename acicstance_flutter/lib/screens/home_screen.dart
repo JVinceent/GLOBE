@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixtures/rewards.dart' as rewards_fixture; // points: B6
+import '../data/fixture_data/rewards.dart' as rewards_fixture; // points: B6
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../state/notifications_store.dart';

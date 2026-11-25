@@ -5,7 +5,7 @@ import '../../models/models.dart';
 ///
 /// Backed by `services`, `events`, `faqs`, `inventory_*`, `print_options`
 /// tables in Supabase (BACKEND.md B2); officers edit them. Screens must
-/// reach this data through here, never through `data/fixtures/` directly
+/// reach this data through here, never through `data/fixture_data/` directly
 /// (CLAUDE.md rule 2).
 abstract interface class CatalogRepository {
   /// All active services, in display order.

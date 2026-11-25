@@ -1,5 +1,5 @@
 import '../../models/models.dart';
-import '../fixtures/rewards.dart' as rewards_fixture;
+import '../fixture_data/rewards.dart' as rewards_fixture;
 import '../repositories/points_repository.dart';
 
 /// [PointsRepository] over the local fixtures.
