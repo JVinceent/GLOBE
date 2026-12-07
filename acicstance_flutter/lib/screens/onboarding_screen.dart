@@ -1,16 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../content/onboarding.dart';
 import '../theme/app_theme.dart';
-import '../widgets/ambient.dart';
 import '../widgets/app_button.dart';
 import '../widgets/screen.dart';
-import 'onboarding/slide_icons.dart';
 
 /// Phase 3 — Onboarding.
 ///
 /// Ports INDEX.HTML's `#onboardingView` (~line 1031): three slides
-/// (queue/line, services-in-one-place, points/rewards), a dot indicator, and
-/// Next/Skip actions, via acicstance-app's `app/screens/Onboarding.tsx`.
+/// with a dot indicator and Next/Skip actions, via acicstance-app's
+/// `app/screens/Onboarding.tsx`.
 /// Slides are shown one at a time (not a swipeable carousel — the source has
 /// no touch/swipe handling, only tap-driven Next/Skip, preserved as-is
 /// here).
@@ -79,98 +79,170 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
-    final theme = AppTheme.of(context);
-    final colors = theme.colors;
+    final colors = AppTheme.of(context).colors;
     final slide = onboardingSlides[_step];
     final isLast = _step == onboardingSlides.length - 1;
 
+    final indicators = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < onboardingSlides.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: 7,
+            width: i == _step ? 20 : 7,
+            decoration: BoxDecoration(
+              color: i == _step ? colors.blueLight : colors.border,
+              borderRadius: BorderRadius.circular(i == _step ? 4 : 999),
+            ),
+          ),
+        ],
+      ],
+    );
+    final copy = AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) => Opacity(
+        opacity: _opacity.value,
+        child: Transform.translate(offset: Offset(0, _translateY.value), child: child),
+      ),
+      child: Column(
+        children: [
+          _OnboardingHeading(slide: slide),
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 270),
+            child: Text(
+              slide.desc,
+              textAlign: TextAlign.center,
+              style: AppFont.poppinsRegular(fontSize: 14, color: lightColors.textSecondary)
+                  .copyWith(height: 1.6),
+            ),
+          ),
+        ],
+      ),
+    );
+    final actions = Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: Column(
+        children: [
+          AppButton(
+            label: isLast ? 'Get Started' : 'Next',
+            labelStyle: AppFont.poppinsSemiBold(fontSize: 16, color: Colors.white),
+            onPressed: _handleNext,
+          ),
+          AppButton(
+            label: 'Skip for now',
+            labelStyle: AppFont.poppinsMedium(fontSize: 13, color: colors.textTertiary),
+            variant: AppButtonVariant.text,
+            onPressed: _goToHome,
+          ),
+        ],
+      ),
+    );
+
     return Screen(
-      background: const Ambient(),
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 22, bottom: 26),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 18),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < onboardingSlides.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      height: 7,
-                      width: i == _step ? 20 : 7,
-                      decoration: BoxDecoration(
-                        color: i == _step ? colors.blueLight : colors.border,
-                        borderRadius: BorderRadius.circular(i == _step ? 4 : 999),
+      top: false,
+      bottom: false,
+      child: LayoutBuilder(
+        builder: (context, viewport) {
+          final topInset = MediaQuery.paddingOf(context).top;
+          // Use the full width on phones and center the portrait artwork on wide windows.
+          final width = viewport.maxWidth <= 480
+              ? viewport.maxWidth
+              : (viewport.maxHeight * 688 / 1536).clamp(320.0, 480.0).toDouble();
+          // The quiet area beneath the illustrations starts around row 850 in all three images.
+          final copyTop = math.max(width * 850 / 688 + 12, topInset + 48);
+
+          return Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: width,
+              child: SingleChildScrollView(
+                key: ValueKey(slide.id),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ColoredBox(
+                        color: Brand.onboardingBackdrop,
+                        child: Image.asset(
+                          slide.backgroundAsset,
+                          fit: BoxFit.fitWidth,
+                          alignment: Alignment.topCenter,
+                          excludeFromSemantics: true,
+                        ),
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, child) => Opacity(
-                    opacity: _opacity.value,
-                    child: Transform.translate(offset: Offset(0, _translateY.value), child: child),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 112,
-                        height: 112,
-                        margin: const EdgeInsets.only(bottom: 26),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(28),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(slide.grad.$1), Color(slide.grad.$2)],
+                    ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: viewport.maxHeight),
+                      child: SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(24, copyTop, 24, 26),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [copy, actions],
                           ),
-                          boxShadow: theme.shadows.brandGlow,
-                        ),
-                        child: slideIcon(slide.id),
-                      ),
-                      Text(
-                        slide.headline,
-                        textAlign: TextAlign.center,
-                        style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl + 4, color: colors.textPrimary)
-                            .copyWith(height: 1.2),
-                      ),
-                      const SizedBox(height: 12),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 270),
-                        child: Text(
-                          slide.desc,
-                          textAlign: TextAlign.center,
-                          style: AppFont.interRegular(fontSize: AppFontSize.lg, color: colors.textSecondary)
-                              .copyWith(height: 1.55),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    Positioned(top: topInset + 22, left: 0, right: 0, child: indicators),
+                  ],
                 ),
               ),
             ),
-            Padding(
-              padding: EdgeInsets.only(top: AppSpacing.lg),
-              child: Column(
-                children: [
-                  AppButton(label: isLast ? 'Get Started' : 'Next', onPressed: _handleNext),
-                  AppButton(label: 'Skip for now', variant: AppButtonVariant.text, onPressed: _goToHome),
-                ],
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
+    );
+  }
+}
+
+class _OnboardingHeading extends StatelessWidget {
+  const _OnboardingHeading({required this.slide});
+
+  final OnboardingSlide slide;
+
+  @override
+  Widget build(BuildContext context) {
+    final (headlineSize, highlightSize) = switch (slide.id) {
+      'services' => (28.0, 31.0),
+      'queue' => (38.0, 40.0),
+      _ => (33.0, 33.0),
+    };
+    final headline = Text(
+      slide.headline,
+      textAlign: TextAlign.center,
+      style: AppFont.poppinsExtraBold(
+        fontSize: headlineSize,
+        color: Brand.onboardingNavy,
+      ).copyWith(height: 1.1),
+    );
+    const highlightGradient = LinearGradient(
+      colors: [Brand.onboardingBlueStart, Brand.onboardingBlueEnd],
+    );
+    final highlight = ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: highlightGradient.createShader,
+      child: Text(
+        slide.highlight,
+        textAlign: TextAlign.center,
+        style: AppFont.poppinsExtraBold(fontSize: highlightSize, color: Colors.white).copyWith(height: 1.1),
+      ),
+    );
+
+    return Semantics(
+      header: true,
+      label: '${slide.headline} ${slide.highlight}',
+      excludeSemantics: true,
+      child: slide.id == 'points'
+          ? Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 5,
+              children: [headline, highlight],
+            )
+          : Column(mainAxisSize: MainAxisSize.min, children: [headline, highlight]),
     );
   }
 }

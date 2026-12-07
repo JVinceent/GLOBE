@@ -1,5 +1,5 @@
 // Phase 0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16 smoke test: the app boots
-// to Splash and every route in the go_router tree resolves to a real
+// to Auth after session restoration and every route in the go_router tree resolves to a real
 // widget (see lib/router/app_router.dart) — no PlaceholderScreen routes
 // remain as of Phase 16. Mirrors the RN project's own Phase 0 exit
 // condition: "router smoke-navigates every route." Auth (Phase 2),
@@ -12,8 +12,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 import 'package:acicstance_flutter/data/fixture_data/events.dart' as events_fixture;
 import 'package:acicstance_flutter/main.dart';
+import 'package:acicstance_flutter/models/user.dart';
 import 'package:acicstance_flutter/router/app_router.dart';
 import 'package:acicstance_flutter/screens/academic_contest_screen.dart';
 import 'package:acicstance_flutter/screens/auth_screen.dart';
@@ -36,31 +38,34 @@ import 'package:acicstance_flutter/screens/rewards_screen.dart';
 import 'package:acicstance_flutter/screens/school_supplies_screen.dart';
 import 'package:acicstance_flutter/screens/services_directory_screen.dart';
 import 'package:acicstance_flutter/screens/splash_screen.dart';
+import 'package:acicstance_flutter/state/auth_store.dart';
 
 void main() {
-  testWidgets('App boots to Splash', (WidgetTester tester) async {
-    await tester.pumpWidget(const AcicstanceApp());
-    // Splash runs a ~3.45s timeline before handing off — pump one frame
-    // rather than pumpAndSettle, which would wait the whole thing out.
-    await tester.pump();
-
-    expect(find.byType(SplashScreen), findsOneWidget);
-  });
-
-  testWidgets('Auth route resolves to AuthScreen', (WidgetTester tester) async {
+  testWidgets('App opens Auth as soon as the session is restored', (WidgetTester tester) async {
     await tester.pumpWidget(const AcicstanceApp());
     await tester.pump();
-
-    final context = tester.element(find.byType(SplashScreen));
-    GoRouter.of(context).go(AppRoutes.auth);
-    // Not pumpAndSettle — Ambient's background blobs repeat forever, so the
-    // widget tree never "settles". A couple of fixed-duration pumps is
-    // enough for the route transition + tab-pill/animation to render.
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(AuthScreen), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(SplashScreen), findsNothing);
   });
+
+  for (final (user, route) in <(User?, Type)>[
+    (null, AuthScreen),
+    (const User(name: 'Incomplete'), AuthScreen),
+    (const User(name: 'Student', section: '1A', program: 'BS Computer Science'), HomeScreen),
+  ]) {
+    testWidgets('A restored ${user?.name ?? 'signed-out'} session starts at $route', (tester) async {
+      final authStore = AuthStore(FixtureAuthRepository(sessionUser: user));
+      await authStore.restore();
+      await tester.pumpWidget(AcicstanceApp(restoredAuthStore: authStore));
+
+      expect(find.byType(route), findsOneWidget);
+      expect(find.byType(SplashScreen), findsNothing);
+      if (route == HomeScreen) await tester.pumpAndSettle();
+    });
+  }
 
   testWidgets('Onboarding route resolves to OnboardingScreen', (WidgetTester tester) async {
     await tester.pumpWidget(const AcicstanceApp());

@@ -1,6 +1,7 @@
 /// Font families + a small size/weight scale, ported from INDEX.HTML's
 /// two-family system via acicstance-app's `app/theme/typography.ts`:
-///  - Poppins (600/700/800) — headings, brand name, card titles, numeric emphasis
+///  - Poppins (400/500/600/700/800) — headings, brand name, card titles,
+///    numeric emphasis, and onboarding copy
 ///  - Inter (400/500/600/700/800) — everything else (body, labels, buttons)
 ///
 /// Loaded via google_fonts (RN equivalent: @expo-google-fonts/*). Prefer the
@@ -13,6 +14,12 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppFont {
   const AppFont._();
+
+  static TextStyle poppinsRegular({double? fontSize, Color? color}) =>
+      GoogleFonts.poppins(fontWeight: FontWeight.w400, fontSize: fontSize, color: color);
+
+  static TextStyle poppinsMedium({double? fontSize, Color? color}) =>
+      GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: fontSize, color: color);
 
   static TextStyle poppinsSemiBold({double? fontSize, Color? color}) =>
       GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: fontSize, color: color);

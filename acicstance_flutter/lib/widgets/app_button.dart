@@ -17,6 +17,7 @@ class AppButton extends StatefulWidget {
     this.enabled = true,
     this.loading = false,
     this.fullWidth = true,
+    this.labelStyle,
   });
 
   final String label;
@@ -25,6 +26,7 @@ class AppButton extends StatefulWidget {
   final bool enabled;
   final bool loading;
   final bool fullWidth;
+  final TextStyle? labelStyle;
 
   @override
   State<AppButton> createState() => _AppButtonState();
@@ -59,7 +61,8 @@ class _AppButtonState extends State<AppButton> {
             child: Text(
               widget.label,
               textAlign: TextAlign.center,
-              style: AppFont.interSemiBold(fontSize: AppFontSize.base, color: colors.textTertiary),
+              style: widget.labelStyle ??
+                  AppFont.interSemiBold(fontSize: AppFontSize.base, color: colors.textTertiary),
             ),
           ),
         ),
@@ -78,10 +81,11 @@ class _AppButtonState extends State<AppButton> {
         : Text(
             widget.label,
             textAlign: TextAlign.center,
-            style: AppFont.interBold(
-              fontSize: AppFontSize.lg,
-              color: widget.variant == AppButtonVariant.primary ? Colors.white : colors.textPrimary,
-            ),
+            style: widget.labelStyle ??
+                AppFont.interBold(
+                  fontSize: AppFontSize.lg,
+                  color: widget.variant == AppButtonVariant.primary ? Colors.white : colors.textPrimary,
+                ),
           );
 
     final pill = Container(
