@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -22,16 +23,23 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
     // Picks fixture vs Supabase from --dart-define (see data/backend.dart).
     final repositories = await Repositories.initialize();
-    runApp(AcicstanceApp(repositories: repositories));
+    AuthStore? restoredAuthStore;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      // Android holds its launch screen until the first Flutter frame.
+      restoredAuthStore = AuthStore(repositories.auth);
+      await restoredAuthStore.restore();
+    }
+    runApp(AcicstanceApp(repositories: repositories, restoredAuthStore: restoredAuthStore));
   });
 }
 
 class AcicstanceApp extends StatefulWidget {
-  const AcicstanceApp({super.key, this.repositories});
+  const AcicstanceApp({super.key, this.repositories, this.restoredAuthStore});
 
   /// Data source for every screen. `main()` passes the build-time choice;
   /// when omitted (tests), local fixtures are used.
   final Repositories? repositories;
+  final AuthStore? restoredAuthStore;
 
   @override
   State<AcicstanceApp> createState() => _AcicstanceAppState();
@@ -40,10 +48,8 @@ class AcicstanceApp extends StatefulWidget {
 class _AcicstanceAppState extends State<AcicstanceApp> {
   late final Repositories _repositories = widget.repositories ?? Repositories.fixture();
   final _themeStore = ThemeStore();
-  late final AuthStore _authStore = AuthStore(_repositories.auth);
+  late final AuthStore _authStore = widget.restoredAuthStore ?? AuthStore(_repositories.auth);
 
-  /// Session restore runs while the splash plays; the splash awaits it
-  /// before choosing Home (still signed in) vs Auth.
   final _toastStore = ToastStore();
   final _notificationsStore = NotificationsStore();
   late final GoRouter _router;
@@ -51,10 +57,19 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
   @override
   void initState() {
     super.initState();
-    final restored = _authStore.restore();
+    final restoredAuthStore = widget.restoredAuthStore;
+    final user = restoredAuthStore?.currentUser;
+    final restored = restoredAuthStore == null ? _authStore.restore() : Future.value(user);
     // A Google sign-in that never finished its profile step goes back to
     // Auth, which resumes that step.
-    _router = buildAppRouter(isSignedIn: () async => !((await restored)?.needsProfile ?? true));
+    _router = buildAppRouter(
+      initialLocation: restoredAuthStore == null
+          ? AppRoutes.splash
+          : user?.needsProfile == false
+              ? AppRoutes.home
+              : AppRoutes.auth,
+      isSignedIn: () async => (await restored)?.needsProfile == false,
+    );
     _themeStore.hydrate();
   }
 

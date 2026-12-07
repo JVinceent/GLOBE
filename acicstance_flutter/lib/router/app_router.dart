@@ -128,21 +128,24 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(de
 
 /// [isSignedIn] resolves once session restore finishes; the splash awaits it
 /// to skip Auth for a student who is still signed in from last time.
-GoRouter buildAppRouter({Future<bool> Function()? isSignedIn}) {
+GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool> Function()? isSignedIn}) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: AppRoutes.splash,
+    initialLocation: initialLocation,
     routes: [
       GoRoute(
         path: AppRoutes.splash,
         // context.go (not push) mirrors the source's navigation.replace —
         // Splash is a one-way hand-off, never a back-stack destination.
-        builder: (context, state) => SplashScreen(
-          onDone: () async {
-            final signedIn = await (isSignedIn?.call() ?? Future.value(false));
-            if (!context.mounted) return;
-            context.go(signedIn ? AppRoutes.home : AppRoutes.auth);
-          },
+        pageBuilder: (context, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: SplashScreen(
+            onDone: () async {
+              final signedIn = await (isSignedIn?.call() ?? Future.value(false));
+              if (!context.mounted) return;
+              context.go(signedIn ? AppRoutes.home : AppRoutes.auth);
+            },
+          ),
         ),
       ),
       GoRoute(

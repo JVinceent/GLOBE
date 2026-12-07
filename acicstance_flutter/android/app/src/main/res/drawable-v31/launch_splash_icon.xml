@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The system icon canvas leaves room for Android's splash mask. -->
+    <item
+        android:width="288dp"
+        android:height="288dp"
+        android:drawable="@android:color/transparent" />
+    <item
+        android:width="66dp"
+        android:height="72dp"
+        android:gravity="center"
+        android:drawable="@drawable/acicstance_splash_logo" />
+</layer-list>
