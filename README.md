@@ -16,6 +16,7 @@ without any backend access.
 | `acicstance_flutter/` | The app (Flutter/Dart). All app work happens here |
 | `supabase/` | Database migrations, pgTAP tests, local config |
 | `site/` | Public homepage and privacy page (GitHub Pages), required for Google sign-in |
+| `docs/PROJECT_OVERVIEW.md` | The whole project in one page: problem, goals, frontend, backend, tech |
 | `docs/OFFICER_RUNBOOK.md` | How officers run the desk with the app |
 | `docs/proposal/` | Project proposal, pitch deck, presentation script (PDF) |
 | `BACKEND.md` | Backend design and phase plan (schema, RLS, roadmap) |
