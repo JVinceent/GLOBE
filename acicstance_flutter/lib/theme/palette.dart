@@ -26,6 +26,10 @@ class Brand {
   static const blueMid = Color(0xFF1A8FE8);
   // blueLight differs per theme (dark: #38c4f0, light: #0071e3) — see ThemeColors.
   static const cyan = Color(0xFF00D4F5);
+  static const onboardingBackdrop = Color(0xFFC5E5FA);
+  static const onboardingNavy = Color(0xFF051A42);
+  static const onboardingBlueStart = Color(0xFF0095FF);
+  static const onboardingBlueEnd = Color(0xFF005CE8);
   static const emergency = Color(0xFFE5484D);
 }
 

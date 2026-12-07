@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:acicstance_flutter/content/onboarding.dart';
 import 'package:acicstance_flutter/screens/onboarding_screen.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 
@@ -17,19 +16,32 @@ void main() {
     );
   }
 
+  String backgroundAsset(WidgetTester tester) => (tester.widget<Image>(find.byType(Image)).image as AssetImage).assetName;
+
+  Future<void> tapAction(WidgetTester tester, String label) async {
+    final action = find.text(label);
+    await tester.ensureVisible(action);
+    await tester.tap(action);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+  }
+
   testWidgets('Next advances through all slides, headline changes each time', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(403, 881));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(wrap(() {}));
     await tester.pump(const Duration(milliseconds: 450));
 
-    expect(find.text(onboardingSlides[0].headline), findsOneWidget);
+    expect(find.bySemanticsLabel('Everything You Need, One Tap Away'), findsOneWidget);
+    expect(backgroundAsset(tester), 'assets/onboarding/student-services.jpg');
 
-    await tester.tap(find.text('Next'));
-    await tester.pump(const Duration(milliseconds: 450));
-    expect(find.text(onboardingSlides[1].headline), findsOneWidget);
+    await tapAction(tester, 'Next');
+    expect(find.bySemanticsLabel('Skip the Guesswork'), findsOneWidget);
+    expect(backgroundAsset(tester), 'assets/onboarding/queue-tracking.jpg');
 
-    await tester.tap(find.text('Next'));
-    await tester.pump(const Duration(milliseconds: 450));
-    expect(find.text(onboardingSlides[2].headline), findsOneWidget);
+    await tapAction(tester, 'Next');
+    expect(find.bySemanticsLabel('Points That Pay Off'), findsOneWidget);
+    expect(backgroundAsset(tester), 'assets/onboarding/rewards.jpg');
 
     // Last slide's primary button reads "Get Started", not "Next".
     expect(find.text('Get Started'), findsOneWidget);
@@ -41,23 +53,30 @@ void main() {
     await tester.pumpWidget(wrap(() => done = true));
     await tester.pump(const Duration(milliseconds: 450));
 
-    await tester.tap(find.text('Next'));
-    await tester.pump(const Duration(milliseconds: 450));
-    await tester.tap(find.text('Next'));
-    await tester.pump(const Duration(milliseconds: 450));
+    await tapAction(tester, 'Next');
+    await tapAction(tester, 'Next');
 
     expect(done, false);
-    await tester.tap(find.text('Get Started'));
-    await tester.pump();
+    await tapAction(tester, 'Get Started');
     expect(done, true);
   });
 
-  testWidgets('Skip for now calls onDone immediately from the first slide', (tester) async {
+  testWidgets('Skip remains reachable above the safe area on a short phone', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 24, bottom: 34);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
     var done = false;
     await tester.pumpWidget(wrap(() => done = true));
     await tester.pump(const Duration(milliseconds: 450));
 
-    await tester.tap(find.text('Skip for now'));
+    final skip = find.text('Skip for now');
+    await tester.ensureVisible(skip);
+    await tester.pump();
+    expect(tester.getBottomLeft(skip).dy, lessThanOrEqualTo(568 - 34));
+    await tester.tap(skip);
     await tester.pump();
     expect(done, true);
   });

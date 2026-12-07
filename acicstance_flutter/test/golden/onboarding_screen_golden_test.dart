@@ -3,12 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:acicstance_flutter/screens/onboarding_screen.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 
-/// Visual-parity golden for Onboarding against acicstance-app's
-/// `app/testing/references/onboarding-0.png` (itself captured from
-/// INDEX.HTML's `#onboardingView`, slide 0). Captures the settled (post
-/// entrance-tween) first slide.
+/// Captures the settled first onboarding slide in both themes.
 void main() {
   Future<void> pumpOnboarding(WidgetTester tester, ThemeMode2 mode) async {
+    await tester.binding.setSurfaceSize(const Size(403, 881));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final theme = AppTheme.forMode(mode);
     await tester.pumpWidget(
       MaterialApp(
@@ -16,6 +15,10 @@ void main() {
         home: AppThemeScope(theme: theme, child: OnboardingScreen(onDone: () {})),
       ),
     );
+    await tester.runAsync(() async {
+      final image = find.byType(Image);
+      await precacheImage(tester.widget<Image>(image).image, tester.element(image));
+    });
     // Settle the 400ms per-slide entrance tween.
     await tester.pump(const Duration(milliseconds: 450));
   }
