@@ -62,7 +62,7 @@ class GreetingCard extends StatelessWidget {
         child: CustomPaint(
           painter: _LoopyBannerPainter(),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 15, 20, 16),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -116,25 +116,6 @@ class GreetingCard extends StatelessWidget {
                     'What do you need from aCICStance Corner today?',
                     style: AppFont.interMedium(fontSize: AppFontSize.base, color: const Color(0xEBFFFFFF))
                         .copyWith(height: 1.35),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppRadii.pill),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x24003A8C),
-                        blurRadius: 8,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    'CICS Alangilan · Linked in Purpose',
-                    style: AppFont.interBold(fontSize: 10, color: colors.blueDeep).copyWith(letterSpacing: 0.2),
                   ),
                 ),
               ],
