@@ -19,7 +19,9 @@ void main() {
     ThemeStore? themeStore,
     VoidCallback? onGoToRewards,
     VoidCallback? onGoToInbox,
+    VoidCallback? onGoToReferrals,
     VoidCallback? onLoggedOut,
+    VoidCallback? onGoToPersonalDetails,
     VoidCallback? onOpenOfficerConsole,
 
   }) async {
@@ -40,6 +42,9 @@ void main() {
               onGoToRewards: onGoToRewards ?? () {},
               onGoToInbox: onGoToInbox ?? () {},
               onGoToFeedback: () {},
+              onGoToReferrals: onGoToReferrals ?? () {},
+              onGoToPersonalDetails: onGoToPersonalDetails ?? () {},
+              onGoToLinkedAccounts: () {},
               onLoggedOut: onLoggedOut ?? () {},
               onOpenOfficerConsole: onOpenOfficerConsole ?? () {},
             ),
@@ -88,6 +93,7 @@ void main() {
       authStore: auth,
       onGoToInbox: () => opened.add('transactions'),
       onGoToRewards: () => opened.add('rewards'),
+      onGoToReferrals: () => opened.add('referrals'),
     );
 
     expect(find.text('Mariana Isabel Santos de los Reyes'), findsOneWidget);
@@ -98,10 +104,7 @@ void main() {
       await tester.ensureVisible(shortcut(label));
       await tester.tap(shortcut(label));
     }
-    expect(opened, ['transactions', 'rewards']);
-    await pumpDialog(tester);
-    expect(find.text('Referral link'), findsOneWidget);
-    await tapDialogAction(tester, 'Dismiss');
+    expect(opened, ['transactions', 'rewards', 'referrals']);
   });
 
   testWidgets('Toggling "Dark mode" flips the real ThemeStore', (tester) async {
@@ -149,17 +152,28 @@ void main() {
     expect(loggedOut, isTrue);
   });
 
-  testWidgets('"Personal details" shows the documented info dialog', (tester) async {
-    await pumpProfile(tester);
+  testWidgets('"Personal details" opens for a signed-in student', (tester) async {
+    final auth = AuthStore(FixtureAuthRepository(sessionUser: const User(name: 'Michael Cruz')));
+    await auth.restore();
+    var opened = 0;
+    await pumpProfile(tester, authStore: auth, onGoToPersonalDetails: () => opened++);
 
-    // See the "Dark mode" test above for why ensureVisible is needed —
-    // "Personal details" also sits below the default test viewport's fold.
     await tester.ensureVisible(find.text('Personal details'));
     await tester.tap(find.text('Personal details'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+    expect(opened, 1);
+    expect(find.text('Language'), findsNothing);
+  });
 
-    expect(find.text('This feature isn’t available in the app yet.'), findsOneWidget);
+  testWidgets('Guests are offered the login screen instead of account pages', (tester) async {
+    var opened = 0;
+    var loggedOut = false;
+    await pumpProfile(tester, onGoToPersonalDetails: () => opened++, onLoggedOut: () => loggedOut = true);
+
+    await tester.ensureVisible(find.text('Personal details'));
+    await tester.tap(find.text('Personal details'));
+    await tapDialogAction(tester, 'Log in');
+    expect(opened, 0);
+    expect(loggedOut, isTrue);
   });
 
   testWidgets('students do not see the Officer console entry', (tester) async {

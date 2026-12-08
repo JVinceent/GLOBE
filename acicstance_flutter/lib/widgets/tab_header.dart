@@ -13,8 +13,6 @@ class TabHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final unreadCount = context.select((NotificationsStore store) => store.unreadCount);
-
     return Reveal(
       fromY: -8,
       child: Padding(
@@ -29,32 +27,46 @@ class TabHeader extends StatelessWidget {
                 style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary),
               ),
             ),
-            Tooltip(
-              message: 'Notifications',
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onTapNotifications,
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        NotificationBellIcon(color: colors.blueLight),
-                        if (unreadCount > 0)
-                          Positioned(
-                            top: -4,
-                            right: -6,
-                            child: NotificationBadge(count: unreadCount),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            NotificationBell(onPressed: onTapNotifications),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class NotificationBell extends StatelessWidget {
+  const NotificationBell({super.key, this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.of(context).colors;
+    final unreadCount = context.select((NotificationsStore store) => store.unreadCount);
+
+    return Tooltip(
+      message: 'Notifications',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                NotificationBellIcon(color: colors.blueLight),
+                if (unreadCount > 0)
+                  Positioned(
+                    top: -4,
+                    right: -6,
+                    child: NotificationBadge(count: unreadCount),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

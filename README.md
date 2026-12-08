@@ -53,6 +53,10 @@ Use `flutter run` without `-d` to pick a connected device.
 Only the Supabase URL and publishable (anon) key belong in the client. Service-role keys
 and other secrets never go in the app or the repo.
 
+Set `REFERRAL_WEB_URL` to the public URL of the Flutter web app to enable shareable
+referral links in native builds. Hosted web builds can use their own URL by default.
+Referral activity reads from the `my_referral_overview` database function.
+
 **Google sign-in notes**
 
 - Only `@g.batstate-u.edu.ph` accounts are accepted (enforced by the database).

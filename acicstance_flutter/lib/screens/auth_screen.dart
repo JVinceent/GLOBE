@@ -24,17 +24,18 @@ import 'auth/signup_form.dart';
 /// source's `studentProfiles = {}`. It is NOT a real auth system and must
 /// not be mistaken for one.
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key, required this.onDone});
+  const AuthScreen({super.key, required this.onDone, this.referralCode});
  
   /// Called when authentication or guest confirmation is complete.
   final VoidCallback onDone;
+  final String? referralCode;
  
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
  
 class _AuthScreenState extends State<AuthScreen> {
-  AuthTab _tab = AuthTab.login;
+  late AuthTab _tab = widget.referralCode == null ? AuthTab.login : AuthTab.signup;
   bool _googleBusy = false;
 
   @override
@@ -47,6 +48,14 @@ class _AuthScreenState extends State<AuthScreen> {
       final user = context.read<AuthStore>().currentUser;
       if (user != null && user.needsProfile) _finishGoogle(user);
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant AuthScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.referralCode != null && widget.referralCode != oldWidget.referralCode) {
+      _tab = AuthTab.signup;
+    }
   }
 
   Future<void> _handleGoogle() async {
@@ -203,7 +212,8 @@ class _AuthScreenState extends State<AuthScreen> {
             child: _tab == AuthTab.login
                 ? LoginForm(key: const ValueKey('login'), onSuccess: _goToOnboarding)
                 : SignUpForm(
-                    key: const ValueKey('signup'),
+                    key: ValueKey(('signup', widget.referralCode)),
+                    initialReferralCode: widget.referralCode,
                     onSuccess: _goToOnboarding,
                     onDuplicate: () => setState(() => _tab = AuthTab.login),
                   ),
