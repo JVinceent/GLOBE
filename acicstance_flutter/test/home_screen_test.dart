@@ -125,6 +125,8 @@ void main() {
     Service? opened;
     await pumpHome(tester, onOpenService: (s) => opened = s);
 
+    await tester.ensureVisible(find.text('Free Printing'));
+    await tester.pump();
     await tester.tap(find.text('Free Printing'));
     expect(opened?.id, 'printing');
   });
