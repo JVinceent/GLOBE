@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixture_data/rewards.dart' as rewards_fixture; // points: B6
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
+import '../state/auth_store.dart';
 import '../state/notifications_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 import '../widgets/section_header.dart';
 import 'home/events_section.dart';
-import 'home/points_card.dart';
+import 'home/greeting_card.dart';
 import 'home/icons.dart';
 import 'home/quick_access.dart';
 import 'home/reveal.dart';
@@ -41,6 +41,7 @@ class HomeScreen extends StatefulWidget {
     this.onGoToHistory,
     this.onTapSearch,
     this.onTapNotifications,
+    this.now = DateTime.now,
   });
  
   final VoidCallback onGoToRewards;
@@ -69,6 +70,9 @@ class HomeScreen extends StatefulWidget {
   /// Optional since no dedicated notifications screen exists yet — pass a
   /// callback once one does.
   final VoidCallback? onTapNotifications;
+
+  /// Injectable clock for deterministic greeting copy in tests and goldens.
+  final DateTime Function() now;
  
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -90,10 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final affordableRewards = rewards_fixture.redeemOptions
-        .where((opt) => rewards_fixture.userPoints >= opt.costPts)
-        .length;
- 
+
     return Screen(
       scroll: true,
       bottom: false,
@@ -166,10 +167,8 @@ class _HomeScreenState extends State<HomeScreen> {
           Reveal(
             fromY: 14,
             delay: 140,
-            child: PointsCard(
-              points: rewards_fixture.userPoints,
-              rewardsAvailable: affordableRewards,
-              onPressed: widget.onGoToRewards,
+            child: Consumer<AuthStore>(
+              builder: (context, auth, _) => GreetingCard(user: auth.currentUser, now: widget.now),
             ),
           ),
           Reveal(

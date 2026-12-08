@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:acicstance_flutter/data/fixture_data/rewards.dart' as rewards_fixture;
+import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 import 'package:acicstance_flutter/models/models.dart';
 import 'package:acicstance_flutter/screens/home_screen.dart';
+import 'package:acicstance_flutter/state/auth_store.dart';
 import 'helpers/test_app.dart';
 
-/// Behavioral parity for Home against acicstance-app's
-/// `app/screens/Home.tsx`: every card is an entry point with the correct
-/// callback wired, and the affordable-rewards count matches the source's
-/// `redeemOptions.filter((opt) => userPoints >= opt.costPts).length`.
+/// Behavioral tests for Home: every card is an entry point with the correct
+/// callback wired, and the hero greeting card reflects the signed-in user
+/// (or guest fallback) and time of day.
 void main() {
   Future<void> pumpHome(
     WidgetTester tester, {
@@ -20,6 +20,8 @@ void main() {
     ValueChanged<Service>? onOpenService,
     VoidCallback? onGoToEventsList,
     VoidCallback? onTapSearch,
+    AuthStore? authStore,
+    DateTime Function()? now,
   }) async {
     await tester.pumpWidget(
       testApp(
@@ -33,7 +35,9 @@ void main() {
           onOpenEvent: (_) {},
           onGoToEventsList: onGoToEventsList ?? () {},
           onTapSearch: onTapSearch,
+          now: now ?? () => DateTime(2026, 8, 20, 9),
         ),
+        authStore: authStore,
         withToast: false,
       ),
     );
@@ -42,12 +46,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('tapping the points card calls onGoToRewards', (tester) async {
-    var called = false;
-    await pumpHome(tester, onGoToRewards: () => called = true);
+  testWidgets('greets a signed-in student by first name with their program badge', (tester) async {
+    final auth = AuthStore(
+      FixtureAuthRepository(
+        sessionUser: const User(name: 'Athena Cruz', program: 'BSCS', section: '3101'),
+      ),
+    );
+    await auth.restore();
+    await pumpHome(tester, authStore: auth, now: () => DateTime(2026, 8, 20, 14));
 
-    await tester.tap(find.text('aCICSt Points'));
-    expect(called, true);
+    expect(find.text('GOOD AFTERNOON'), findsOneWidget);
+    expect(find.text('Hi, Athena!'), findsOneWidget);
+    expect(find.text('BSCS'), findsOneWidget);
+  });
+
+  testWidgets('greets guest users with Welcome, Red Spartan! and Guest badge', (tester) async {
+    final auth = AuthStore(FixtureAuthRepository())..continueAsGuest();
+    await pumpHome(tester, authStore: auth, now: () => DateTime(2026, 8, 20, 9));
+
+    expect(find.text('GOOD MORNING'), findsOneWidget);
+    expect(find.text('Welcome, Red Spartan!'), findsOneWidget);
+    expect(find.text('Guest'), findsOneWidget);
   });
 
   testWidgets('tapping Inventory in Quick Access calls onGoToInventory', (tester) async {
@@ -108,14 +127,5 @@ void main() {
 
     await tester.tap(find.text('Free Printing'));
     expect(opened?.id, 'printing');
-  });
-
-  testWidgets('affordable rewards count matches redeemOptions <= userPoints', (tester) async {
-    final expected = rewards_fixture.redeemOptions
-        .where((opt) => rewards_fixture.userPoints >= opt.costPts)
-        .length;
-    await pumpHome(tester);
-
-    expect(find.textContaining('$expected reward'), findsOneWidget);
   });
 }
