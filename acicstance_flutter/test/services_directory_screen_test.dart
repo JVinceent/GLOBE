@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:acicstance_flutter/screens/tutoring_screen.dart';
 import 'package:acicstance_flutter/data/fixture_data/services.dart' as services_fixture;
 import 'package:acicstance_flutter/main.dart';
 import 'package:acicstance_flutter/router/app_router.dart';
@@ -7,15 +8,13 @@ import 'package:acicstance_flutter/screens/home_screen.dart';
 import 'package:acicstance_flutter/screens/printing_screen.dart';
 import 'package:acicstance_flutter/screens/services_directory_screen.dart';
 import 'package:acicstance_flutter/screens/splash_screen.dart';
-import 'package:acicstance_flutter/widgets/app_dialog.dart';
 
 /// Behavioral parity for Services Directory against acicstance-app's
 /// `app/screens/ServicesDirectory.tsx`: every service listed is the same
 /// fixture Home's carousel already reads, tapping a routed service reaches
 /// the SAME destination [openService] would resolve from Home (Migration.md
 /// Phase 8's shared-destination requirement — no separate copy of the
-/// routing logic), and the one unrouted service (tutoring) shows the
-/// documented info dialog rather than a real destination.
+/// routing logic), including tutoring, which has its own event-styled screen.
 void main() {
   testWidgets('lists every service by name and description', (tester) async {
     await tester.pumpWidget(const AcicstanceApp());
@@ -80,28 +79,21 @@ void main() {
     expect(find.byType(PrintingScreen), findsOneWidget);
   });
 
-  testWidgets('tapping the unrouted service (tutoring) shows the documented info dialog', (tester) async {
+  testWidgets('tapping tutoring opens the tutoring screen', (tester) async {
     await tester.pumpWidget(const AcicstanceApp());
     await tester.pump();
 
-    // Splash's element deactivates once we navigate away from it — grab a
-    // fresh context from HomeScreen (currently live) before the second
-    // navigation, rather than reusing the stale Splash one.
     GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
     await tester.pumpAndSettle();
     GoRouter.of(tester.element(find.byType(HomeScreen))).push(AppRoutes.servicesDirectory);
     await tester.pumpAndSettle();
 
-    final tutoring = services_fixture.services.firstWhere((s) => s.route == null);
-    expect(tutoring.id, 'tutoring'); // documents which fixture entry this covers
-
+    final tutoring = services_fixture.services.firstWhere((s) => s.id == 'tutoring');
     await tester.ensureVisible(find.text(tutoring.name));
     await tester.pumpAndSettle();
     await tester.tap(find.text(tutoring.name));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
 
-    expect(find.text('This feature isn’t available in the app yet.'), findsOneWidget);
-    expect(find.byType(AppDialog), findsOneWidget);
+    expect(find.byType(TutoringScreen), findsOneWidget);
   });
 }

@@ -3,7 +3,7 @@
 /// Ported from acicstance-app's `app/data/types.ts`.
 library;
 
-enum ServiceRoute { printing, schoolSupplies, hygiene, reviewerHub, academicContest, drrm }
+enum ServiceRoute { printing, schoolSupplies, hygiene, reviewerHub, tutoring, academicContest, drrm }
 
 class Service {
   const Service({
@@ -23,13 +23,11 @@ class Service {
   final String name;
   final String desc;
 
-  /// Destination screen key. The source's `openServiceByIndex()` maps
-  /// carousel position 0,1,2,3,5,6 to a real screen and leaves position 4
-  /// (Student-to-Student Tutoring) unmapped — tapping it just shows "this
-  /// screen isn't built yet." `route` is therefore null for that one entry;
-  /// DO NOT invent a destination for it. The same `route` value must be used
-  /// from both the Home carousel and the All Services directory (Phase 8's
-  /// shared-destination requirement).
+  /// Destination screen key. Null for a service the app has no screen for,
+  /// which shows "this screen isn't built yet." (The source left
+  /// Student-to-Student Tutoring unmapped; the app now has its own screen.)
+  /// The same `route` value must be used from both the Home carousel and the
+  /// All Services directory (Phase 8's shared-destination requirement).
   final ServiceRoute? route;
 
   /// Hex pair for the dark-mode card gradient wash (--service-dark-1/2).

@@ -39,7 +39,7 @@ void main() {
     expect(services.first.id, 'printing');
     expect(services.first.route, ServiceRoute.printing);
     expect(services.first.imageAsset, 'assets/services/printing.jpg');
-    expect(services.where((s) => s.id == 'tutoring').single.route, isNull);
+    expect(services.where((s) => s.id == 'tutoring').single.route, ServiceRoute.tutoring);
   }, skip: skip);
 
   test('events, event by id, FAQs', () async {

@@ -8,3 +8,4 @@ export 'drrm.dart';
 export 'onboarding.dart';
 export 'stock.dart';
 export 'service_styles.dart';
+export 'tutoring.dart';
