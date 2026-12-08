@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../content/service_styles.dart';
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../router/open_service.dart';
 import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/icon_button.dart';
 import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
+import '../widgets/search_field.dart';
+import 'inventory/filter_chip.dart';
 
 /// Phase 8 — Services Directory.
 ///
@@ -21,15 +26,42 @@ import '../widgets/screen.dart';
 /// Still resolves through the same [openService] helper every other entry
 /// point uses — a service opened from here reaches the exact same
 /// destination as anywhere else.
-class ServicesDirectoryScreen extends StatelessWidget {
+class ServicesDirectoryScreen extends StatefulWidget {
   const ServicesDirectoryScreen({super.key, required this.onBack});
 
   final VoidCallback onBack;
 
   @override
+  State<ServicesDirectoryScreen> createState() => _ServicesDirectoryScreenState();
+}
+
+class _ServicesDirectoryScreenState extends State<ServicesDirectoryScreen> {
+  final _searchController = TextEditingController();
+  bool _showSearch = false;
+  String _query = '';
+  ServiceCategory? _selectedCategory;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch() {
+    setState(() {
+      _showSearch = !_showSearch;
+      if (!_showSearch) {
+        _searchController.clear();
+        _query = '';
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
     final toastStore = context.read<ToastStore>();
+    final trimmed = _query.trim().toLowerCase();
 
     return Screen(
       scroll: true,
@@ -39,40 +71,103 @@ class ServicesDirectoryScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.md),
             child: Row(
               children: [
-                AppBackButton(onPressed: onBack, semanticLabel: 'Back to Home'),
+                AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
                 const SizedBox(width: 12),
-                Text(
-                  'All Services',
-                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
+                Expanded(
+                  child: Text(
+                    'All Services',
+                    style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
+                  ),
+                ),
+                AppIconButton(
+                  active: _showSearch,
+                  semanticLabel: _showSearch ? 'Close search' : 'Search services',
+                  onPressed: _toggleSearch,
+                  child: Icon(
+                    _showSearch ? Icons.close : Icons.search_rounded,
+                    size: 18,
+                    color: _showSearch ? Colors.white : colors.blueLight,
+                  ),
                 ),
               ],
             ),
           ),
+          if (_showSearch)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(bottom: AppSpacing.md),
+              child: SearchField(
+                controller: _searchController,
+                hintText: 'Search services...',
+                onChanged: (v) => setState(() => _query = v),
+              ),
+            ),
+          SizedBox(
+            height: 36,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+              children: [
+                InvFilterChip(
+                  label: 'All',
+                  selected: _selectedCategory == null,
+                  onTap: () => setState(() => _selectedCategory = null),
+                ),
+                for (final category in ServiceCategory.values) ...[
+                  const SizedBox(width: 8),
+                  InvFilterChip(
+                    label: category.label,
+                    selected: _selectedCategory == category,
+                    onTap: () => setState(() => _selectedCategory = category),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          SizedBox(height: AppSpacing.lg),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
             child: LoadBuilder<List<Service>>(
               load: context.read<CatalogRepository>().services,
-              builder: (context, services) => GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: services.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: 0.78,
-              ),
-              itemBuilder: (context, i) {
-                final service = services[i];
-                return _ServiceGridCard(
-                  service: service,
-                  onPressed: () => openService(context, service, toastStore),
+              builder: (context, services) {
+                final filtered = services.where((s) {
+                  if (_selectedCategory != null && !serviceCategoriesFor(s.id).contains(_selectedCategory)) {
+                    return false;
+                  }
+                  if (trimmed.isNotEmpty && !'${s.name} ${s.desc}'.toLowerCase().contains(trimmed)) {
+                    return false;
+                  }
+                  return true;
+                }).toList();
+
+                if (filtered.isEmpty) {
+                  return const EmptyState(
+                    title: 'No matching services',
+                    subtitle: 'Try a different keyword or category.',
+                  );
+                }
+
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: filtered.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
+                    childAspectRatio: 0.78,
+                  ),
+                  itemBuilder: (context, i) {
+                    final service = filtered[i];
+                    return _ServiceGridCard(
+                      service: service,
+                      onPressed: () => openService(context, service, toastStore),
+                    );
+                  },
                 );
               },
-            ),
             ),
           ),
         ],
