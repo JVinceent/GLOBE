@@ -221,40 +221,6 @@ class _BellPainter extends CustomPainter {
   bool shouldRepaint(covariant _BellPainter old) => old.color != color;
 }
 
-/// "Language" row icon (~line 1272).
-class GlobeIcon extends StatelessWidget {
-  const GlobeIcon({super.key, required this.color, this.size = 17});
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(size: Size(size, size), painter: _GlobePainter(color));
-}
-
-class _GlobePainter extends CustomPainter {
-  _GlobePainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.width / 24;
-    final paint = _stroke(color, 2, scale);
-    canvas.drawCircle(Offset(12 * scale, 12 * scale), 8.5 * scale, paint);
-    final meridian = Path()
-      ..moveTo(12 * scale, 3.5 * scale)
-      ..cubicTo(14.4 * scale, 5.8 * scale, 15.7 * scale, 8.8 * scale, 15.7 * scale, 12 * scale)
-      ..cubicTo(15.7 * scale, 15.2 * scale, 14.4 * scale, 18.2 * scale, 12 * scale, 20.5 * scale)
-      ..cubicTo(9.6 * scale, 18.2 * scale, 8.3 * scale, 15.2 * scale, 8.3 * scale, 12 * scale)
-      ..cubicTo(8.3 * scale, 8.8 * scale, 9.6 * scale, 5.8 * scale, 12 * scale, 3.5 * scale)
-      ..close();
-    canvas.drawPath(meridian, paint);
-    canvas.drawLine(Offset(3.5 * scale, 12 * scale), Offset(20.5 * scale, 12 * scale), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _GlobePainter old) => old.color != color;
-}
-
 /// "Log out" row icon (~line 1277).
 class LogoutIcon extends StatelessWidget {
   const LogoutIcon({super.key, required this.color, this.size = 17});

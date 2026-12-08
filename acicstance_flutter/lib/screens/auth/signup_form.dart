@@ -15,7 +15,7 @@ import 'select_field.dart';
 /// Ports `#signupForm`, including the collapsible "Have a referral code?"
 /// field, via acicstance-app's `app/screens/auth/SignUpForm.tsx`.
 class SignUpForm extends StatefulWidget {
-  const SignUpForm({super.key, required this.onSuccess, required this.onDuplicate});
+  const SignUpForm({super.key, required this.onSuccess, required this.onDuplicate, this.initialReferralCode});
 
   /// Called with the user's first name on a successful signup.
   final ValueChanged<String> onSuccess;
@@ -23,6 +23,7 @@ class SignUpForm extends StatefulWidget {
   /// Called when the SR Code already has a profile — the parent switches
   /// the active tab back to Log In.
   final VoidCallback onDuplicate;
+  final String? initialReferralCode;
 
   @override
   State<SignUpForm> createState() => _SignUpFormState();
@@ -33,9 +34,9 @@ class _SignUpFormState extends State<SignUpForm> {
   final _srController = TextEditingController();
   final _sectionController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _referralController = TextEditingController();
+  late final _referralController = TextEditingController(text: widget.initialReferralCode);
   String _program = '';
-  bool _referralOpen = false;
+  late bool _referralOpen = widget.initialReferralCode != null;
 
   bool _nameInvalid = false;
   bool _srInvalid = false;
@@ -111,7 +112,7 @@ class _SignUpFormState extends State<SignUpForm> {
         context,
         title: 'Account created',
         actionLabel: 'Continue',
-        description: trimmedReferral.isNotEmpty ? 'Your referral code was applied.' : 'Your student account is ready to use.',
+        description: 'Your student account is ready to use.',
       );
       if (mounted) widget.onSuccess(trimmedName.split(' ').first);
     } finally {
@@ -128,7 +129,7 @@ class _SignUpFormState extends State<SignUpForm> {
       children: [
         AppFormField(
           label: 'Full name',
-          placeholder: 'Juan Dela Cruz',
+          placeholder: 'Juan A. Dela Cruz',
           controller: _nameController,
           invalid: _nameInvalid,
           error: 'Enter your name.',
@@ -153,7 +154,7 @@ class _SignUpFormState extends State<SignUpForm> {
         SizedBox(height: AppSpacing.md),
         AppFormField(
           label: 'Section',
-          placeholder: 'BSCS 3A',
+          placeholder: 'BSCS 1101',
           controller: _sectionController,
           invalid: _sectionInvalid,
           error: 'Enter your section.',
@@ -170,6 +171,7 @@ class _SignUpFormState extends State<SignUpForm> {
           invalid: _programInvalid,
           value: _program,
           options: programOptions,
+          anchored: true,
           onChanged: (v) => setState(() {
             _program = v;
             _programInvalid = false;
@@ -195,12 +197,12 @@ class _SignUpFormState extends State<SignUpForm> {
               AnimatedRotation(
                 turns: _referralOpen ? 0.5 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: Icon(Icons.keyboard_arrow_down, size: 14, color: colors.blueLight),
+                child: Icon(Icons.keyboard_arrow_down, size: 14, color: colors.link),
               ),
               const SizedBox(width: 6),
               Text(
                 'Have a referral code?',
-                style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.blueLight),
+                style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.link),
               ),
             ],
           ),
@@ -286,8 +288,8 @@ class _ConsentRow extends StatelessWidget {
                 onTap: onOpenNotice,
                 child: Text(
                   'Privacy Notice',
-                  style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.blueLight)
-                      .copyWith(decoration: TextDecoration.underline, decorationColor: colors.blueLight),
+                  style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.link)
+                      .copyWith(decoration: TextDecoration.underline, decorationColor: colors.link),
                 ),
               ),
             ],

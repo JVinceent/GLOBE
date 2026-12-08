@@ -13,6 +13,7 @@ class SectionHeader extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.onTint = false,
+    this.padding,
   });
 
   final String title;
@@ -27,6 +28,7 @@ class SectionHeader extends StatelessWidget {
   /// True inside `.events-section` (Check This Out), which sits on a solid
   /// blue card and needs white text instead of the default themed colors.
   final bool onTint;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +42,7 @@ class SectionHeader extends StatelessWidget {
         : AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: titleColor);
 
     return Padding(
-      padding: EdgeInsets.only(left: AppSpacing.xxl, right: AppSpacing.xxl, top: AppSpacing.xxl, bottom: 12),
+      padding: padding ?? const EdgeInsets.only(left: AppSpacing.xxl, right: AppSpacing.xxl, top: AppSpacing.xxl, bottom: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

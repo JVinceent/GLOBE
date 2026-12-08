@@ -101,6 +101,10 @@ abstract interface class AuthRepository {
   /// recorded together by the server. Returns the updated user.
   Future<User> completeProfile({required String section, required String program, required String consentVersion});
 
+  /// Saves the details a student may edit themselves. SR Code, role and
+  /// referral fields are server-controlled. Throws on failure.
+  Future<User> updateProfile({required String name, required String section, required String program});
+
   Future<void> signOut();
 }
 

@@ -103,25 +103,26 @@ class _LoginFormState extends State<LoginForm> {
             if (_invalidPw) setState(() => _invalidPw = false);
           },
         ),
-        SizedBox(height: AppSpacing.md + AppSpacing.xs),
-        AppButton(label: 'Log In', loading: _busy, onPressed: _handleSubmit),
-        SizedBox(height: AppSpacing.md),
-        Center(
+        Align(
+          alignment: Alignment.centerRight,
           child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => showAppMessage(
               context,
               title: 'Reset your password',
               description: 'Ask a CICS officer at the booth to reset it for you.',
             ),
             child: Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: Text(
                 'Forgot password?',
-                style: AppFont.interMedium(fontSize: AppFontSize.sm, color: colors.textTertiary),
+                style: AppFont.poppinsMedium(fontSize: 12, color: colors.link),
               ),
             ),
           ),
         ),
+        SizedBox(height: AppSpacing.xs),
+        AppButton(label: 'Log In', loading: _busy, onPressed: _handleSubmit),
       ],
     );
   }

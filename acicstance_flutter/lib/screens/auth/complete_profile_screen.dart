@@ -169,7 +169,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         SizedBox(height: AppSpacing.xl),
         AppFormField(
           label: 'Section',
-          placeholder: 'BSCS 3A',
+          placeholder: 'BSCS 1101',
           controller: _section,
           invalid: _sectionInvalid,
           error: 'Enter your section.',
@@ -186,6 +186,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
           invalid: _programInvalid,
           value: _program,
           options: programOptions,
+          anchored: true,
           onChanged: (v) => setState(() {
             _program = v;
             _programInvalid = false;

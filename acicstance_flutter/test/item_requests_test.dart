@@ -37,6 +37,7 @@ void main() {
       config: f.config,
       catalog: f.catalog,
       points: f.points,
+      referrals: f.referrals,
       requests: requests,
       officer: f.officer,
     );

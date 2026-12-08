@@ -51,6 +51,7 @@ class FixtureAuthRepository implements AuthRepository {
       section: input.section,
       program: input.program,
       referral: input.referral,
+      providers: const ['email'],
     );
     _profiles[input.sr] = (user: user, password: input.password);
     return _setCurrent(user);
@@ -72,6 +73,15 @@ class FixtureAuthRepository implements AuthRepository {
     final done = User(name: u.name, sr: u.sr, section: section, program: program, role: u.role);
     _setCurrent(done);
     return done;
+  }
+
+  @override
+  Future<User> updateProfile({required String name, required String section, required String program}) async {
+    final updated = _current!.copyWith(name: name, section: section, program: program);
+    final entry = _profiles[updated.sr];
+    if (entry != null) _profiles[updated.sr!] = (user: updated, password: entry.password);
+    _setCurrent(updated);
+    return updated;
   }
 
   @override
