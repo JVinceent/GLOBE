@@ -24,15 +24,17 @@ void main() {
     await pumpTestApp(tester, OfficerItemRequestsScreen(onBack: () {}));
 
     await tester.tap(find.text('Mark ready for pickup'));
-    await pumpToast(tester);
+    await tapDialogAction(tester, 'Mark ready');
     expect(find.text('TXN-0520 is ready for pickup.'), findsOneWidget);
+    await tapDialogAction(tester, 'Done');
     await tester.pumpAndSettle();
     expect(find.text('READY FOR PICKUP (1)'), findsOneWidget);
     expect(find.text('Reject'), findsNothing, reason: 'only new requests can be rejected');
 
     await tester.tap(find.text('Picked up — complete'));
-    await pumpToast(tester);
+    await tapDialogAction(tester, 'Complete request');
     expect(find.text('TXN-0520 completed.'), findsOneWidget);
+    await tapDialogAction(tester, 'Done');
     await tester.pumpAndSettle();
     expect(find.text('TXN-0520'), findsNothing);
   });
@@ -43,8 +45,9 @@ void main() {
     await tester.ensureVisible(find.text('Returned'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Returned'));
-    await pumpToast(tester);
+    await tapDialogAction(tester, 'Mark returned');
     expect(find.text('TXN-0518 returned — back in stock.'), findsOneWidget);
+    await tapDialogAction(tester, 'Done');
     await tester.pumpAndSettle();
     expect(find.text('TXN-0518'), findsNothing);
   });
@@ -53,11 +56,11 @@ void main() {
     await pumpTestApp(tester, OfficerItemRequestsScreen(onBack: () {}));
 
     await tester.tap(find.text('Reject'));
-    await tester.pumpAndSettle();
+    await pumpDialog(tester);
     expect(find.text('Reject TXN-0520?'), findsOneWidget);
-    await tester.tap(find.text('Reject request'));
-    await pumpToast(tester);
+    await tapDialogAction(tester, 'Reject request');
     expect(find.text('TXN-0520 rejected — stock returned.'), findsOneWidget);
+    await tapDialogAction(tester, 'Done');
     await tester.pumpAndSettle();
     expect(find.text('NEW (1)'), findsNothing);
   });

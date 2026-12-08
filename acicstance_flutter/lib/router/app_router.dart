@@ -30,7 +30,6 @@ import '../screens/rewards_screen.dart';
 import '../screens/services_directory_screen.dart';
 import '../screens/splash_screen.dart';
 import '../state/auth_store.dart';
-import '../state/toast_store.dart';
 import '../screens/officer_console/events_screen.dart';
 import '../screens/officer_console/faqs_screen.dart';
 import '../screens/officer_console/members_screen.dart';
@@ -169,13 +168,12 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
               GoRoute(
                 path: AppRoutes.home,
                 builder: (context, state) {
-                  final toastStore = context.read<ToastStore>();
                   return HomeScreen(
                     onGoToRewards: () => _goToTab(context, AppRoutes.rewards),
                     onGoToInventory: () => context.push(AppRoutes.inventory),
                     onGoToFaqs: () => context.push(AppRoutes.faqs),
                     onGoToServicesDirectory: () => context.push(AppRoutes.servicesDirectory),
-                    onOpenService: (service) => openService(context, service, toastStore),
+                    onOpenService: (service) => openService(context, service),
                     onOpenEvent: (event) =>
                         context.push(Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'false'}).toString()),
                     onGoToEventsList: () => context.push(AppRoutes.eventsList),

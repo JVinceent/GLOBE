@@ -1,10 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
 import 'auth/form_field.dart';
@@ -38,8 +37,7 @@ const Map<String, String> _concernOffices = {
 /// unbuilt placeholder through RN's own Phase 16, so this screen is sourced
 /// directly from the HTML rather than ported from an existing RN
 /// implementation. Front-end only: submit generates a random `FB-####`
-/// reference and shows a success toast — there is no backend routing/ticket
-/// system (same "simulated submit" rule as Printing/Resource Request).
+/// reference for the local preview. There is no backend routing or ticket system.
 ///
 /// Reached from two entry points (Profile's "Feedback & Referral" row, and
 /// Category Detail's promo card) — both `context.push` this route, so a
@@ -69,7 +67,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final typeInvalid = _concernType.isEmpty;
     final descInvalid = _descController.text.trim().isEmpty;
     setState(() {
@@ -77,14 +75,31 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       _invalidDesc = descInvalid;
     });
     if (typeInvalid || descInvalid) {
-      context.read<ToastStore>().show('Add a concern type and description before sending.', ToastType.error);
+      await showAppMessage(
+        context,
+        title: 'Add your concern details',
+        description: 'Select a concern type and enter a description before continuing.',
+      );
       return;
     }
 
     final office = _concernOffices[_concernType]!;
+    if (!await confirmAppAction(
+      context,
+      title: 'Create a feedback preview?',
+      actionLabel: 'Create preview',
+      description: 'This creates a reference on this device. Your concern won’t be sent to $office.',
+    ) || !mounted) {
+      return;
+    }
     final ref = 'FB-${1000 + _random.nextInt(9000)}';
-    context.read<ToastStore>().show('Submitted ($ref) — forwarded to $office.', ToastType.success);
-    widget.onBack();
+    await showAppMessage(
+      context,
+      title: 'Feedback preview created',
+      actionLabel: 'Done',
+      description: 'Reference $ref. The selected office is $office.',
+    );
+    if (mounted) widget.onBack();
   }
 
   @override

@@ -7,7 +7,7 @@ import 'package:acicstance_flutter/screens/home_screen.dart';
 import 'package:acicstance_flutter/screens/printing_screen.dart';
 import 'package:acicstance_flutter/screens/services_directory_screen.dart';
 import 'package:acicstance_flutter/screens/splash_screen.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
+import 'package:acicstance_flutter/widgets/app_dialog.dart';
 
 /// Behavioral parity for Services Directory against acicstance-app's
 /// `app/screens/ServicesDirectory.tsx`: every service listed is the same
@@ -15,7 +15,7 @@ import 'package:acicstance_flutter/widgets/app_toast.dart';
 /// the SAME destination [openService] would resolve from Home (Migration.md
 /// Phase 8's shared-destination requirement — no separate copy of the
 /// routing logic), and the one unrouted service (tutoring) shows the
-/// documented stub toast rather than a real destination.
+/// documented info dialog rather than a real destination.
 void main() {
   testWidgets('lists every service by name and description', (tester) async {
     await tester.pumpWidget(const AcicstanceApp());
@@ -80,7 +80,7 @@ void main() {
     expect(find.byType(PrintingScreen), findsOneWidget);
   });
 
-  testWidgets('tapping the unrouted service (tutoring) shows the documented stub toast', (tester) async {
+  testWidgets('tapping the unrouted service (tutoring) shows the documented info dialog', (tester) async {
     await tester.pumpWidget(const AcicstanceApp());
     await tester.pump();
 
@@ -99,11 +99,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(tutoring.name));
     await tester.pump();
-    // Advance partway into AppToast's ~320ms enter tween — see
-    // inbox_screen_test.dart's doc comment for why not pumpAndSettle.
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('${tutoring.name}— this screen isn’t built yet.'), findsOneWidget);
-    expect(find.byType(AppToast), findsOneWidget);
+    expect(find.text('This feature isn’t available in the app yet.'), findsOneWidget);
+    expect(find.byType(AppDialog), findsOneWidget);
   });
 }

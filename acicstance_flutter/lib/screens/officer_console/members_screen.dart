@@ -46,7 +46,11 @@ class _OfficerMembersScreenState extends State<OfficerMembersScreen> {
     final ok = await runConsoleAction(
       context,
       () => repo.setRole(m.id, role),
-      done: '${m.name} is now ${_roleLabel(role).toLowerCase()}.',
+      title: 'Change member role?',
+      actionLabel: 'Change role',
+      description: 'Set ${m.name}’s role to ${_roleLabel(role)}.',
+      successTitle: 'Member role updated',
+      successDescription: '${m.name} is now ${_roleLabel(role).toLowerCase()}.',
     );
     if (ok && mounted) setState(() => _version++);
   }

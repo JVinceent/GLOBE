@@ -62,9 +62,9 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
     final sent = await submitItemRequest(
       context,
       _controller.linesFor(_items),
-      successMessage: 'Request sent for $n resource type${n == 1 ? '' : 's'} — the CICSSC Office will process this shortly.',
+      successMessage: '$n resource type${n == 1 ? '' : 's'}. The CICSSC Office will process your request.',
     );
-    if (sent) _controller.reset();
+    if (sent && mounted) _controller.reset();
     return sent;
   }
 

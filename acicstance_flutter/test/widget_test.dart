@@ -9,6 +9,7 @@
 // Supplies (Phase 12), Hygiene/Reviewer Hub (Phase 13), Academic
 // Contest/DRRM (Phase 14), FAQs/Events (Phase 15), and Feedback (Phase 16)
 // are each checked separately below.
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,6 +40,9 @@ import 'package:acicstance_flutter/screens/school_supplies_screen.dart';
 import 'package:acicstance_flutter/screens/services_directory_screen.dart';
 import 'package:acicstance_flutter/screens/splash_screen.dart';
 import 'package:acicstance_flutter/state/auth_store.dart';
+import 'package:acicstance_flutter/widgets/app_dialog.dart';
+
+import 'helpers/test_app.dart' show pumpDialog, tapDialogAction;
 
 void main() {
   testWidgets('App opens Auth as soon as the session is restored', (WidgetTester tester) async {
@@ -77,6 +81,34 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+  });
+
+  testWidgets('Guest confirmation keeps Auth on Cancel and opens onboarding on Continue', (tester) async {
+    final auth = AuthStore(FixtureAuthRepository());
+    await tester.pumpWidget(AcicstanceApp(restoredAuthStore: auth));
+    final guest = find.text('Continue as Guest');
+    final cancel = find.widgetWithText(OutlinedButton, 'Cancel');
+    final continueButton = find.widgetWithText(FilledButton, 'Continue');
+    await tester.ensureVisible(guest);
+    await tester.tap(guest);
+    await pumpDialog(tester);
+
+    expect(find.text('Continue as guest?'), findsOneWidget);
+    expect(find.text('You can still sign in later to save your points and activity.'), findsOneWidget);
+    expect(tester.getSize(cancel).width, tester.getSize(continueButton).width);
+    expect(tester.widget<Dialog>(find.byType(Dialog)).backgroundColor, Colors.white);
+    expect(find.descendant(of: find.byType(AppDialog), matching: find.byType(Icon)), findsNothing);
+
+    await tester.tap(cancel);
+    await pumpDialog(tester);
+    expect(auth.currentUser, isNull);
+    expect(find.byType(OnboardingScreen), findsNothing);
+
+    await tester.tap(guest);
+    await tapDialogAction(tester, 'Continue');
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(auth.currentUser?.guest, isTrue);
     expect(find.byType(OnboardingScreen), findsOneWidget);
   });
 

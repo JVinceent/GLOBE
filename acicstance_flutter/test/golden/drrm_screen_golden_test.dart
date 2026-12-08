@@ -12,7 +12,7 @@ void main() {
   Widget wrap(ThemeMode2 mode) => testApp(
     DrrmScreen(fromHome: false, onBack: () {}, onBackToHome: () {}),
     mode: mode,
-    withToast: false,
+
   );
 
   testWidgets('DrrmScreen matches its settled state in light mode', (tester) async {

@@ -59,7 +59,7 @@ void main() {
     await submitCart(tester, 'Request to Borrow');
 
     expect(
-      find.text('Request sent for 1 resource type — the CICSSC Office will process this shortly.'),
+      find.text('1 resource type. The CICSSC Office will process your request.'),
       findsOneWidget,
     );
   });

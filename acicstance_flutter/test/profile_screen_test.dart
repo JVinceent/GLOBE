@@ -4,12 +4,12 @@ import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/screens/profile_screen.dart';
 import 'package:acicstance_flutter/state/auth_store.dart';
 import 'package:acicstance_flutter/state/theme_store.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
 import 'package:acicstance_flutter/widgets/app_toggle.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 import 'package:acicstance_flutter/models/user.dart';
+
+import 'helpers/test_app.dart' show pumpDialog, tapDialogAction;
 
 /// Behavioral parity for Profile against acicstance-app's
 /// `app/screens/Profile.tsx`: the guest/student identity fallback
@@ -26,7 +26,7 @@ void main() {
     ThemeStore? themeStore,
     VoidCallback? onLoggedOut,
     VoidCallback? onOpenOfficerConsole,
-    bool withToast = false,
+
   }) async {
     final auth = authStore ?? AuthStore(FixtureAuthRepository());
     final themeStoreInstance = themeStore ?? ThemeStore();
@@ -36,17 +36,11 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: auth),
           ChangeNotifierProvider.value(value: themeStoreInstance),
-          ChangeNotifierProvider(create: (_) => ToastStore()),
         ],
-        // AppThemeScope wraps the WHOLE MaterialApp (matching main.dart),
-        // not just `home:` — otherwise AppToast, injected by `builder`
-        // above `home:` in the tree, has no AppThemeScope ancestor (see
-        // inbox_screen_test.dart, which found this the hard way in Phase 5).
         child: AppThemeScope(
           theme: theme,
           child: MaterialApp(
             theme: theme.toThemeData(),
-            builder: withToast ? (context, child) => Stack(children: [?child, const AppToast()]) : null,
             home: ProfileScreen(
               onGoToRewards: () {},
               onGoToInbox: () {},
@@ -111,25 +105,31 @@ void main() {
     // fold — see the "Dark mode" test above for why ensureVisible is needed.
     await tester.ensureVisible(find.text('Log out'));
     await tester.tap(find.text('Log out'));
-    await tester.pump();
+    await pumpDialog(tester);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
+    await pumpDialog(tester);
+    expect(auth.currentUser?.guest, isTrue);
+    expect(loggedOut, isFalse);
+    await tester.tap(find.text('Log out'));
+    await tapDialogAction(tester, 'Log out');
+    expect(find.text('Logged out'), findsOneWidget);
+    await tapDialogAction(tester, 'Done');
 
     expect(auth.currentUser, isNull);
     expect(loggedOut, isTrue);
   });
 
-  testWidgets('"Personal details" shows the documented stub toast', (tester) async {
-    await pumpProfile(tester, withToast: true);
+  testWidgets('"Personal details" shows the documented info dialog', (tester) async {
+    await pumpProfile(tester);
 
     // See the "Dark mode" test above for why ensureVisible is needed —
     // "Personal details" also sits below the default test viewport's fold.
     await tester.ensureVisible(find.text('Personal details'));
     await tester.tap(find.text('Personal details'));
     await tester.pump();
-    // Advance partway into AppToast's ~320ms enter tween — see
-    // inbox_screen_test.dart's doc comment for why not pumpAndSettle.
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Personal details — this screen isn’t built yet.'), findsOneWidget);
+    expect(find.text('This feature isn’t available in the app yet.'), findsOneWidget);
   });
 
   testWidgets('students do not see the Officer console entry', (tester) async {

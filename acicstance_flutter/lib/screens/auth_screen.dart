@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/user.dart';
 import '../state/auth_store.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ambient.dart';
 import '../widgets/app_button.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/screen.dart';
 import 'auth/auth_messages.dart';
 import 'auth/auth_tabs.dart';
@@ -26,8 +26,7 @@ import 'auth/signup_form.dart';
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.onDone});
  
-  /// Called once auth (or guest) succeeds and the hand-off delay elapses —
-  /// the caller navigates to Onboarding.
+  /// Called when authentication or guest confirmation is complete.
   final VoidCallback onDone;
  
   @override
@@ -52,20 +51,29 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _handleGoogle() async {
     if (_googleBusy) return;
-    final toasts = context.read<ToastStore>();
     setState(() => _googleBusy = true);
-    final result = await context.read<AuthStore>().continueWithGoogle();
-    if (!mounted) return;
-    setState(() => _googleBusy = false);
-    if (!result.ok) {
-      if (result.failure != AuthFailure.canceled) toasts.show(authFailureMessage(result.failure!), ToastType.error);
-      return;
+    try {
+      if (!await confirmAppAction(
+        context,
+        title: 'Continue with Google?',
+        actionLabel: 'Continue',
+        description: 'Use your BatStateU school account to sign in.',
+      ) || !mounted) {
+        return;
+      }
+      final result = await context.read<AuthStore>().continueWithGoogle();
+      if (!mounted) return;
+      if (!result.ok) {
+        if (result.failure != AuthFailure.canceled) await showAuthFailure(context, result.failure!);
+        return;
+      }
+      await _finishGoogle(result.user!);
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
     }
-    await _finishGoogle(result.user!);
   }
 
   Future<void> _finishGoogle(User user) async {
-    final toasts = context.read<ToastStore>();
     if (user.needsProfile) {
       final done = await Navigator.of(context).push<bool>(
         MaterialPageRoute(builder: (_) => CompleteProfileScreen(user: user)),
@@ -73,24 +81,27 @@ class _AuthScreenState extends State<AuthScreen> {
       if (done != true || !mounted) return;
     }
     final firstName = user.name.trim().split(' ').first;
-    toasts.show('Welcome, $firstName.', ToastType.success);
-    _goToOnboarding(firstName);
+    await showAppMessage(
+      context,
+      title: 'Welcome, $firstName',
+      description: 'You’re signed in to aCICStance.',
+      actionLabel: 'Continue',
+    );
+    if (mounted) widget.onDone();
   }
 
-  // Ports `enterOnboarding()`: a short delay after the success toast (so
-  // it's readable) before handing off — 900ms normally, matching the
-  // source. One-way transition, same as Splash -> Auth.
-  void _goToOnboarding(String _) {
-    final reducedMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    Future.delayed(Duration(milliseconds: reducedMotion ? 100 : 900), () {
-      if (mounted) widget.onDone();
-    });
-  }
+  void _goToOnboarding(String _) => widget.onDone();
  
-  void _handleGuest() {
+  Future<void> _handleGuest() async {
+    final confirmed = await confirmAppAction(
+      context,
+      title: 'Continue as guest?',
+      actionLabel: 'Continue',
+      description: 'You can still sign in later to save your points and activity.',
+    );
+    if (!confirmed || !mounted) return;
     context.read<AuthStore>().continueAsGuest();
-    context.read<ToastStore>().show('Continuing as guest.');
-    _goToOnboarding('Guest');
+    widget.onDone();
   }
  
   @override

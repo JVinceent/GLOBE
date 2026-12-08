@@ -8,7 +8,7 @@ import '../helpers/test_app.dart';
 /// `app/testing/references/rewards.png` (itself captured from INDEX.HTML's
 /// `#rewardsView`). Captures the settled (post entrance-tween) state.
 void main() {
-  Widget wrap(ThemeMode2 mode) => testApp(const RewardsScreen(), mode: mode, withToast: false);
+  Widget wrap(ThemeMode2 mode) => testApp(const RewardsScreen(), mode: mode);
 
   testWidgets('RewardsScreen matches the settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));
