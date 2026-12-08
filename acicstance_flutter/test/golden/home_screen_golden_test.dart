@@ -17,7 +17,6 @@ void main() {
           onOpenService: (_) {},
           onOpenEvent: (_) {},
           onGoToEventsList: () {},
-          now: () => DateTime(2026, 8, 20, 9),
         ),
         mode: mode,
         withToast: false,

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 import 'package:acicstance_flutter/models/models.dart';
 import 'package:acicstance_flutter/screens/home_screen.dart';
-import 'package:acicstance_flutter/state/auth_store.dart';
 import 'helpers/test_app.dart';
 
 /// Behavioral tests for Home: every card is an entry point with the correct
-/// callback wired, and the hero greeting card reflects the signed-in user
-/// (or guest fallback) and time of day.
+/// callback wired, and the hero banner renders the campus-support message.
 void main() {
   Future<void> pumpHome(
     WidgetTester tester, {
@@ -20,8 +17,6 @@ void main() {
     ValueChanged<Service>? onOpenService,
     VoidCallback? onGoToEventsList,
     VoidCallback? onTapSearch,
-    AuthStore? authStore,
-    DateTime Function()? now,
   }) async {
     await tester.pumpWidget(
       testApp(
@@ -35,9 +30,7 @@ void main() {
           onOpenEvent: (_) {},
           onGoToEventsList: onGoToEventsList ?? () {},
           onTapSearch: onTapSearch,
-          now: now ?? () => DateTime(2026, 8, 20, 9),
         ),
-        authStore: authStore,
         withToast: false,
       ),
     );
@@ -46,27 +39,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('greets a signed-in student by first name with their program badge', (tester) async {
-    final auth = AuthStore(
-      FixtureAuthRepository(
-        sessionUser: const User(name: 'Athena Cruz', program: 'BSCS', section: '3101'),
-      ),
-    );
-    await auth.restore();
-    await pumpHome(tester, authStore: auth, now: () => DateTime(2026, 8, 20, 14));
+  testWidgets('renders the hero campus-support greeting copy', (tester) async {
+    await pumpHome(tester);
 
-    expect(find.text('GOOD AFTERNOON'), findsOneWidget);
-    expect(find.text('Hi, Athena!'), findsOneWidget);
-    expect(find.text('BSCS'), findsOneWidget);
-  });
-
-  testWidgets('greets guest users with Welcome, Red Spartan! and Guest badge', (tester) async {
-    final auth = AuthStore(FixtureAuthRepository())..continueAsGuest();
-    await pumpHome(tester, authStore: auth, now: () => DateTime(2026, 8, 20, 9));
-
-    expect(find.text('GOOD MORNING'), findsOneWidget);
-    expect(find.text('Welcome, Red Spartan!'), findsOneWidget);
-    expect(find.text('Guest'), findsOneWidget);
+    expect(find.text('Need help today?'), findsOneWidget);
+    expect(find.text('Your campus support,\nall in one place'), findsOneWidget);
+    expect(find.text('Printing, supplies, hygiene kits,\ntutoring, and more.'), findsOneWidget);
   });
 
   testWidgets('tapping Inventory in Quick Access calls onGoToInventory', (tester) async {

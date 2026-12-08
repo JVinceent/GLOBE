@@ -1,55 +1,50 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../models/user.dart';
 import '../../theme/app_theme.dart';
 
-/// Personalized greeting hero card at the top of Home.
+/// Hero banner card at the top of Home.
 ///
-/// Styled after the CICS Alangilan Student Council visual identity: luminous
-/// electric-blue silk folds, flowing fine contour lines, bold rounded white
-/// "loopy" ribbons with a floating dot, and crisp white-pill accents.
-class GreetingCard extends StatelessWidget {
-  const GreetingCard({
-    super.key,
-    required this.user,
-    this.now = DateTime.now,
-  });
+/// Pairs the clean 3-tier campus-support message on the left with an original
+/// animated Paper Plane Hub vector scene on the right (curved dashed flight
+/// trail, origami paper plane, orbiting service bubbles, and sparkle accents).
+/// Respects reduced-motion settings and runs a one-shot entrance so widget and
+/// golden tests settle deterministically.
+class GreetingCard extends StatefulWidget {
+  const GreetingCard({super.key});
 
-  final User? user;
+  @override
+  State<GreetingCard> createState() => _GreetingCardState();
+}
 
-  /// Injectable clock for deterministic greeting copy in tests and goldens.
-  final DateTime Function() now;
+class _GreetingCardState extends State<GreetingCard> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1150),
+  );
 
-  String _timeGreeting() {
-    final hour = now().hour;
-    if (hour < 12) return 'GOOD MORNING';
-    if (hour < 18) return 'GOOD AFTERNOON';
-    return 'GOOD EVENING';
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
   }
 
-  String _headline() {
-    final current = user;
-    if (current == null || current.guest) return 'Welcome, Red Spartan!';
-    final trimmed = current.name.trim();
-    if (trimmed.isEmpty) return 'Welcome, Red Spartan!';
-    final firstName = trimmed.split(RegExp(r'\s+')).first;
-    return 'Hi, $firstName!';
-  }
-
-  String? _badgeLabel() {
-    final current = user;
-    if (current == null) return null;
-    if (current.guest) return 'Guest';
-    if (current.isOfficer) return 'Officer';
-    final program = current.program?.trim();
-    if (program != null && program.isNotEmpty) return program;
-    return 'CICS';
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
-    final colors = theme.colors;
-    final badge = _badgeLabel();
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(bottom: AppSpacing.lg),
@@ -59,67 +54,68 @@ class GreetingCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadii.lg),
-        child: CustomPaint(
-          painter: _LoopyBannerPainter(),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF0066E8),
+                Color(0xFF1589F5),
+                Color(0xFF37B4FF),
+              ],
+              stops: [0.0, 0.56, 1.0],
+            ),
+          ),
+          child: Stack(
+            children: [
+              // Subtle diagonal ambient light wash behind the right illustration.
+              Positioned.fill(
+                child: CustomPaint(painter: _HeroBackdropPainter()),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 12, 18),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      _timeGreeting(),
-                      style: AppFont.interBold(fontSize: AppFontSize.xs, color: const Color(0xE6FFFFFF))
-                          .copyWith(letterSpacing: AppLetterSpacing.wider),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Need help today?',
+                            style: AppFont.interSemiBold(fontSize: AppFontSize.base, color: const Color(0xEBFFFFFF)),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Your campus support,\nall in one place',
+                            style: AppFont.poppinsExtraBold(fontSize: 19, color: Colors.white).copyWith(height: 1.2),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Printing, supplies, hygiene kits,\ntutoring, and more.',
+                            style: AppFont.interRegular(fontSize: 12, color: const Color(0xDEFFFFFF))
+                                .copyWith(height: 1.4),
+                          ),
+                        ],
+                      ),
                     ),
-                    const Spacer(),
-                    if (badge != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(AppRadii.pill),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x26003A8C),
-                              blurRadius: 8,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          badge,
-                          style: AppFont.interBold(fontSize: AppFontSize.xs, color: colors.blueDeep),
+                    const SizedBox(width: 4),
+                    SizedBox(
+                      width: 118,
+                      height: 112,
+                      child: AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, _) => CustomPaint(
+                          painter: _PaperPlaneHubPainter(progress: _controller.value),
                         ),
                       ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 5),
-                Padding(
-                  padding: const EdgeInsets.only(right: 40),
-                  child: Text(
-                    _headline(),
-                    style: AppFont.poppinsExtraBold(fontSize: 21, color: Colors.white).copyWith(
-                      height: 1.18,
-                      shadows: const [
-                        Shadow(color: Color(0x2B003A8C), blurRadius: 8, offset: Offset(0, 2)),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Padding(
-                  padding: const EdgeInsets.only(right: 68),
-                  child: Text(
-                    'What do you need from aCICStance Corner today?',
-                    style: AppFont.interMedium(fontSize: AppFontSize.base, color: const Color(0xEBFFFFFF))
-                        .copyWith(height: 1.35),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -127,160 +123,221 @@ class GreetingCard extends StatelessWidget {
   }
 }
 
-/// Paints the CICS Alangilan loopy-ribbon background: multi-stop electric blue
-/// base, glossy diagonal light sweeps, fine organic contour waves, and thick
-/// white rounded loop arcs with a floating dot and soft drop shadows.
-class _LoopyBannerPainter extends CustomPainter {
+class _HeroBackdropPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final w = size.width;
-    final h = size.height;
-
-    // 1. Rich multi-stop electric blue gradient base.
-    final basePaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Color(0xFF0062E6),
-          Color(0xFF0D8BFF),
-          Color(0xFF2CB5FF),
-        ],
-        stops: [0.0, 0.56, 1.0],
-      ).createShader(rect);
-    canvas.drawRect(rect, basePaint);
-
-    // 2. Soft glossy diagonal silk sweep across the upper-right / center.
-    final silkPath1 = Path()
-      ..moveTo(w * 0.42, -h * 0.15)
-      ..cubicTo(w * 0.62, h * 0.28, w * 0.78, h * 0.65, w * 1.08, h * 0.92)
-      ..lineTo(w * 1.15, -h * 0.2)
-      ..close();
-    canvas.drawPath(
-      silkPath1,
+    // Soft radial highlight behind the illustration.
+    final haloCenter = Offset(size.width * 0.84, size.height * 0.45);
+    canvas.drawCircle(
+      haloCenter,
+      size.height * 0.82,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomLeft,
+        ..shader = RadialGradient(
           colors: [
-            const Color(0x52FFFFFF),
-            const Color(0x220052CC),
-            const Color(0x000062E6),
-          ],
-        ).createShader(rect),
-    );
-
-    // Soft bright diagonal sheen along the left edge (echoing the white-blue fold).
-    final silkPath2 = Path()
-      ..moveTo(-w * 0.08, h * 0.25)
-      ..cubicTo(w * 0.12, h * 0.52, w * 0.25, h * 0.85, w * 0.44, h * 1.15)
-      ..lineTo(-w * 0.1, h * 1.15)
-      ..close();
-    canvas.drawPath(
-      silkPath2,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.bottomLeft,
-          end: Alignment.topRight,
-          colors: [
-            const Color(0x47FFFFFF),
-            const Color(0x14FFFFFF),
+            const Color(0x36FFFFFF),
+            const Color(0x0DFFFFFF),
             const Color(0x00FFFFFF),
           ],
+          stops: const [0.0, 0.55, 1.0],
+        ).createShader(Rect.fromCircle(center: haloCenter, radius: size.height * 0.82)),
+    );
+
+    // Subtle diagonal light sweep along the bottom-right corner.
+    final sweep = Path()
+      ..moveTo(size.width * 0.48, size.height)
+      ..quadraticBezierTo(size.width * 0.68, size.height * 0.42, size.width, size.height * 0.12)
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(
+      sweep,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+          colors: [Color(0x14FFFFFF), Color(0x2EFFFFFF)],
         ).createShader(rect),
-    );
-
-    // 3. Flowing fine translucent white contour waves.
-    final fineStroke = Paint()
-      ..color = const Color(0x42FFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round;
-
-    final contour1 = Path()
-      ..moveTo(w * 0.52, -h * 0.08)
-      ..cubicTo(w * 0.68, h * 0.18, w * 0.56, h * 0.52, w * 0.78, h * 0.68)
-      ..cubicTo(w * 0.92, h * 0.78, w * 0.98, h * 0.52, w * 1.06, h * 0.32);
-    canvas.drawPath(contour1, fineStroke);
-
-    final contour2 = Path()
-      ..moveTo(-w * 0.04, h * 0.68)
-      ..cubicTo(w * 0.12, h * 0.56, w * 0.18, h * 0.86, w * 0.36, h * 0.96)
-      ..cubicTo(w * 0.50, h * 1.04, w * 0.62, h * 0.88, w * 0.76, h * 1.08);
-    canvas.drawPath(
-      contour2,
-      Paint()
-        ..color = const Color(0x30FFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // 4. Signature bold white "loopy" ribbons + floating dot with soft shadows.
-    void drawLoopyStroke(Path path, double strokeWidth) {
-      // Soft ambient shadow beneath the glossy white ribbon.
-      canvas.drawPath(
-        path.shift(const Offset(0, 4)),
-        Paint()
-          ..color = const Color(0x2B003285)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
-      );
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round,
-      );
-    }
-
-    final ribbonWidth = (h * 0.13).clamp(14.0, 20.0);
-
-    // Top-right sweeping white loop peeking from the upper-right edge.
-    final topRightLoop = Path()
-      ..moveTo(w * 0.88, -h * 0.18)
-      ..cubicTo(w * 0.84, h * 0.16, w * 0.96, h * 0.32, w * 1.12, h * 0.24);
-    drawLoopyStroke(topRightLoop, ribbonWidth);
-
-    // Bottom-right bold white rounded bar curving into the lower-right corner.
-    final bottomRightLoop = Path()
-      ..moveTo(w * 0.79, h * 0.84)
-      ..cubicTo(w * 0.86, h * 0.98, w * 0.97, h * 0.96, w * 1.06, h * 0.76);
-    drawLoopyStroke(bottomRightLoop, ribbonWidth);
-
-    // Iconic floating white dot beside the bottom-right ribbon tip.
-    final dotCenter = Offset(w * 0.725, h * 0.74);
-    final dotRadius = (h * 0.068).clamp(7.5, 10.5);
-    canvas.drawCircle(
-      dotCenter.translate(0, 3),
-      dotRadius,
-      Paint()
-        ..color = const Color(0x2B003285)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-    );
-    canvas.drawCircle(dotCenter, dotRadius, Paint()..color = Colors.white);
-
-    // Subtle lower-left translucent loop echo for balanced flow.
-    final bottomLeftEcho = Path()
-      ..moveTo(-w * 0.06, h * 0.82)
-      ..cubicTo(w * 0.03, h * 0.90, w * 0.07, h * 1.02, w * 0.05, h * 1.16);
-    canvas.drawPath(
-      bottomLeftEcho,
-      Paint()
-        ..color = const Color(0xD9FFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = ribbonWidth * 0.78
-        ..strokeCap = StrokeCap.round,
     );
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _PaperPlaneHubPainter extends CustomPainter {
+  const _PaperPlaneHubPainter({required this.progress});
+
+  final double progress;
+
+  static double _interval(double t, double begin, double end, Curve curve) {
+    if (t <= begin) return 0;
+    if (t >= end) return 1;
+    return curve.transform((t - begin) / (end - begin));
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sx = size.width / 132;
+    final sy = size.height / 124;
+    canvas.save();
+    canvas.scale(sx, sy);
+
+    // 1. Soft concentric glow rings.
+    final ringScale = _interval(progress, 0.0, 0.55, Curves.easeOutCubic);
+    if (ringScale > 0) {
+      canvas.drawCircle(const Offset(72, 68), 36 * ringScale, Paint()..color = const Color(0x1FFFFFFF));
+      canvas.drawCircle(const Offset(72, 68), 24 * ringScale, Paint()..color = const Color(0x1FFFFFFF));
+    }
+
+    // 2. Curved dashed flight trail drawn progressively via PathMetrics.
+    final trailT = _interval(progress, 0.05, 0.82, Curves.easeOutCubic);
+    final trailPath = Path()
+      ..moveTo(10, 98)
+      ..cubicTo(30, 96, 36, 62, 62, 56)
+      ..cubicTo(84, 51, 86, 28, 108, 24);
+
+    if (trailT > 0) {
+      final trailPaint = Paint()
+        ..color = Color.fromRGBO(255, 255, 255, 0.78 * trailT.clamp(0.3, 1.0))
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round;
+
+      for (final metric in trailPath.computeMetrics()) {
+        final maxLen = metric.length * trailT;
+        const dash = 5.0;
+        const gap = 5.0;
+        var dist = 0.0;
+        while (dist < maxLen) {
+          final end = math.min(dist + dash, maxLen);
+          canvas.drawPath(metric.extractPath(dist, end), trailPaint);
+          dist += dash + gap;
+        }
+      }
+    }
+
+    // 3. Orbiting Mini Service Bubble 1 — Printer (left-lower).
+    final b1 = _interval(progress, 0.28, 0.80, Motion.spring);
+    if (b1 > 0) {
+      canvas.save();
+      canvas.translate(34, 76 + (1 - b1.clamp(0.0, 1.0)) * 8);
+      canvas.scale(b1);
+      canvas.drawCircle(Offset.zero, 15, Paint()..color = const Color(0x38FFFFFF));
+      canvas.drawCircle(
+        Offset.zero,
+        15,
+        Paint()
+          ..color = const Color(0x99FFFFFF)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(const Rect.fromLTWH(-7, -3, 14, 8), const Radius.circular(2)),
+        Paint()..color = Colors.white,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(const Rect.fromLTWH(-4.5, -7, 9, 4), const Radius.circular(1)),
+        Paint()..color = const Color(0xFFDBEAFE),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(const Rect.fromLTWH(-4.5, 3, 9, 4), const Radius.circular(1)),
+        Paint()..color = const Color(0xFFBFDBFE),
+      );
+      canvas.restore();
+    }
+
+    // 4. Orbiting Mini Service Bubble 2 — Hygiene Drop (right-lower).
+    final b2 = _interval(progress, 0.42, 0.92, Motion.spring);
+    if (b2 > 0) {
+      canvas.save();
+      canvas.translate(88, 88 + (1 - b2.clamp(0.0, 1.0)) * 8);
+      canvas.scale(b2);
+      canvas.drawCircle(
+        const Offset(0, 2),
+        16,
+        Paint()
+          ..color = const Color(0x26003A8C)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawCircle(Offset.zero, 16, Paint()..color = Colors.white);
+      final drop = Path()
+        ..moveTo(0, -9)
+        ..cubicTo(0, -9, 6.5, -2.2, 6.5, 2.2)
+        ..arcToPoint(const Offset(-6.5, 2.2), radius: const Radius.circular(6.5))
+        ..cubicTo(-6.5, -2.2, 0, -9, 0, -9)
+        ..close();
+      canvas.drawPath(drop, Paint()..color = const Color(0xFF0A6DD8));
+      canvas.restore();
+    }
+
+    // 5. Hero Origami Paper Plane gliding smoothly into place along the trail.
+    final planeT = _interval(progress, 0.08, 0.86, Curves.easeOutCubic);
+    if (planeT > 0) {
+      final dx = (1 - planeT) * -28;
+      final dy = (1 - planeT) * 20;
+      final scale = 0.72 + 0.28 * planeT;
+      canvas.save();
+      canvas.translate(92 + dx, 38 + dy);
+      canvas.scale(scale);
+      canvas.translate(-92, -38);
+
+      final wingTop = Path()
+        ..moveTo(118, 16)
+        ..lineTo(66, 36)
+        ..lineTo(86, 47)
+        ..close();
+      final wingBottom = Path()
+        ..moveTo(118, 16)
+        ..lineTo(86, 47)
+        ..lineTo(93, 61)
+        ..close();
+      final fold = Path()
+        ..moveTo(86, 47)
+        ..lineTo(93, 61)
+        ..lineTo(99, 51)
+        ..close();
+
+      canvas.drawPath(
+        wingTop.shift(const Offset(0, 3)),
+        Paint()
+          ..color = const Color(0x26003A8C)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawPath(wingTop, Paint()..color = Colors.white);
+      canvas.drawPath(wingBottom, Paint()..color = const Color(0xFFDBEAFE));
+      canvas.drawPath(fold, Paint()..color = const Color(0xFF93C5FD));
+      canvas.restore();
+    }
+
+    // 6. Sparkle star + floating accent dot.
+    final sparkT = _interval(progress, 0.55, 1.0, Motion.spring);
+    if (sparkT > 0) {
+      canvas.save();
+      canvas.translate(44, 33);
+      canvas.scale(sparkT);
+      final star = Path()
+        ..moveTo(0, -7)
+        ..lineTo(2, -2)
+        ..lineTo(7, 0)
+        ..lineTo(2, 2)
+        ..lineTo(0, 7)
+        ..lineTo(-2, 2)
+        ..lineTo(-7, 0)
+        ..lineTo(-2, -2)
+        ..close();
+      canvas.drawPath(star, Paint()..color = const Color(0xFFFDE047));
+      canvas.restore();
+
+      canvas.drawCircle(
+        const Offset(114, 64),
+        3.2 * sparkT.clamp(0.0, 1.0),
+        Paint()..color = const Color(0xD9FFFFFF),
+      );
+    }
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _PaperPlaneHubPainter oldDelegate) => oldDelegate.progress != progress;
 }

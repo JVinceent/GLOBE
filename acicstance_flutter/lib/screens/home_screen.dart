@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
-import '../state/auth_store.dart';
 import '../state/notifications_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/load_builder.dart';
@@ -41,7 +40,6 @@ class HomeScreen extends StatefulWidget {
     this.onGoToHistory,
     this.onTapSearch,
     this.onTapNotifications,
-    this.now = DateTime.now,
   });
  
   final VoidCallback onGoToRewards;
@@ -70,9 +68,6 @@ class HomeScreen extends StatefulWidget {
   /// Optional since no dedicated notifications screen exists yet — pass a
   /// callback once one does.
   final VoidCallback? onTapNotifications;
-
-  /// Injectable clock for deterministic greeting copy in tests and goldens.
-  final DateTime Function() now;
  
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -167,9 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Reveal(
             fromY: 14,
             delay: 140,
-            child: Consumer<AuthStore>(
-              builder: (context, auth, _) => GreetingCard(user: auth.currentUser, now: widget.now),
-            ),
+            child: const GreetingCard(),
           ),
           Reveal(
             fromY: 6,
