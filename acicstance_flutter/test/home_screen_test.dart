@@ -14,21 +14,25 @@ void main() {
     WidgetTester tester, {
     VoidCallback? onGoToRewards,
     VoidCallback? onGoToInventory,
+    VoidCallback? onGoToHistory,
     VoidCallback? onGoToFaqs,
     VoidCallback? onGoToServicesDirectory,
     ValueChanged<Service>? onOpenService,
     VoidCallback? onGoToEventsList,
+    VoidCallback? onTapSearch,
   }) async {
     await tester.pumpWidget(
       testApp(
         HomeScreen(
           onGoToRewards: onGoToRewards ?? () {},
           onGoToInventory: onGoToInventory ?? () {},
+          onGoToHistory: onGoToHistory,
           onGoToFaqs: onGoToFaqs ?? () {},
           onGoToServicesDirectory: onGoToServicesDirectory ?? () {},
           onOpenService: onOpenService ?? (_) {},
           onOpenEvent: (_) {},
           onGoToEventsList: onGoToEventsList ?? () {},
+          onTapSearch: onTapSearch,
         ),
         withToast: false,
       ),
@@ -59,6 +63,22 @@ void main() {
     await pumpHome(tester, onGoToFaqs: () => called = true);
 
     await tester.tap(find.text('FAQs'));
+    expect(called, true);
+  });
+
+  testWidgets('tapping History in Quick Access calls onGoToHistory', (tester) async {
+    var called = false;
+    await pumpHome(tester, onGoToHistory: () => called = true);
+
+    await tester.tap(find.text('History'));
+    expect(called, true);
+  });
+
+  testWidgets('tapping Search in the header calls onTapSearch', (tester) async {
+    var called = false;
+    await pumpHome(tester, onTapSearch: () => called = true);
+
+    await tester.tap(find.bySemanticsLabel('Search'));
     expect(called, true);
   });
 

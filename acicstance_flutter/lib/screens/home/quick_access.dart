@@ -3,13 +3,13 @@ import '../../theme/app_theme.dart';
 import 'icons.dart';
 
 /// Ports `#quickAccessGrid` (~line 1085) — utility shortcuts only
-/// (Inventory, Reward History, FAQs), not another services list, via
+/// (Inventory, History, FAQs), not another services list, via
 /// acicstance-app's `app/screens/home/QuickAccess.tsx`.
 class QuickAccess extends StatelessWidget {
-  const QuickAccess({super.key, required this.onInventory, required this.onRewardHistory, required this.onFaqs});
+  const QuickAccess({super.key, required this.onInventory, required this.onHistory, required this.onFaqs});
 
   final VoidCallback onInventory;
-  final VoidCallback onRewardHistory;
+  final VoidCallback onHistory;
   final VoidCallback onFaqs;
 
   @override
@@ -19,7 +19,7 @@ class QuickAccess extends StatelessWidget {
 
     final items = [
       ('inventory', 'Inventory', onInventory),
-      ('rewardHistory', 'Reward History', onRewardHistory),
+      ('rewardHistory', 'History', onHistory),
       ('faqs', 'FAQs', onFaqs),
     ];
 
@@ -48,7 +48,7 @@ class QuickAccess extends StatelessWidget {
                         child: Text(
                           items[i].$2,
                           textAlign: TextAlign.center,
-                          style: AppFont.poppinsBold(fontSize: AppFontSize.sm, color: colors.textPrimary)
+                          style: AppFont.poppinsSemiBold(fontSize: AppFontSize.sm, color: colors.textPrimary)
                               .copyWith(height: 1.25),
                         ),
                       ),

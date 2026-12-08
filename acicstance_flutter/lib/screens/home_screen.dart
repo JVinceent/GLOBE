@@ -38,6 +38,8 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenService,
     required this.onOpenEvent,
     required this.onGoToEventsList,
+    this.onGoToHistory,
+    this.onTapSearch,
     this.onTapNotifications,
   });
  
@@ -55,6 +57,13 @@ class HomeScreen extends StatefulWidget {
   /// row, not the All Events list (Phase 15's `fromList` back-target param).
   final ValueChanged<EventItem> onOpenEvent;
   final VoidCallback onGoToEventsList;
+
+  /// Quick Access "History" shortcut — opens Activity History. Falls back to
+  /// [onGoToRewards] only if omitted by legacy callers.
+  final VoidCallback? onGoToHistory;
+
+  /// Global search button in the top strip, left of the notification bell.
+  final VoidCallback? onTapSearch;
 
   /// Notification bell in the top strip, upper-right, aligned with the logo.
   /// Optional since no dedicated notifications screen exists yet — pass a
@@ -93,10 +102,10 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-                    Reveal(
+          Reveal(
             fromY: -8,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: 6, bottom: 22),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.xl, bottom: 22),
               child: Row(
                 children: [
                   Image.asset('assets/brand/logo-mark.png', width: 26, height: 26, fit: BoxFit.contain),
@@ -107,7 +116,23 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary),
                     ),
                   ),
-                                    Consumer<NotificationsStore>(
+                  Semantics(
+                    button: true,
+                    label: 'Search',
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: widget.onTapSearch,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Icon(Icons.search_rounded, color: colors.blueLight, size: 22),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Consumer<NotificationsStore>(
                     builder: (context, notificationsStore, _) {
                       final unreadCount = notificationsStore.unreadCount;
                       return Material(
@@ -157,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
             delay: 260,
             child: QuickAccess(
               onInventory: widget.onGoToInventory,
-              onRewardHistory: widget.onGoToRewards,
+              onHistory: widget.onGoToHistory ?? widget.onGoToRewards,
               onFaqs: widget.onGoToFaqs,
             ),
           ),
