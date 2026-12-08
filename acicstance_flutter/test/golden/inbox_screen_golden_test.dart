@@ -13,6 +13,7 @@ void main() {
 
   testWidgets('InboxScreen matches the settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));
+    await precacheTabHeaderLogo(tester);
     // pumpAndSettle — Reveal's tweens start from inside a Future.delayed
     // callback; see home_screen_golden_test.dart's doc comment for why a
     // single fixed-duration pump doesn't settle them.
@@ -23,6 +24,7 @@ void main() {
 
   testWidgets('InboxScreen matches the settled state in dark mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.dark));
+    await precacheTabHeaderLogo(tester);
     await tester.pumpAndSettle();
 
     await expectLater(find.byType(InboxScreen), matchesGoldenFile('inbox_screen_dark.png'));

@@ -8,22 +8,17 @@ import 'package:acicstance_flutter/theme/app_theme.dart';
 import 'package:acicstance_flutter/widgets/app_toggle.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 import 'package:acicstance_flutter/models/user.dart';
+import 'package:acicstance_flutter/screens/profile/shortcut_grid.dart';
 
 import 'helpers/test_app.dart' show pumpDialog, tapDialogAction;
 
-/// Behavioral parity for Profile against acicstance-app's
-/// `app/screens/Profile.tsx`: the guest/student identity fallback
-/// (`updateProfileView()`'s exact quirk — a null currentUser falls through
-/// to the same "Hello, Guest" display as an actual guest session), the dark
-/// mode toggle actually flipping the real [ThemeStore], log out clearing
-/// [AuthStore.currentUser] and calling back out to the caller, and every
-/// documented stub (Personal details, Linked accounts, Language) showing
-/// the source's placeholder toast rather than doing anything real.
 void main() {
   Future<void> pumpProfile(
     WidgetTester tester, {
     AuthStore? authStore,
     ThemeStore? themeStore,
+    VoidCallback? onGoToRewards,
+    VoidCallback? onGoToInbox,
     VoidCallback? onLoggedOut,
     VoidCallback? onOpenOfficerConsole,
 
@@ -42,8 +37,8 @@ void main() {
           child: MaterialApp(
             theme: theme.toThemeData(),
             home: ProfileScreen(
-              onGoToRewards: () {},
-              onGoToInbox: () {},
+              onGoToRewards: onGoToRewards ?? () {},
+              onGoToInbox: onGoToInbox ?? () {},
               onGoToFeedback: () {},
               onLoggedOut: onLoggedOut ?? () {},
               onOpenOfficerConsole: onOpenOfficerConsole ?? () {},
@@ -63,15 +58,50 @@ void main() {
     expect(find.text('G'), findsOneWidget);
   });
 
-  testWidgets('Signed-in student shows their first name, SR, and program', (tester) async {
+  testWidgets('Signed-in student shows their full name, SR code, and section', (tester) async {
     final auth = AuthStore(FixtureAuthRepository());
     await auth.signup(const SignupInput(name: 'Michael Cruz', sr: 'SR-24-01059', section: 'BSIT-3A', program: 'BSIT', password: 'x'));
 
     await pumpProfile(tester, authStore: auth);
 
-    expect(find.text('Hello, Michael'), findsOneWidget);
-    expect(find.text('SR-24-01059 · BSIT'), findsOneWidget);
+    expect(find.text('Michael Cruz'), findsOneWidget);
+    expect(find.text('SR Code: SR-24-01059'), findsOneWidget);
+    expect(find.text('Section: BSIT-3A'), findsOneWidget);
     expect(find.text('M'), findsOneWidget);
+  });
+
+  testWidgets('Profile fits a compact viewport and the three shortcuts use their existing actions', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final auth = AuthStore(FixtureAuthRepository(sessionUser: const User(
+      name: 'Mariana Isabel Santos de los Reyes',
+      sr: '22-12346',
+      section: 'CS 3103',
+    )));
+    await auth.restore();
+    final opened = <String>[];
+    await pumpProfile(
+      tester,
+      authStore: auth,
+      onGoToInbox: () => opened.add('transactions'),
+      onGoToRewards: () => opened.add('rewards'),
+    );
+
+    expect(find.text('Mariana Isabel Santos de los Reyes'), findsOneWidget);
+    expect(find.text('Section: CS 3103'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    Finder shortcut(String label) => find.descendant(of: find.byType(ShortcutGrid), matching: find.text(label));
+    for (final label in ['Transactions', 'Rewards', 'Referrals']) {
+      await tester.ensureVisible(shortcut(label));
+      await tester.tap(shortcut(label));
+    }
+    expect(opened, ['transactions', 'rewards']);
+    await pumpDialog(tester);
+    expect(find.text('Referral link'), findsOneWidget);
+    await tapDialogAction(tester, 'Dismiss');
   });
 
   testWidgets('Toggling "Dark mode" flips the real ThemeStore', (tester) async {
