@@ -6,8 +6,8 @@ import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
 
-/// Reached from the Home top-strip bell icon. Marks every notification read
-/// as soon as the list is shown, which drains the badge count back to Home.
+/// Reached from the tab header bell. Marks every notification read as soon
+/// as the list is shown so the unread badge clears across tabs.
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key, required this.onBack});
 
@@ -42,7 +42,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
             child: Row(
               children: [
-                AppBackButton(onPressed: widget.onBack, semanticLabel: 'Back to Home'),
+                AppBackButton(onPressed: widget.onBack),
                 const SizedBox(width: 12),
                 Text('Notifications', style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary)),
               ],

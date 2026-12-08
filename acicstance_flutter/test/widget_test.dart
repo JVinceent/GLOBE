@@ -9,6 +9,7 @@
 // Supplies (Phase 12), Hygiene/Reviewer Hub (Phase 13), Academic
 // Contest/DRRM (Phase 14), FAQs/Events (Phase 15), and Feedback (Phase 16)
 // are each checked separately below.
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,9 +28,11 @@ import 'package:acicstance_flutter/screens/faqs_screen.dart';
 import 'package:acicstance_flutter/screens/feedback_screen.dart';
 import 'package:acicstance_flutter/screens/home_screen.dart';
 import 'package:acicstance_flutter/screens/hygiene_screen.dart';
+import 'package:acicstance_flutter/screens/home/icons.dart' show NotificationBadge;
 import 'package:acicstance_flutter/screens/inbox_screen.dart';
 import 'package:acicstance_flutter/screens/inventory_screen.dart';
 import 'package:acicstance_flutter/screens/item_detail_screen.dart';
+import 'package:acicstance_flutter/screens/notifications_screen.dart';
 import 'package:acicstance_flutter/screens/onboarding_screen.dart';
 import 'package:acicstance_flutter/screens/printing_screen.dart';
 import 'package:acicstance_flutter/screens/profile_screen.dart';
@@ -39,6 +42,11 @@ import 'package:acicstance_flutter/screens/school_supplies_screen.dart';
 import 'package:acicstance_flutter/screens/services_directory_screen.dart';
 import 'package:acicstance_flutter/screens/splash_screen.dart';
 import 'package:acicstance_flutter/state/auth_store.dart';
+import 'package:acicstance_flutter/widgets/app_button.dart';
+import 'package:acicstance_flutter/widgets/app_dialog.dart';
+import 'package:acicstance_flutter/widgets/bottom_tab_bar.dart';
+
+import 'helpers/test_app.dart' show pumpDialog;
 
 void main() {
   testWidgets('App opens Auth as soon as the session is restored', (WidgetTester tester) async {
@@ -80,6 +88,31 @@ void main() {
     expect(find.byType(OnboardingScreen), findsOneWidget);
   });
 
+  testWidgets('Cancelling the Log In confirmation keeps Auth and signs nobody in', (tester) async {
+    final auth = AuthStore(FixtureAuthRepository());
+    await tester.pumpWidget(AcicstanceApp(restoredAuthStore: auth));
+    expect(find.text('Continue as Guest'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).first, '21-00000');
+    await tester.enterText(find.byType(TextField).last, 'password123');
+    final logIn = find.widgetWithText(AppButton, 'Log In');
+    await tester.ensureVisible(logIn);
+    await tester.tap(logIn);
+    await pumpDialog(tester);
+
+    final cancel = find.widgetWithText(OutlinedButton, 'Cancel');
+    final confirm = find.widgetWithText(FilledButton, 'Log in');
+    expect(find.text('Log in?'), findsOneWidget);
+    expect(tester.getSize(cancel).width, tester.getSize(confirm).width);
+    expect(tester.widget<Dialog>(find.byType(Dialog)).backgroundColor, Colors.white);
+    expect(find.descendant(of: find.byType(AppDialog), matching: find.byType(Icon)), findsNothing);
+
+    await tester.tap(cancel);
+    await pumpDialog(tester);
+    expect(auth.currentUser, isNull);
+    expect(find.byType(AuthScreen), findsOneWidget);
+  });
+
   testWidgets('Home route resolves to HomeScreen', (WidgetTester tester) async {
     await tester.pumpWidget(const AcicstanceApp());
     await tester.pump();
@@ -118,7 +151,7 @@ void main() {
     expect(find.byType(RewardsScreen), findsOneWidget);
   });
 
-  testWidgets('Profile tab resolves to ProfileScreen', (WidgetTester tester) async {
+  testWidgets('Profile tab opens without the shared brand and notifications strip', (WidgetTester tester) async {
     await tester.pumpWidget(const AcicstanceApp());
     await tester.pump();
 
@@ -128,6 +161,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('aCICStance Corner'), findsNothing);
+    expect(find.byTooltip('Notifications'), findsNothing);
+  });
+
+  testWidgets('Home, Activity, and Rewards share the unread badge and open notifications', (tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationBadge), findsOneWidget);
+    final bell = find.byTooltip('Notifications');
+
+    for (final (label, screen) in [
+      ('Activity', InboxScreen),
+      ('Rewards', RewardsScreen),
+      ('Home', HomeScreen),
+    ]) {
+      await tester.tap(find.descendant(of: find.byType(BottomTabBar), matching: find.text(label)));
+      await tester.pumpAndSettle();
+      expect(find.text('aCICStance Corner'), findsOneWidget);
+      expect(find.byType(NotificationBadge), label == 'Activity' ? findsOneWidget : findsNothing);
+
+      await tester.tap(bell);
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsOneWidget);
+      expect(find.byType(NotificationBadge), findsNothing);
+    }
   });
 
   testWidgets('Services Directory route resolves to ServicesDirectoryScreen', (WidgetTester tester) async {

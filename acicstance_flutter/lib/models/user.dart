@@ -23,7 +23,31 @@ class User {
     this.role = UserRole.student,
     this.guest = false,
     this.consented = true,
+    this.email,
+    this.providers = const [],
   });
+
+  /// Sign-in email (the school address).
+  final String? email;
+
+  /// Linked sign-in methods as Supabase names them: `email` (SR Code and
+  /// password) and/or `google`.
+  final List<String> providers;
+
+  User copyWith({String? name, String? section, String? program}) => User(
+    id: id,
+    name: name ?? this.name,
+    sr: sr,
+    section: section ?? this.section,
+    program: program ?? this.program,
+    referral: referral,
+    referralCode: referralCode,
+    role: role,
+    guest: guest,
+    consented: consented,
+    email: email,
+    providers: providers,
+  );
 
   /// Supabase auth user id (`profiles.id`). Null for guests and fixture users.
   final String? id;

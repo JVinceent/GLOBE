@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../state/auth_store.dart';
-import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_dialog.dart';
 import 'auth_messages.dart';
 import 'form_field.dart';
 import 'password_field.dart';
@@ -44,19 +44,33 @@ class _LoginFormState extends State<LoginForm> {
     });
     if (srInvalid || pwInvalid) return;
 
-    final authStore = context.read<AuthStore>();
-    final toastStore = context.read<ToastStore>();
     setState(() => _busy = true);
-    final result = await authStore.login(trimmedSr, _passwordController.text);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (!result.ok) {
-      toastStore.show(authFailureMessage(result.failure!), ToastType.error);
-      return;
+    try {
+      if (!await confirmAppAction(
+        context,
+        title: 'Log in?',
+        actionLabel: 'Log in',
+        description: 'Sign in to access your requests, points, and activity.',
+      ) || !mounted) {
+        return;
+      }
+      final result = await context.read<AuthStore>().login(trimmedSr, _passwordController.text);
+      if (!mounted) return;
+      if (!result.ok) {
+        await showAuthFailure(context, result.failure!);
+        return;
+      }
+      final firstName = result.user!.name.trim().split(' ').first;
+      await showAppMessage(
+        context,
+        title: 'Welcome back, $firstName',
+        description: 'You’re signed in to aCICStance.',
+        actionLabel: 'Continue',
+      );
+      if (mounted) widget.onSuccess(firstName);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    final firstName = result.user!.name.trim().split(' ').first;
-    toastStore.show('Welcome back, $firstName.', ToastType.success);
-    widget.onSuccess(firstName);
   }
 
   @override
@@ -89,23 +103,26 @@ class _LoginFormState extends State<LoginForm> {
             if (_invalidPw) setState(() => _invalidPw = false);
           },
         ),
-        SizedBox(height: AppSpacing.md + AppSpacing.xs),
-        AppButton(label: 'Log In', loading: _busy, onPressed: _handleSubmit),
-        SizedBox(height: AppSpacing.md),
-        Center(
+        Align(
+          alignment: Alignment.centerRight,
           child: GestureDetector(
-            onTap: () => context
-                .read<ToastStore>()
-                .show('Ask a CICS officer at the booth to reset it for you.'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => showAppMessage(
+              context,
+              title: 'Reset your password',
+              description: 'Ask a CICS officer at the booth to reset it for you.',
+            ),
             child: Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: Text(
                 'Forgot password?',
-                style: AppFont.interMedium(fontSize: AppFontSize.sm, color: colors.textTertiary),
+                style: AppFont.poppinsMedium(fontSize: 12, color: colors.link),
               ),
             ),
           ),
         ),
+        SizedBox(height: AppSpacing.xs),
+        AppButton(label: 'Log In', loading: _busy, onPressed: _handleSubmit),
       ],
     );
   }

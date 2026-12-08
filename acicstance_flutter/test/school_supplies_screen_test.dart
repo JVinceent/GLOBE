@@ -84,9 +84,10 @@ void main() {
 
     await submitCart(tester, 'Request Items');
 
-    expect(find.text('Request sent for 1 item type — pick up at the CICSSC Office.'), findsOneWidget);
+    expect(find.text('1 item type. Pick up your items at the CICSSC Office.'), findsOneWidget);
     // Submitting doesn't leave the screen — only the header Back does.
     expect(backCount, 0);
+    await tapDialogAction(tester, 'Done');
     await tester.pumpAndSettle();
     expect(find.text('Select items'), findsOneWidget);
   });
@@ -100,7 +101,7 @@ void main() {
     await submitCart(tester, 'Request to Borrow');
 
     expect(
-      find.text('Borrow request sent for 1 item type — you’ll be notified once it’s ready.'),
+      find.text('1 item type to borrow. You’ll be notified when your items are ready.'),
       findsOneWidget,
     );
   });

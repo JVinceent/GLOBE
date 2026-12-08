@@ -5,7 +5,6 @@ import '../../data/repositories/officer_repository.dart';
 import '../../models/models.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
-import '../../widgets/confirm_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/load_builder.dart';
 import '../../widgets/profile_row.dart';
@@ -38,23 +37,26 @@ class _OfficerEventsScreenState extends State<OfficerEventsScreen> {
       ContentSaved(:final value) => await runConsoleAction(
         context,
         () => repo.saveEvent(value),
-        done: value.isPublished ? '“${value.name}” is live.' : '“${value.name}” saved as hidden.',
+        title: 'Save this event?',
+        actionLabel: 'Save event',
+        description: value.isPublished ? 'Show “${value.name}” to students.' : 'Save “${value.name}” as hidden.',
+        successTitle: 'Event saved',
+        successDescription: value.isPublished ? '“${value.name}” is live.' : '“${value.name}” is hidden.',
       ),
       ContentDeleted() => await _delete(repo, event!),
     };
     if (ok && mounted) setState(() => _version++);
   }
 
-  Future<bool> _delete(OfficerRepository repo, EventDraft event) async {
-    final sure = await showConfirmSheet(
-      context,
-      title: 'Delete “${event.name}”?',
-      message: 'It disappears for students right away. To keep it for later, hide it instead.',
-      confirmLabel: 'Delete event',
-    );
-    if (!sure || !mounted) return false;
-    return runConsoleAction(context, () => repo.deleteEvent(event.id!), done: 'Event deleted.');
-  }
+  Future<bool> _delete(OfficerRepository repo, EventDraft event) => runConsoleAction(
+    context,
+    () => repo.deleteEvent(event.id!),
+    title: 'Delete this event?',
+    actionLabel: 'Delete event',
+    description: '“${event.name}” will be removed from the events list.',
+    successTitle: 'Event deleted',
+    successDescription: '“${event.name}” was removed from the events list.',
+  );
 
   @override
   Widget build(BuildContext context) {

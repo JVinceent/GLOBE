@@ -12,7 +12,7 @@ void main() {
   Widget wrap(ThemeMode2 mode) => testApp(
     InventoryScreen(onBack: () {}, onOpenCategory: (_) {}, onOpenItem: (_, _) {}),
     mode: mode,
-    withToast: false,
+
   );
 
   testWidgets('InventoryScreen matches its settled state in light mode', (tester) async {

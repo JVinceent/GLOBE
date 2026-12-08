@@ -55,6 +55,7 @@ dependencies:
   sentry_flutter: ^10.3.0
   http: ^1.6.0
   google_sign_in: ^7.2.0
+  share_plus: 12.0.2
 
 dev_dependencies:
   flutter_test:
@@ -84,6 +85,8 @@ flutter:
     - assets/services/
     - assets/promo/
     - assets/onboarding/
+    - assets/cicstem/
+    - assets/mascot/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

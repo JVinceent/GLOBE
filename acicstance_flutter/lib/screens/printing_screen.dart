@@ -6,9 +6,9 @@ import '../data/repositories/request_repository.dart';
 import '../models/print_request.dart';
 import '../models/printing.dart';
 import '../state/auth_store.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/back_button.dart';
 import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
@@ -66,46 +66,60 @@ class _PrintingScreenState extends State<PrintingScreen> {
     final file = await widget.pickFile();
     if (file == null || !mounted) return;
     if (file.size > maxPrintFileBytes) {
-      context.read<ToastStore>().show(const RequestException(RequestFailure.fileTooLarge).message, ToastType.error);
+      await showAppMessage(
+        context,
+        title: 'File too large',
+        description: const RequestException(RequestFailure.fileTooLarge).message,
+      );
       return;
     }
     setState(() => _file = file);
   }
 
   Future<void> _submit(PrintOptions options) async {
-    final toastStore = context.read<ToastStore>();
+    if (_busy) return;
     final file = _file;
     if (file == null) {
-      toastStore.show('Select a file to print first.', ToastType.error);
+      await showAppMessage(context, title: 'Select a file', description: 'Choose the file you want to print.');
       return;
     }
     // Guests browse only (BACKEND.md D3).
     if (context.read<AuthStore>().currentUser?.guest ?? false) {
-      toastStore.show('Sign in with your student account to print.', ToastType.error);
+      await showAppMessage(context, title: 'Sign in to print', description: 'Use your student account to submit a print request.');
       return;
     }
     final customPages = _state.customPages.trim();
     if (_state.pagesIdx == 1 && customPages.isEmpty) {
-      toastStore.show('Enter the pages to print, e.g. 1-3, 5.', ToastType.error);
+      await showAppMessage(context, title: 'Enter a page range', description: 'Enter the pages to print, for example 1-3, 5.');
       return;
     }
 
+    final submission = PrintSubmission(
+      file: file,
+      paper: options.paperTypes[_state.paperIdx].name,
+      color: options.colorTypes[_state.colorIdx].name,
+      quality: options.qualities[_state.qualityIdx].name,
+      arrangement: options.arrangements[_state.arrangeIdx].name,
+      pageRange: _state.pagesIdx == 1 ? customPages : null,
+      copies: _state.copies,
+    );
     setState(() => _busy = true);
     try {
-      final receipt = await context.read<RequestRepository>().submitPrint(
-        PrintSubmission(
-          file: file,
-          paper: options.paperTypes[_state.paperIdx].name,
-          color: options.colorTypes[_state.colorIdx].name,
-          quality: options.qualities[_state.qualityIdx].name,
-          arrangement: options.arrangements[_state.arrangeIdx].name,
-          pageRange: _state.pagesIdx == 1 ? customPages : null,
-          copies: _state.copies,
-        ),
-      );
-      toastStore.show(
-        'Sent to print — ticket ${receipt.ticketNumber} · ₱${receipt.total.toStringAsFixed(2)}.',
-        ToastType.success,
+      if (!await confirmAppAction(
+        context,
+        title: 'Send to print?',
+        actionLabel: 'Send to print',
+        description: 'Submit ${file.name} for printing with your selected settings.',
+      ) || !mounted) {
+        return;
+      }
+      final receipt = await context.read<RequestRepository>().submitPrint(submission);
+      if (!mounted) return;
+      await showAppMessage(
+        context,
+        title: 'Print request sent',
+        actionLabel: 'Done',
+        description: 'Ticket ${receipt.ticketNumber} · ₱${receipt.total.toStringAsFixed(2)}',
       );
       if (!mounted) return;
       // Only the file selection resets, like the source's submit handler
@@ -113,10 +127,10 @@ class _PrintingScreenState extends State<PrintingScreen> {
       setState(() => _file = null);
       widget.onBack();
     } on RequestException catch (e) {
-      toastStore.show(e.message, ToastType.error);
       if (e.failure == RequestFailure.unknown) {
         FlutterError.reportError(FlutterErrorDetails(exception: e, library: 'printing'));
       }
+      if (mounted) await showAppMessage(context, title: 'Couldn’t send to print', description: e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

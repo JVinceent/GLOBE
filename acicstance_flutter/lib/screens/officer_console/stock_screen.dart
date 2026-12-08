@@ -52,7 +52,11 @@ class _OfficerStockScreenState extends State<OfficerStockScreen> {
     final ok = await runConsoleAction(
       context,
       () => repo.setStock(item.id, available: a, total: t),
-      done: '${item.name} updated.',
+      title: 'Update stock?',
+      actionLabel: 'Update stock',
+      description: 'Set available stock for ${item.name} to $a${t == null ? '' : ' out of $t'}.',
+      successTitle: 'Stock updated',
+      successDescription: '${item.name} now has $a available.',
     );
     if (ok && mounted) setState(() => _version++);
   }

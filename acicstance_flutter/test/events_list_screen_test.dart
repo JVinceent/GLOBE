@@ -24,7 +24,6 @@ void main() {
           onOpenEvent: onOpenEvent ?? (_) {},
           now: now ?? DateTime.now,
         ),
-        withToast: false,
       );
 
   testWidgets('lists every event by name and badge', (tester) async {

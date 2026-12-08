@@ -13,7 +13,7 @@ void main() {
   Widget wrap(ThemeMode2 mode) => testApp(
     ReviewerHubScreen(fromHome: false, onBack: () {}, onBackToHome: () {}),
     mode: mode,
-    withToast: false,
+
   );
 
   testWidgets('ReviewerHubScreen (empty cart) matches its settled state in light mode', (tester) async {

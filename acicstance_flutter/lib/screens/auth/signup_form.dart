@@ -4,9 +4,9 @@ import '../../content/onboarding.dart';
 import '../../content/privacy_notice.dart';
 import '../privacy_notice_screen.dart';
 import '../../state/auth_store.dart';
-import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_dialog.dart';
 import 'auth_messages.dart';
 import 'form_field.dart';
 import 'password_field.dart';
@@ -15,7 +15,7 @@ import 'select_field.dart';
 /// Ports `#signupForm`, including the collapsible "Have a referral code?"
 /// field, via acicstance-app's `app/screens/auth/SignUpForm.tsx`.
 class SignUpForm extends StatefulWidget {
-  const SignUpForm({super.key, required this.onSuccess, required this.onDuplicate});
+  const SignUpForm({super.key, required this.onSuccess, required this.onDuplicate, this.initialReferralCode});
 
   /// Called with the user's first name on a successful signup.
   final ValueChanged<String> onSuccess;
@@ -23,6 +23,7 @@ class SignUpForm extends StatefulWidget {
   /// Called when the SR Code already has a profile — the parent switches
   /// the active tab back to Log In.
   final VoidCallback onDuplicate;
+  final String? initialReferralCode;
 
   @override
   State<SignUpForm> createState() => _SignUpFormState();
@@ -33,9 +34,9 @@ class _SignUpFormState extends State<SignUpForm> {
   final _srController = TextEditingController();
   final _sectionController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _referralController = TextEditingController();
+  late final _referralController = TextEditingController(text: widget.initialReferralCode);
   String _program = '';
-  bool _referralOpen = false;
+  late bool _referralOpen = widget.initialReferralCode != null;
 
   bool _nameInvalid = false;
   bool _srInvalid = false;
@@ -72,47 +73,51 @@ class _SignUpFormState extends State<SignUpForm> {
     });
     if (_nameInvalid || _srInvalid || _sectionInvalid || _programInvalid || _passwordInvalid) return;
     if (!_consented) {
-      context.read<ToastStore>().show(authFailureMessage(AuthFailure.consentRequired), ToastType.error);
+      await showAuthFailure(context, AuthFailure.consentRequired);
       return;
     }
 
     final trimmedReferral = _referralController.text.trim();
-    final authStore = context.read<AuthStore>();
-    final toastStore = context.read<ToastStore>();
-    setState(() => _busy = true);
-    final result = await authStore.signup(
-      SignupInput(
-        name: trimmedName,
-        sr: trimmedSr,
-        section: trimmedSection,
-        program: _program,
-        password: _passwordController.text,
-        referral: trimmedReferral.isEmpty ? null : trimmedReferral,
-        privacyConsentVersion: privacyNoticeVersion,
-      ),
+    final input = SignupInput(
+      name: trimmedName,
+      sr: trimmedSr,
+      section: trimmedSection,
+      program: _program,
+      password: _passwordController.text,
+      referral: trimmedReferral.isEmpty ? null : trimmedReferral,
+      privacyConsentVersion: privacyNoticeVersion,
     );
-
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (!result.ok) {
-      final failure = result.failure!;
-      // Confirmation pending is an info message, not an error.
-      toastStore.show(
-        authFailureMessage(failure),
-        failure == AuthFailure.emailNotConfirmed ? ToastType.normal : ToastType.error,
-      );
-      // Both cases continue on the Log In tab.
-      if (failure == AuthFailure.duplicateAccount || failure == AuthFailure.emailNotConfirmed) {
-        widget.onDuplicate();
+    setState(() => _busy = true);
+    try {
+      if (!await confirmAppAction(
+        context,
+        title: 'Create your account?',
+        actionLabel: 'Create account',
+        description: 'We’ll use these details for your aCICStance student profile.',
+      ) || !mounted) {
+        return;
       }
-      return;
+      final result = await context.read<AuthStore>().signup(input);
+      if (!mounted) return;
+      if (!result.ok) {
+        final failure = result.failure!;
+        final returnToLogin = failure == AuthFailure.duplicateAccount || failure == AuthFailure.emailNotConfirmed;
+        await showAuthFailure(context, failure, actionLabel: returnToLogin ? 'Go to log in' : 'Dismiss');
+        if (mounted && returnToLogin) {
+          widget.onDuplicate();
+        }
+        return;
+      }
+      await showAppMessage(
+        context,
+        title: 'Account created',
+        actionLabel: 'Continue',
+        description: 'Your student account is ready to use.',
+      );
+      if (mounted) widget.onSuccess(trimmedName.split(' ').first);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-
-    toastStore.show(
-          trimmedReferral.isNotEmpty ? 'Account created — referral applied!' : 'Account created.',
-          ToastType.success,
-        );
-    widget.onSuccess(trimmedName.split(' ').first);
   }
 
   @override
@@ -124,7 +129,7 @@ class _SignUpFormState extends State<SignUpForm> {
       children: [
         AppFormField(
           label: 'Full name',
-          placeholder: 'Juan Dela Cruz',
+          placeholder: 'Juan A. Dela Cruz',
           controller: _nameController,
           invalid: _nameInvalid,
           error: 'Enter your name.',
@@ -149,7 +154,7 @@ class _SignUpFormState extends State<SignUpForm> {
         SizedBox(height: AppSpacing.md),
         AppFormField(
           label: 'Section',
-          placeholder: 'BSCS 3A',
+          placeholder: 'BSCS 1101',
           controller: _sectionController,
           invalid: _sectionInvalid,
           error: 'Enter your section.',
@@ -166,6 +171,7 @@ class _SignUpFormState extends State<SignUpForm> {
           invalid: _programInvalid,
           value: _program,
           options: programOptions,
+          anchored: true,
           onChanged: (v) => setState(() {
             _program = v;
             _programInvalid = false;
@@ -191,12 +197,12 @@ class _SignUpFormState extends State<SignUpForm> {
               AnimatedRotation(
                 turns: _referralOpen ? 0.5 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: Icon(Icons.keyboard_arrow_down, size: 14, color: colors.blueLight),
+                child: Icon(Icons.keyboard_arrow_down, size: 14, color: colors.link),
               ),
               const SizedBox(width: 6),
               Text(
                 'Have a referral code?',
-                style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.blueLight),
+                style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.link),
               ),
             ],
           ),
@@ -282,8 +288,8 @@ class _ConsentRow extends StatelessWidget {
                 onTap: onOpenNotice,
                 child: Text(
                   'Privacy Notice',
-                  style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.blueLight)
-                      .copyWith(decoration: TextDecoration.underline, decorationColor: colors.blueLight),
+                  style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.link)
+                      .copyWith(decoration: TextDecoration.underline, decorationColor: colors.link),
                 ),
               ),
             ],

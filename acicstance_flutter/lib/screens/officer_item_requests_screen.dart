@@ -3,12 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../data/repositories/officer_repository.dart';
 import '../models/models.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
 import '../widgets/back_button.dart';
-import '../widgets/confirm_sheet.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
@@ -59,49 +58,68 @@ class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
   Future<void> _move(OfficerItemRequest r, RequestState to) async {
     if (_busy.contains(r.requestId)) return;
     final repo = context.read<OfficerRepository>();
-    final toast = context.read<ToastStore>();
     setState(() => _busy.add(r.requestId));
     try {
+      final rejected = to == RequestState.rejected;
+      if (!await confirmAppAction(
+        context,
+        title: rejected ? 'Reject ${r.refCode}?' : '${_actionLabel(r, to)}?',
+        description: rejected
+            ? 'The items go back into stock and ${r.studentName} sees the request as rejected.'
+            : 'Update request ${r.refCode} for ${r.studentName}.',
+        actionLabel: switch (to) {
+          RequestState.rejected => 'Reject request',
+          RequestState.ready => 'Mark ready',
+          RequestState.inProgress => 'Mark picked up',
+          RequestState.completed when r.slotStart != null => 'Mark attended',
+          RequestState.completed when r.state == RequestState.inProgress => 'Mark returned',
+          RequestState.completed => 'Complete request',
+          _ => 'Update request',
+        },
+      ) || !mounted) {
+        return;
+      }
       await repo.advance(r.requestId, to);
-      toast.show(_doneMessage(r, to), ToastType.success);
+      if (mounted) {
+        await showAppMessage(context, title: 'Item request updated', description: _doneMessage(r, to), actionLabel: 'Done');
+      }
     } on RequestException catch (e) {
-      toast.show(e.message, ToastType.error);
       if (e.failure == RequestFailure.unknown) {
         FlutterError.reportError(FlutterErrorDetails(exception: e, library: 'officer'));
       }
+      if (mounted) await showAppMessage(context, title: 'Couldn’t update the item request', description: e.message);
     } finally {
       if (mounted) setState(() => _busy.remove(r.requestId));
     }
   }
 
-  Future<void> _reject(OfficerItemRequest r) async {
-    final confirmed = await showConfirmSheet(
-      context,
-      title: 'Reject ${r.refCode}?',
-      message: 'The items go back into stock and ${r.studentName} sees the request as rejected.',
-      confirmLabel: 'Reject request',
-    );
-    if (confirmed && mounted) await _move(r, RequestState.rejected);
-  }
-
   /// A reservation the desk can't honour (slot called off, student asked at
   /// the desk). The place is freed for someone else (`cancel_request`).
   Future<void> _cancel(OfficerItemRequest r) async {
-    final confirmed = await showConfirmSheet(
-      context,
-      title: 'Cancel ${r.refCode}?',
-      message: '${r.studentName}’s reservation is cancelled and the place opens up for someone else.',
-      confirmLabel: 'Cancel reservation',
-    );
-    if (!confirmed || !mounted) return;
+    if (_busy.contains(r.requestId)) return;
     final repo = context.read<OfficerRepository>();
-    final toast = context.read<ToastStore>();
     setState(() => _busy.add(r.requestId));
     try {
+      if (!await confirmAppAction(
+        context,
+        title: 'Cancel ${r.refCode}?',
+        description: 'This cancels ${r.studentName}’s reservation and frees the slot for someone else.',
+        actionLabel: 'Cancel booking',
+        cancelLabel: 'Keep booking',
+      ) || !mounted) {
+        return;
+      }
       await repo.cancelRequest(r.requestId);
-      toast.show('${r.refCode} cancelled.', ToastType.success);
+      if (mounted) {
+        await showAppMessage(
+          context,
+          title: 'Reservation cancelled',
+          description: '${r.refCode} has been cancelled.',
+          actionLabel: 'Done',
+        );
+      }
     } on RequestException catch (e) {
-      toast.show(e.message, ToastType.error);
+      if (mounted) await showAppMessage(context, title: 'Couldn’t cancel the reservation', description: e.message);
     } finally {
       if (mounted) setState(() => _busy.remove(r.requestId));
     }
@@ -188,7 +206,7 @@ class _OfficerItemRequestsScreenState extends State<OfficerItemRequestsScreen> {
                           actionLabel: r.nextStep == null ? null : _actionLabel(r, r.nextStep!),
                           onAdvance: () => _move(r, r.nextStep!),
                           onReject: switch (r) {
-                            _ when r.state == RequestState.submitted => () => _reject(r),
+                            _ when r.state == RequestState.submitted => () => _move(r, RequestState.rejected),
                             _ when r.slotStart != null && r.state == RequestState.approved => () => _cancel(r),
                             _ => null,
                           },

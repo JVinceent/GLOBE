@@ -5,7 +5,6 @@ import '../../data/repositories/officer_repository.dart';
 import '../../models/models.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_card.dart';
-import '../../widgets/confirm_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/load_builder.dart';
 import '../../widgets/profile_row.dart';
@@ -37,23 +36,26 @@ class _OfficerFaqsScreenState extends State<OfficerFaqsScreen> {
       ContentSaved(:final value) => await runConsoleAction(
         context,
         () => repo.saveFaq(value),
-        done: value.isPublished ? 'Question saved.' : 'Question saved as hidden.',
+        title: 'Save this question?',
+        actionLabel: 'Save question',
+        description: value.isPublished ? 'Make this question visible in the FAQs.' : 'Save this question as hidden.',
+        successTitle: 'Question saved',
+        successDescription: value.isPublished ? 'Students can see it in the FAQs.' : 'This question is hidden from students.',
       ),
       ContentDeleted() => await _delete(repo, faq!),
     };
     if (ok && mounted) setState(() => _version++);
   }
 
-  Future<bool> _delete(OfficerRepository repo, FaqDraft faq) async {
-    final sure = await showConfirmSheet(
-      context,
-      title: 'Delete this question?',
-      message: '“${faq.question}” disappears for students right away.',
-      confirmLabel: 'Delete question',
-    );
-    if (!sure || !mounted) return false;
-    return runConsoleAction(context, () => repo.deleteFaq(faq.id!), done: 'Question deleted.');
-  }
+  Future<bool> _delete(OfficerRepository repo, FaqDraft faq) => runConsoleAction(
+    context,
+    () => repo.deleteFaq(faq.id!),
+    title: 'Delete this question?',
+    actionLabel: 'Delete question',
+    description: '“${faq.question}” will be removed from the FAQs.',
+    successTitle: 'Question deleted',
+    successDescription: 'The question was removed from the FAQs.',
+  );
 
   @override
   Widget build(BuildContext context) {

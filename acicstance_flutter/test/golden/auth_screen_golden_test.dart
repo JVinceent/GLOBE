@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/screens/auth_screen.dart';
 import 'package:acicstance_flutter/state/auth_store.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 import 'package:acicstance_flutter/data/fixture/fixture_auth_repository.dart';
 
@@ -18,7 +17,6 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => AuthStore(FixtureAuthRepository())),
-          ChangeNotifierProvider(create: (_) => ToastStore()),
         ],
         child: MaterialApp(
           theme: theme.toThemeData(),

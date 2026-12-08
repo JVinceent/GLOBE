@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
 import '../widgets/status_pill.dart';
@@ -26,7 +26,7 @@ import 'resource_request/submit_items.dart';
 /// service (slots/application) or physical stock, and the action CTA
 /// (`invPerformAction()`), via acicstance-app's `app/screens/ItemDetail.tsx`.
 /// Borrow / Request send a real one-item request (B4); the other actions are
-/// still the prototype's toasts.
+/// still use the prototype’s informational dialogs.
 ///
 /// Looked up by `{categoryId, itemName}` rather than passed the whole
 /// object (route params must be serializable) — [item] here is resolved by
@@ -63,32 +63,43 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   InventoryItem get item => widget.item;
 
   Future<void> _act() async {
+    if (_busy) return;
     final action = item.action;
     if (isItemRequestAction(action)) {
       setState(() => _busy = true);
-      await submitItemRequest(
-        context,
-        [ItemRequestLine(itemId: item.id ?? item.name, name: item.name, qty: 1)],
-        successMessage: inventoryActionMessage(action, item.name),
-      );
-      if (mounted) setState(() => _busy = false);
+      try {
+        await submitItemRequest(
+          context,
+          [ItemRequestLine(itemId: item.id ?? item.name, name: item.name, qty: 1)],
+          successMessage: inventoryActionMessage(action, item.name),
+        );
+      } finally {
+        if (mounted) setState(() => _busy = false);
+      }
       return;
     }
     final categoryId = widget.categoryId;
     final reserve = isReserveAction(action) && categoryId != null;
     if (!reserve && !isWatchAction(action)) {
-      performInventoryAction(context.read<ToastStore>(), item);
+      await showUnavailableFeature(context, action.label);
       return;
     }
-    final toast = context.read<ToastStore>();
     // Guests browse only (BACKEND.md D3).
     if (context.read<AuthStore>().currentUser?.guest ?? false) {
-      toast.show('Sign in with your student account to do this.', ToastType.error);
+      await showAppMessage(context, title: 'Sign in required', description: 'Use your student account to ${reserve ? 'reserve a slot' : 'request availability updates'}.');
       return;
     }
     final repo = context.read<RequestRepository>();
     setState(() => _busy = true);
     try {
+      if (!await confirmAppAction(
+        context,
+        title: reserve ? '${action.label}?' : 'Get availability updates?',
+        description: reserve ? 'Book the next available slot for ${item.name}.' : 'Register for updates about ${item.name}.',
+        actionLabel: reserve ? 'Reserve slot' : 'Notify me',
+      ) || !mounted) {
+        return;
+      }
       String? slotTime;
       if (reserve) {
         // A tutoring subject books its own slots; the summary books the category's.
@@ -100,11 +111,20 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       } else {
         await repo.watchItem(item.id ?? item.name);
       }
-      toast.show(inventoryActionMessage(action, item.name, slotTime: slotTime), ToastType.success);
+      if (mounted) {
+        await showAppMessage(
+          context,
+          title: reserve ? 'Slot reserved' : 'Availability request saved',
+          description: inventoryActionMessage(action, item.name, slotTime: slotTime),
+          actionLabel: 'Done',
+        );
+      }
     } on RequestException catch (e) {
-      toast.show(e.message, ToastType.error);
       if (e.failure == RequestFailure.unknown) {
         FlutterError.reportError(FlutterErrorDetails(exception: e, library: 'inventory'));
+      }
+      if (mounted) {
+        await showAppMessage(context, title: reserve ? 'Couldn’t reserve a slot' : 'Couldn’t save your request', description: e.message);
       }
     } finally {
       if (mounted) setState(() => _busy = false);

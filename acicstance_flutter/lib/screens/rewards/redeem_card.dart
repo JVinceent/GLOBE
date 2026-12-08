@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../../models/models.dart';
-import '../../state/toast_store.dart';
+import '../../widgets/app_dialog.dart';
 import '../../theme/app_theme.dart';
 import 'icons.dart';
 
@@ -65,7 +64,7 @@ class RedeemCard extends StatelessWidget {
           ],
           SizedBox(height: AppSpacing.lg),
           _PressScale(
-            onTap: () => context.read<ToastStore>().show('Redeem Points — this screen isn’t built yet.'),
+            onTap: () => showUnavailableFeature(context, 'Redeem points'),
             child: Container(
               width: double.infinity,
               padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
@@ -113,7 +112,7 @@ class _RewardTile extends StatelessWidget {
     final theme = AppTheme.of(context);
 
     return _PressScale(
-      onTap: () => context.read<ToastStore>().show('Redeem ${reward.name} — this screen isn’t built yet.'),
+      onTap: () => showUnavailableFeature(context, 'Redeem ${reward.name}'),
       child: Container(
         padding: EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(

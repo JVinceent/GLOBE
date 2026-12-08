@@ -20,7 +20,6 @@ void main() {
           onOpenItem: onOpenItem ?? (_, _) {},
           onOpenEvent: onOpenEvent ?? (_) {},
         ),
-        withToast: false,
       );
 
   testWidgets('searching napkin finds Sanitary Napkins and opens item detail', (tester) async {

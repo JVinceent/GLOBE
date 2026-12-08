@@ -7,12 +7,12 @@ import 'helpers/test_app.dart';
 /// Behavioral parity for Rewards against acicstance-app's
 /// `app/screens/Rewards.tsx` and `rewards/RedeemCard.tsx`: the balance,
 /// stats, redeem tiles, earn rules, and ledger all render straight off the
-/// fixtures, and every redeem-related tap shows the documented stub toast
+/// fixtures, and every redeem-related tap shows the documented info dialog
 /// rather than doing anything real (Migration.md Phase 6: redemption stays
 /// a prototype stub, not a live transaction).
 void main() {
-  Future<void> pumpRewards(WidgetTester tester, {bool withToast = false}) =>
-      pumpTestApp(tester, const RewardsScreen(), withToast: withToast);
+  Future<void> pumpRewards(WidgetTester tester) =>
+      pumpTestApp(tester, const RewardsScreen());
 
   testWidgets('Balance, stats, and ledger render straight from the fixtures', (tester) async {
     await pumpRewards(tester);
@@ -49,26 +49,24 @@ void main() {
     expect(find.text('Redeem Points'), findsOneWidget);
   });
 
-  testWidgets('Tapping a reward tile shows the documented per-reward stub toast', (tester) async {
-    await pumpRewards(tester, withToast: true);
+  testWidgets('Tapping a reward tile shows the documented per-reward info dialog', (tester) async {
+    await pumpRewards(tester);
 
     final reward = rewards_fixture.redeemOptions.first;
     await tester.tap(find.text(reward.name));
     await tester.pump();
-    // Advance partway into AppToast's ~320ms enter tween — see
-    // inbox_screen_test.dart's doc comment for why not pumpAndSettle.
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Redeem ${reward.name} — this screen isn’t built yet.'), findsOneWidget);
+    expect(find.text('This feature isn’t available in the app yet.'), findsOneWidget);
   });
 
-  testWidgets('Tapping "View More" shows the documented redeem-card stub toast', (tester) async {
-    await pumpRewards(tester, withToast: true);
+  testWidgets('Tapping "View More" shows the documented redeem-card info dialog', (tester) async {
+    await pumpRewards(tester);
 
     await tester.tap(find.text('View More →'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Redeem Points — this screen isn’t built yet.'), findsOneWidget);
+    expect(find.text('This feature isn’t available in the app yet.'), findsOneWidget);
   });
 }

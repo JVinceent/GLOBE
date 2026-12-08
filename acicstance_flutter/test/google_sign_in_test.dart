@@ -26,6 +26,7 @@ void main() {
     await settle(tester);
 
     await tester.tap(find.text('Continue with Google'));
+    await tapDialogAction(tester, 'Continue');
     await settle(tester);
     expect(find.text('Finish your profile'), findsOneWidget);
 
@@ -39,7 +40,10 @@ void main() {
     await tester.tap(find.text('BS Computer Science').last);
     await settle(tester);
     await tester.tap(find.text('Finish'));
+    await tapDialogAction(tester, 'Save profile');
     await settle(tester);
+    expect(find.text('Welcome, Gina'), findsOneWidget);
+    await tapDialogAction(tester, 'Continue');
 
     expect(auth.currentUser?.needsProfile, isFalse);
     expect(entered, 1);

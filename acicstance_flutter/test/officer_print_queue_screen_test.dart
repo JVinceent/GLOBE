@@ -24,8 +24,9 @@ void main() {
     await tester.ensureVisible(find.text('Start printing'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start printing'));
-    await pumpToast(tester);
+    await tapDialogAction(tester, 'Start printing');
     expect(find.text('Now printing #24-01059.'), findsOneWidget);
+    await tapDialogAction(tester, 'Done');
     await tester.pumpAndSettle();
     expect(find.text('PRINTING (2)'), findsOneWidget);
     expect(find.text('IN QUEUE (1)'), findsNothing);
@@ -33,13 +34,16 @@ void main() {
     await tester.ensureVisible(find.text('Mark ready for pickup').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mark ready for pickup').first);
+    await tapDialogAction(tester, 'Mark ready');
+    await tapDialogAction(tester, 'Done');
     await tester.pumpAndSettle();
     expect(find.text('READY FOR PICKUP (1)'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Picked up — complete'));
     await tester.tap(find.text('Picked up — complete'));
-    await pumpToast(tester);
+    await tapDialogAction(tester, 'Complete ticket');
     expect(find.text('#24-01047 completed — points awarded.'), findsOneWidget);
+    await tapDialogAction(tester, 'Done');
     await tester.pumpAndSettle();
     expect(find.text('#24-01047'), findsNothing);
   });

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/data/fixture_data/inventory.dart' as inventory_fixture;
 import 'package:acicstance_flutter/screens/category_detail_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 
 /// Visual-parity golden for Category Detail against acicstance-app's
@@ -23,19 +21,16 @@ void main() {
   Widget wrap(ThemeMode2 mode, String categoryId) {
     final theme = AppTheme.forMode(mode);
     final cat = inventory_fixture.inventoryCategories.firstWhere((c) => c.id == categoryId);
-    return ChangeNotifierProvider(
-      create: (_) => ToastStore(),
-      child: MaterialApp(
-        theme: theme.toThemeData(),
-        home: AppThemeScope(
-          theme: theme,
-          child: CategoryDetailScreen(
-            category: cat,
-            onBack: () {},
-            onOpenItem: (_) {},
-            onOpenSummary: () {},
-            onOpenFeedback: () {},
-          ),
+    return MaterialApp(
+      theme: theme.toThemeData(),
+      home: AppThemeScope(
+        theme: theme,
+        child: CategoryDetailScreen(
+          category: cat,
+          onBack: () {},
+          onOpenItem: (_) {},
+          onOpenSummary: () {},
+          onOpenFeedback: () {},
         ),
       ),
     );

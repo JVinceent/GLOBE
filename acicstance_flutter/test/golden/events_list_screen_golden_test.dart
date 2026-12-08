@@ -8,7 +8,7 @@ import '../helpers/test_app.dart';
 /// reference for `#eventsListView` (itself sourced from INDEX.HTML).
 void main() {
   Widget wrap(ThemeMode2 mode) =>
-      testApp(EventsListScreen(onBack: () {}, onOpenEvent: (_) {}), mode: mode, withToast: false);
+      testApp(EventsListScreen(onBack: () {}, onOpenEvent: (_) {}), mode: mode);
 
   testWidgets('EventsListScreen matches its settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));

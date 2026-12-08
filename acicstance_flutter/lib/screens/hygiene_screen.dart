@@ -72,9 +72,9 @@ class _HygieneScreenState extends State<HygieneScreen> {
     final sent = await submitItemRequest(
       context,
       _controller.linesFor(_items),
-      successMessage: 'Request sent for $n item type${n == 1 ? '' : 's'} — pick up at the CICSSC Office.',
+      successMessage: '$n item type${n == 1 ? '' : 's'}. Pick up your items at the CICSSC Office.',
     );
-    if (sent) _controller.reset();
+    if (sent && mounted) _controller.reset();
     return sent;
   }
 

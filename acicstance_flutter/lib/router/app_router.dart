@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../content/referral_links.dart';
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../screens/academic_contest_screen.dart';
+import '../screens/tutoring_screen.dart';
+import '../screens/tutoring/role_screen.dart';
+import '../screens/tutoring/tutee_screen.dart';
+import '../screens/tutoring/tutor_screen.dart';
 import '../screens/auth_screen.dart';
 import '../screens/category_detail_screen.dart';
 import '../screens/drrm_screen.dart';
@@ -16,6 +21,7 @@ import '../screens/home_search_screen.dart';
 import '../screens/hygiene_screen.dart';
 import '../screens/inbox_screen.dart';
 import '../screens/inventory_screen.dart';
+import '../screens/linked_accounts_screen.dart';
 import '../screens/item_detail_screen.dart';
 import '../screens/notifications_screen.dart';
 import '../screens/my_requests/in_progress_screen.dart';
@@ -23,15 +29,16 @@ import '../screens/my_requests/request_status_screen.dart';
 import '../screens/my_requests/to_receive_screen.dart';
 import '../screens/my_requests/to_rate_screen.dart';
 import '../screens/onboarding_screen.dart';
+import '../screens/personal_details_screen.dart';
 import '../screens/printing_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/referrals_screen.dart';
 import '../screens/reviewer_hub_screen.dart';
 import '../screens/school_supplies_screen.dart';
 import '../screens/rewards_screen.dart';
 import '../screens/services_directory_screen.dart';
 import '../screens/splash_screen.dart';
 import '../state/auth_store.dart';
-import '../state/toast_store.dart';
 import '../screens/officer_console/events_screen.dart';
 import '../screens/officer_console/faqs_screen.dart';
 import '../screens/officer_console/members_screen.dart';
@@ -86,6 +93,10 @@ class AppRoutes {
   static const schoolSupplies = '/school-supplies'; // Phase 12
   static const hygiene = '/hygiene'; // Phase 13
   static const reviewerHub = '/reviewer-hub'; // Phase 13
+  static const tutoring = '/tutoring';
+  static const tutoringRole = '/tutoring/role';
+  static const tutoringTutee = '/tutoring/tutee';
+  static const tutoringTutor = '/tutoring/tutor';
   static const academicContest = '/academic-contest'; // Phase 14
   static const drrm = '/drrm'; // Phase 14
   static const faqs = '/faqs'; // Phase 15
@@ -94,6 +105,9 @@ class AppRoutes {
   static const feedback = '/feedback'; // Phase 16
   static const notifications = '/notifications';
   static const search = '/search';
+  static const referrals = '/referrals';
+  static const personalDetails = '/profile/details';
+  static const linkedAccounts = '/profile/linked-accounts';
 
   // My Requests drill-downs (pushed from the Activity screen's My Requests grid)
   static const requestStatus = '/inbox/request-status';
@@ -154,7 +168,17 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
         path: AppRoutes.auth,
         // context.go mirrors the source's navigation.replace('Onboarding') —
         // Auth is a one-way hand-off, no back-swipe to Splash.
-        builder: (context, state) => AuthScreen(onDone: () => context.go(AppRoutes.onboarding)),
+        builder: (context, state) => AuthScreen(
+          referralCode: state.uri.queryParameters['referral'],
+          onDone: () => context.go(AppRoutes.onboarding),
+        ),
+      ),
+      GoRoute(
+        path: referralInviteRoute,
+        redirect: (context, state) => Uri(
+          path: AppRoutes.auth,
+          queryParameters: {'referral': state.pathParameters['code']!},
+        ).toString(),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
@@ -171,14 +195,13 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
               GoRoute(
                 path: AppRoutes.home,
                 builder: (context, state) {
-                  final toastStore = context.read<ToastStore>();
                   return HomeScreen(
                     onGoToRewards: () => _goToTab(context, AppRoutes.rewards),
                     onGoToInventory: () => context.push(AppRoutes.inventory),
                     onGoToHistory: () => context.push(AppRoutes.activityHistory),
                     onGoToFaqs: () => context.push(AppRoutes.faqs),
                     onGoToServicesDirectory: () => context.push(AppRoutes.servicesDirectory),
-                    onOpenService: (service) => openService(context, service, toastStore),
+                    onOpenService: (service) => openService(context, service),
                     onOpenEvent: (event) =>
                         context.push(Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'false'}).toString()),
                     onGoToEventsList: () => context.push(AppRoutes.eventsList),
@@ -193,7 +216,9 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
             routes: [
               GoRoute(
                 path: AppRoutes.inbox,
-                builder: (context, state) => const InboxScreen(),
+                builder: (context, state) => InboxScreen(
+                  onTapNotifications: () => context.push(AppRoutes.notifications),
+                ),
               ),
             ],
           ),
@@ -201,7 +226,9 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
             routes: [
               GoRoute(
                 path: AppRoutes.rewards,
-                builder: (context, state) => const RewardsScreen(),
+                builder: (context, state) => RewardsScreen(
+                  onTapNotifications: () => context.push(AppRoutes.notifications),
+                ),
               ),
             ],
           ),
@@ -213,6 +240,9 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
                   onGoToRewards: () => _goToTab(context, AppRoutes.rewards),
                   onGoToInbox: () => _goToTab(context, AppRoutes.inbox),
                   onGoToFeedback: () => context.push(AppRoutes.feedback),
+                  onGoToReferrals: () => context.push(AppRoutes.referrals),
+                  onGoToPersonalDetails: () => context.push(AppRoutes.personalDetails),
+                  onGoToLinkedAccounts: () => context.push(AppRoutes.linkedAccounts),
                   onOpenOfficerConsole: () => context.push(AppRoutes.officerConsole),
                   // context.go (not push) mirrors the source's
                   // navigation.replace('Auth') — logging out is a one-way
@@ -338,6 +368,33 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.tutoring,
+        builder: (context, state) => TutoringScreen(
+          onBack: () => Navigator.of(context).pop(),
+          onContinue: () => context.push(AppRoutes.tutoringRole),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.tutoringRole,
+        builder: (context, state) => TutoringRoleScreen(
+          onBack: () => Navigator.of(context).pop(),
+          onTutee: () => context.push(AppRoutes.tutoringTutee),
+          onTutor: () => context.push(AppRoutes.tutoringTutor),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.tutoringTutee,
+        builder: (context, state) => TuteeScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.tutoringTutor,
+        builder: (context, state) => TutorScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.academicContest,
         builder: (context, state) => AcademicContestScreen(
           fromHome: state.uri.queryParameters['fromHome'] == 'true',
@@ -400,16 +457,35 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.search,
         builder: (context, state) {
-          final toastStore = context.read<ToastStore>();
           return HomeSearchScreen(
             onBack: () => Navigator.of(context).pop(),
-            onOpenService: (service) => openService(context, service, toastStore),
+            onOpenService: (service) => openService(context, service),
             onOpenItem: (category, item) =>
                 context.push('/inventory/${category.id}/${Uri.encodeComponent(item.name)}'),
             onOpenEvent: (event) =>
                 context.push(Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'true'}).toString()),
           );
         },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.referrals,
+        builder: (context, state) => ReferralsScreen(
+          webBase: referralWebBase(),
+          onBack: () => context.canPop() ? context.pop() : context.go(AppRoutes.profile),
+          onSignIn: () => context.go(AppRoutes.auth),
+          onTapNotifications: () => context.push(AppRoutes.notifications),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.personalDetails,
+        builder: (context, state) => PersonalDetailsScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.linkedAccounts,
+        builder: (context, state) => LinkedAccountsScreen(onBack: () => Navigator.of(context).pop()),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,

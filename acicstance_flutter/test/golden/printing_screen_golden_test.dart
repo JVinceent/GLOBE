@@ -11,7 +11,7 @@ import '../helpers/test_app.dart';
 /// expanded settings editor (light) — the source's own "two
 /// mutually-exclusive states" comment on `.print-settings-card`.
 void main() {
-  Widget wrap(ThemeMode2 mode) => testApp(PrintingScreen(onBack: () {}), mode: mode, withToast: false);
+  Widget wrap(ThemeMode2 mode) => testApp(PrintingScreen(onBack: () {}), mode: mode);
 
   testWidgets('PrintingScreen (collapsed settings) matches its settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));

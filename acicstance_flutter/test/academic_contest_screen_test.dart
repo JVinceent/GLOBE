@@ -9,7 +9,7 @@ import 'helpers/test_app.dart';
 /// `app/screens/AcademicContest.tsx`: a static, non-stateful support list
 /// (no quantity, no cart, no "added" concept anywhere on this screen —
 /// Migration.md is explicit this must not become another inventory
-/// workflow), ONE request action that always fires the same success toast
+/// workflow), ONE request action that always fires the same result dialog
 /// regardless of which items exist, and the same `fromHome`-driven back
 /// navigation every other drill-down service screen uses.
 void main() {
@@ -59,7 +59,7 @@ void main() {
     );
   });
 
-  testWidgets('tapping Request Assistance shows the fixed success toast', (tester) async {
+  testWidgets('tapping Request Assistance shows the fixed result dialog', (tester) async {
     await pumpScreen(tester);
 
     await tester.ensureVisible(find.text('Request Assistance →'));
@@ -67,7 +67,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Assistance request sent — the CICS Student Council will follow up.'), findsOneWidget);
+    expect(find.text('Contest assistance requests aren’t available in the app yet.'), findsOneWidget);
   });
 
   testWidgets('fromHome:true routes the back button to onBackToHome, not onBack', (tester) async {

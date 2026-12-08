@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../data/repositories/points_repository.dart';
 import '../models/models.dart';
-import '../theme/app_theme.dart';
 import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
+import '../widgets/tab_header.dart';
 import 'home/reveal.dart';
 import 'rewards/balance_card.dart';
 import 'rewards/earn_card.dart';
@@ -26,7 +26,9 @@ import 'rewards/stats_row.dart';
 /// — reused as-is rather than duplicated, per Migration.md's "don't
 /// duplicate shared components" rule.
 class RewardsScreen extends StatefulWidget {
-  const RewardsScreen({super.key});
+  const RewardsScreen({super.key, this.onTapNotifications});
+
+  final VoidCallback? onTapNotifications;
 
   @override
   State<RewardsScreen> createState() => _RewardsScreenState();
@@ -69,8 +71,14 @@ class _RewardsScreenState extends State<RewardsScreen> {
     return Screen(
       scroll: true,
       bottom: false,
-      padding: EdgeInsets.only(top: AppSpacing.sm, bottom: 110),
-      child: LoadBuilder<_RewardsData>(load: _load, builder: _buildLoaded),
+      padding: const EdgeInsets.only(bottom: 110),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TabHeader(onTapNotifications: widget.onTapNotifications),
+          LoadBuilder<_RewardsData>(load: _load, builder: _buildLoaded),
+        ],
+      ),
     );
   }
 

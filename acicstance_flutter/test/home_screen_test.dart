@@ -31,7 +31,7 @@ void main() {
           onGoToEventsList: onGoToEventsList ?? () {},
           onTapSearch: onTapSearch,
         ),
-        withToast: false,
+
       ),
     );
     // pumpAndSettle — see the golden test's doc comment for why a single

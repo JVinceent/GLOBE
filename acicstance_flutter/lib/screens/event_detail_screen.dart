@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 import '../models/models.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/back_button.dart';
 import '../widgets/icon_button.dart';
 import '../widgets/screen.dart';
@@ -63,11 +62,7 @@ class EventDetailScreen extends StatelessWidget {
 
     await Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
     if (!context.mounted) return;
-    try {
-      context.read<ToastStore>().show('Event details copied to share.', ToastType.success);
-    } on ProviderNotFoundException {
-      // Standalone widget tests may pump EventDetailScreen without ToastStore.
-    }
+    await showAppMessage(context, title: 'Event copied', description: 'Event details copied to share.');
   }
 
   @override

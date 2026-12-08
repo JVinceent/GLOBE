@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/screens/feedback_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
+
+import 'helpers/test_app.dart' show tapDialogAction;
 
 /// Behavioral parity for Feedback & Referral against INDEX.HTML's
 /// `#feedbackView` (~line 1284) — sourced directly from the HTML since
@@ -12,22 +11,15 @@ import 'package:acicstance_flutter/widgets/app_toast.dart';
 /// placeholder. Covers: the live routing hint (updates the instant a
 /// concern type is picked, before submit), the submit-time validation
 /// (concern type + description both required, contact optional), the
-/// generated `FB-####` reference in the success toast, and Back.
+/// generated `FB-####` reference in the result dialog, and Back.
 void main() {
   Future<void> pumpScreen(WidgetTester tester, {VoidCallback? onBack}) async {
     final theme = AppTheme.forMode(ThemeMode2.light);
 
     await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => ToastStore(),
-        child: AppThemeScope(
-          theme: theme,
-          child: MaterialApp(
-            theme: theme.toThemeData(),
-            builder: (context, child) => Stack(children: [?child, const AppToast()]),
-            home: FeedbackScreen(onBack: onBack ?? () {}),
-          ),
-        ),
+      AppThemeScope(
+        theme: theme,
+        child: MaterialApp(theme: theme.toThemeData(), home: FeedbackScreen(onBack: onBack ?? () {})),
       ),
     );
     await tester.pumpAndSettle();
@@ -56,7 +48,7 @@ void main() {
     expect(find.text('Pick a concern type to see which office this goes to.'), findsNothing);
   });
 
-  testWidgets('submitting with no concern type or description shows an error toast', (tester) async {
+  testWidgets('submitting with no concern type or description shows an error dialog', (tester) async {
     await pumpScreen(tester);
 
     await tester.ensureVisible(find.text('Submit & forward to office'));
@@ -64,10 +56,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Add a concern type and description before sending.'), findsOneWidget);
+    expect(find.text('Select a concern type and enter a description before continuing.'), findsOneWidget);
   });
 
-  testWidgets('a valid submit shows a success toast with a reference and routed office, then calls onBack', (
+  testWidgets('a valid submit shows a result dialog with a reference and routed office, then calls onBack', (
     tester,
   ) async {
     var backCalled = false;
@@ -86,7 +78,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.textContaining('forwarded to the Office of Student Affairs.'), findsOneWidget);
+    expect(backCalled, isFalse);
+    await tapDialogAction(tester, 'Create preview');
+    expect(find.textContaining(RegExp(r'Reference FB-\d{4}\. The selected office is the Office of Student Affairs\.')), findsOneWidget);
+    await tapDialogAction(tester, 'Done');
     expect(backCalled, isTrue);
   });
 

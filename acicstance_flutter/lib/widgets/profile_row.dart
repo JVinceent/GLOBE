@@ -16,6 +16,7 @@ class ProfileRow extends StatelessWidget {
     this.destructive = false,
     this.isLast = false,
     this.iconGradient,
+    this.compact = false,
   });
 
   final Widget icon;
@@ -31,6 +32,7 @@ class ProfileRow extends StatelessWidget {
   /// Ports `.profile-row.logout` — red icon + label.
   final bool destructive;
   final bool isLast;
+  final bool compact;
 
   /// Overrides the icon slot's flat surface2 background with a gradient —
   /// ports the Services Directory row's per-service gradient (Phase 8's
@@ -51,7 +53,9 @@ class ProfileRow extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         child: Container(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.xl),
+          padding: compact
+              ? const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.lg)
+              : const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.xl),
           decoration: BoxDecoration(
             border: isLast ? null : Border(bottom: BorderSide(color: colors.border)),
           ),

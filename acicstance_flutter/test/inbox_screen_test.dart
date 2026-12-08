@@ -14,8 +14,8 @@ import 'helpers/test_app.dart';
 /// counts, and the Activity History preview that shows only resolved
 /// (Completed/Cancelled) transactions.
 void main() {
-  Future<void> pumpInbox(WidgetTester tester, {bool withToast = false}) =>
-      pumpTestApp(tester, const InboxScreen(), withToast: withToast);
+  Future<void> pumpInbox(WidgetTester tester) =>
+      pumpTestApp(tester, const InboxScreen());
 
   testWidgets('Active Request card shows service, MY ticket number, and people ahead', (tester) async {
     await pumpInbox(tester);
@@ -49,24 +49,22 @@ void main() {
   });
 
   testWidgets('Cancel asks first, then cancels and the Active Request card disappears', (tester) async {
-    await pumpInbox(tester, withToast: true);
+    await pumpInbox(tester);
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Cancel this request?'), findsOneWidget);
 
     // Backing out keeps the request.
-    await tester.tap(find.text('Keep it'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Keep request'));
+    await pumpDialog(tester);
     expect(find.byType(ActiveRequestCard), findsOneWidget);
 
     await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel request'));
-    await pumpToast(tester);
-    expect(find.text('Request cancelled.'), findsOneWidget);
+    await tapDialogAction(tester, 'Cancel request');
+    expect(find.text('Request cancelled'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 100));
+    await tapDialogAction(tester, 'Done');
     expect(find.byType(ActiveRequestCard), findsNothing);
   });
 

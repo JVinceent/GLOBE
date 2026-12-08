@@ -46,4 +46,4 @@ const List<OnboardingSlide> onboardingSlides = [
 ];
 
 /// Ported from the `#signup-program` <select> options in INDEX.HTML (Phase 2).
-const List<String> programOptions = ['BS Computer Science', 'BS Information Technology', 'BS Information Systems'];
+const List<String> programOptions = ['BS Computer Science', 'BS Information Technology'];
