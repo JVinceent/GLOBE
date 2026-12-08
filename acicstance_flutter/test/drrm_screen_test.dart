@@ -38,7 +38,7 @@ void main() {
     }
   });
 
-  testWidgets('tapping the emergency button shows its documented stub error toast', (tester) async {
+  testWidgets('tapping the emergency button shows its documented stub error dialog', (tester) async {
     await pumpScreen(tester);
 
     await tester.tap(find.text('GET EMERGENCY ASSISTANCE →'));
@@ -46,12 +46,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(
-      find.text('Connecting you to the ACICStance Corner emergency support team — this screen isn’t built yet.'),
+      find.text('This app can’t connect you to the emergency support team yet.'),
       findsOneWidget,
     );
   });
 
-  testWidgets('tapping a Quick Action shows its documented per-label stub toast', (tester) async {
+  testWidgets('tapping a Quick Action shows its documented per-label info dialog', (tester) async {
     await pumpScreen(tester);
 
     final action = drrm_fixture.drrmQuickActionsData.first;
@@ -59,7 +59,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('${action.label} — this screen isn’t built yet.'), findsOneWidget);
+    expect(find.text('This feature isn’t available in the app yet.'), findsOneWidget);
   });
 
   testWidgets('resource chips are not tappable — the fixture never wires an onPressed', (tester) async {
@@ -68,7 +68,7 @@ void main() {
     // No stub-toast text should appear from merely rendering the resource
     // grid — confirms it stayed non-interactive, matching the source's own
     // "never attaches a click handler to .drrm-resource-chip" comment.
-    expect(find.textContaining('this screen isn’t built yet'), findsNothing);
+    expect(find.textContaining('This feature isn’t available in the app yet'), findsNothing);
   });
 
   testWidgets('fromHome:true routes the back button to onBackToHome, not onBack', (tester) async {

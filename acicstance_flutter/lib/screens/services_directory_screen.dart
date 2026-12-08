@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../router/open_service.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/load_builder.dart';
@@ -29,7 +28,6 @@ class ServicesDirectoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
-    final toastStore = context.read<ToastStore>();
 
     return Screen(
       scroll: true,
@@ -69,7 +67,7 @@ class ServicesDirectoryScreen extends StatelessWidget {
                 final service = services[i];
                 return _ServiceGridCard(
                   service: service,
-                  onPressed: () => openService(context, service, toastStore),
+                  onPressed: () => openService(context, service),
                 );
               },
             ),

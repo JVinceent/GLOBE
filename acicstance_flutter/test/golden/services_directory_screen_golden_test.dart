@@ -9,7 +9,7 @@ import '../helpers/test_app.dart';
 /// `app/testing/references/servicesDirectory.png` (itself captured from
 /// INDEX.HTML's `#servicesDirectoryView`).
 void main() {
-  Widget wrap(ThemeMode2 mode) => testApp(ServicesDirectoryScreen(onBack: () {}), mode: mode, withToast: false);
+  Widget wrap(ThemeMode2 mode) => testApp(ServicesDirectoryScreen(onBack: () {}), mode: mode);
 
   testWidgets('ServicesDirectoryScreen matches its settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));

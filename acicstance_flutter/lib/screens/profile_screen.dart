@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 import '../data/fixture_data/rewards.dart' as rewards_fixture;
 import '../state/auth_store.dart';
 import '../state/theme_store.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_card.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/app_toggle.dart';
 import '../widgets/profile_row.dart';
 import '../widgets/screen.dart';
@@ -70,12 +70,21 @@ class ProfileScreen extends StatelessWidget {
     final sub = isStudent ? '${currentUser.sr} · ${currentUser.program}' : 'Log in to save your points and history';
     final initial = isStudent ? currentUser.name.trim().substring(0, 1).toUpperCase() : 'G';
 
-    void stub(String label) => context.read<ToastStore>().show('$label — this screen isn’t built yet.');
+    void stub(String label) => showUnavailableFeature(context, label);
 
-    void handleLogout() {
-      context.read<AuthStore>().logout();
-      context.read<ToastStore>().show('Logged out.');
-      onLoggedOut();
+    Future<void> handleLogout() async {
+      if (!await confirmAppAction(
+        context,
+        title: 'Log out?',
+        actionLabel: 'Log out',
+        description: 'You’ll return to the login screen.',
+      ) || !context.mounted) {
+        return;
+      }
+      await authStore.logout();
+      if (!context.mounted) return;
+      await showAppMessage(context, title: 'Logged out', description: 'You can sign in again at any time.', actionLabel: 'Done');
+      if (context.mounted) onLoggedOut();
     }
 
     return Screen(
@@ -89,9 +98,11 @@ class ProfileScreen extends StatelessWidget {
           Reveal(
             delay: 70,
             child: ReferralBanner(
-              onPressed: () => context
-                  .read<ToastStore>()
-                  .show('Referral link copied — earn 50 pts when a classmate signs up.', ToastType.success),
+              onPressed: () => showAppMessage(
+                context,
+                title: 'Referral link',
+                description: 'Sharing a referral link from this screen isn’t available yet.',
+              ),
             ),
           ),
           Reveal(

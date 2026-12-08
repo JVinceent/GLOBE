@@ -19,7 +19,7 @@ void main() {
           onGoToEventsList: () {},
         ),
         mode: mode,
-        withToast: false,
+
       );
 
   testWidgets('HomeScreen matches the settled state in light mode', (tester) async {

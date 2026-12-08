@@ -14,7 +14,7 @@ void main() {
   Widget wrap(ThemeMode2 mode) => testApp(
     HygieneScreen(fromHome: false, onBack: () {}, onBackToHome: () {}),
     mode: mode,
-    withToast: false,
+
   );
 
   testWidgets('HygieneScreen (empty cart) matches its settled state in light mode', (tester) async {

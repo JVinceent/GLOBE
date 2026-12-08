@@ -36,13 +36,29 @@ class _OfficerSlotsScreenState extends State<OfficerSlotsScreen> {
       builder: (_) => _AddSlotForm(targets: targets),
     );
     if (slot == null || !mounted) return;
-    final ok = await runConsoleAction(context, () => repo.addSlot(slot), done: 'Slot added — students can reserve it now.');
+    final ok = await runConsoleAction(
+      context,
+      () => repo.addSlot(slot),
+      title: 'Add this slot?',
+      actionLabel: 'Add slot',
+      description: 'Open ${slot.capacity} places starting ${formatConsoleTime(slot.startsAt)}.',
+      successTitle: 'Slot added',
+      successDescription: 'Students can now reserve this slot.',
+    );
     if (ok && mounted) setState(() => _version++);
   }
 
   Future<void> _remove(SlotInfo slot) async {
     final repo = context.read<OfficerRepository>();
-    final ok = await runConsoleAction(context, () => repo.removeSlot(slot.id), done: 'Slot removed.');
+    final ok = await runConsoleAction(
+      context,
+      () => repo.removeSlot(slot.id),
+      title: 'Remove this slot?',
+      actionLabel: 'Remove slot',
+      description: 'Remove the slot starting ${formatConsoleTime(slot.startsAt)}.',
+      successTitle: 'Slot removed',
+      successDescription: 'Students can no longer reserve this slot.',
+    );
     if (ok && mounted) setState(() => _version++);
   }
 
@@ -151,9 +167,10 @@ class _AddSlotFormState extends State<_AddSlotForm> {
               initialDate: _day,
               firstDate: DateUtils.dateOnly(now),
               lastDate: now.add(const Duration(days: 120)),
+              confirmText: 'Set date',
             );
             if (day == null || !context.mounted) return;
-            final time = await showTimePicker(context: context, initialTime: _time);
+            final time = await showTimePicker(context: context, initialTime: _time, confirmText: 'Set time');
             setState(() {
               _day = day;
               if (time != null) _time = time;

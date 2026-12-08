@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../state/toast_store.dart';
+import 'app_dialog.dart';
 import '../theme/app_theme.dart';
  
 /// Ports `.bottom-nav` — a frosted "material" tab bar with the
@@ -121,7 +120,7 @@ class _Fab extends StatelessWidget {
     final colors = AppTheme.of(context).colors;
  
     return GestureDetector(
-      onTap: () => context.read<ToastStore>().show('aCICS quick actions — this screen isn’t built yet.'),
+      onTap: () => showUnavailableFeature(context, 'aCICS quick actions'),
       child: Semantics(
         label: 'Open aCICS services',
         button: true,

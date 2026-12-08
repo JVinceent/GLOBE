@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:acicstance_flutter/data/fixture_data/inventory.dart' as inventory_fixture;
 import 'package:acicstance_flutter/screens/item_detail_screen.dart';
-import 'package:acicstance_flutter/state/toast_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 
 /// Visual-parity golden for Item Detail against acicstance-app's
@@ -19,14 +17,11 @@ void main() {
         ? wifiCategory.items!.firstWhere((i) => i.name == 'Pocket WiFi Unit')
         : wifiCategory.items!.firstWhere((i) => i.name == 'Globe 5G Connectivity Voucher');
 
-    return ChangeNotifierProvider(
-      create: (_) => ToastStore(),
-      child: MaterialApp(
-        theme: theme.toThemeData(),
-        home: AppThemeScope(
-          theme: theme,
-          child: ItemDetailScreen(item: item, isService: false, onBack: () {}),
-        ),
+    return MaterialApp(
+      theme: theme.toThemeData(),
+      home: AppThemeScope(
+        theme: theme,
+        child: ItemDetailScreen(item: item, isService: false, onBack: () {}),
       ),
     );
   }

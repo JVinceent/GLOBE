@@ -8,7 +8,7 @@ import 'package:acicstance_flutter/screens/home_screen.dart';
 import 'package:acicstance_flutter/screens/feedback_screen.dart';
 import 'package:acicstance_flutter/screens/item_detail_screen.dart';
 import 'package:acicstance_flutter/screens/splash_screen.dart';
-import 'package:acicstance_flutter/widgets/app_toast.dart';
+import 'package:acicstance_flutter/widgets/app_dialog.dart';
 
 /// Behavioral parity for Category Detail against acicstance-app's
 /// `app/screens/CategoryDetail.tsx`: an `items`-kind category lists every
@@ -17,7 +17,7 @@ import 'package:acicstance_flutter/widgets/app_toast.dart';
 /// title as the synthesized item name (mirrors the source's
 /// `Object.assign({name:summary.title,...}, summary)`), and a `links`-kind
 /// category routes its one "submit" action to Feedback while every other
-/// link shows the documented stub toast.
+/// link shows the documented info dialog.
 void main() {
   Future<void> goToCategory(WidgetTester tester, String categoryId) async {
     await tester.pumpWidget(const AcicstanceApp());
@@ -82,7 +82,7 @@ void main() {
     expect(find.byType(FeedbackScreen), findsOneWidget);
   });
 
-  testWidgets('links-kind category: "Request a Referral" shows the documented stub toast', (tester) async {
+  testWidgets('links-kind category: "Request a Referral" shows the documented info dialog', (tester) async {
     await tester.pumpWidget(const AcicstanceApp());
     await tester.pump();
 
@@ -93,12 +93,10 @@ void main() {
 
     await tester.tap(find.text('Request a Referral'));
     await tester.pump();
-    // Advance partway into AppToast's ~320ms enter tween — see
-    // inbox_screen_test.dart's doc comment for why not pumpAndSettle.
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Request a Referral — this screen isn’t built yet.'), findsOneWidget);
-    expect(find.byType(AppToast), findsOneWidget);
+    expect(find.text('This feature isn’t available in the app yet.'), findsOneWidget);
+    expect(find.byType(AppDialog), findsOneWidget);
   });
 
   testWidgets('donated category (donation) shows the community-donated tag', (tester) async {

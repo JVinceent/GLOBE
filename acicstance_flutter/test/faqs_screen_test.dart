@@ -12,7 +12,7 @@ import 'helpers/test_app.dart';
 /// `fromHome` branch needed here).
 void main() {
   Future<void> pumpScreen(WidgetTester tester, {VoidCallback? onBack}) =>
-      pumpTestApp(tester, FaqsScreen(onBack: onBack ?? () {}), withToast: false);
+      pumpTestApp(tester, FaqsScreen(onBack: onBack ?? () {}));
 
   testWidgets('lists every FAQ question, with all answers collapsed by default', (tester) async {
     await pumpScreen(tester);

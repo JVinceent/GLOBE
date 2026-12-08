@@ -19,7 +19,7 @@ void main() {
       pumpTestApp(
         tester,
         EventsListScreen(onBack: onBack ?? () {}, onOpenEvent: onOpenEvent ?? (_) {}),
-        withToast: false,
+
       );
 
   testWidgets('lists every event by name and badge', (tester) async {

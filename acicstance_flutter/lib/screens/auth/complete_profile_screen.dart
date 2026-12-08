@@ -5,11 +5,11 @@ import '../../content/onboarding.dart';
 import '../../content/privacy_notice.dart';
 import '../../models/user.dart';
 import '../../state/auth_store.dart';
-import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ambient.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/app_dialog.dart';
 import '../../widgets/screen.dart';
 import '../privacy_notice_screen.dart';
 import 'form_field.dart';
@@ -52,20 +52,35 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     });
     if (_sectionInvalid || _programInvalid) return;
 
-    final auth = context.read<AuthStore>();
-    final toasts = context.read<ToastStore>();
     setState(() => _busy = true);
     try {
-      await auth.completeProfile(section: section, program: _program, consentVersion: privacyNoticeVersion);
+      if (!await confirmAppAction(
+        context,
+        title: 'Save your profile?',
+        actionLabel: 'Save profile',
+        description: 'Save your section and program to finish setting up your student account.',
+      ) || !mounted) {
+        return;
+      }
+      await context.read<AuthStore>().completeProfile(section: section, program: _program, consentVersion: privacyNoticeVersion);
       if (mounted) Navigator.of(context).pop(true);
     } on Object {
       if (!mounted) return;
-      setState(() => _busy = false);
-      toasts.show('Couldn’t save your profile — please try again.', ToastType.error);
+      await showAppMessage(context, title: 'Couldn’t save your profile', description: 'Please try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _switchAccount() async {
+    if (!await confirmAppAction(
+      context,
+      title: 'Switch accounts?',
+      actionLabel: 'Log out',
+      description: 'You’ll sign out and return to the login screen.',
+    ) || !mounted) {
+      return;
+    }
     await context.read<AuthStore>().logout();
     if (mounted) Navigator.of(context).pop(false);
   }

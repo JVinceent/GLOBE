@@ -30,7 +30,7 @@ void main() {
           onOpenEvent: (_) {},
           onGoToEventsList: onGoToEventsList ?? () {},
         ),
-        withToast: false,
+
       ),
     );
     // pumpAndSettle — see the golden test's doc comment for why a single

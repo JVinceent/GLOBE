@@ -8,13 +8,11 @@ import 'router/app_router.dart';
 import 'state/auth_store.dart';
 import 'state/notifications_store.dart';
 import 'state/theme_store.dart';
-import 'state/toast_store.dart';
 import 'theme/app_theme.dart';
-import 'widgets/app_toast.dart';
 import 'widgets/update_gate.dart';
 
-/// Bootstrap, mirroring acicstance-app's `App.tsx`: install the theme/auth/
-/// toast stores at the root (RN equivalent: Zustand stores, module-level
+/// Bootstrap, mirroring acicstance-app's `App.tsx`: install the theme/auth
+/// stores at the root (RN equivalent: Zustand stores, module-level
 /// singletons implicitly available everywhere) and hand the router a
 /// rebuilding [AppTheme] whenever theme mode changes.
 Future<void> main() async {
@@ -50,7 +48,6 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
   final _themeStore = ThemeStore();
   late final AuthStore _authStore = widget.restoredAuthStore ?? AuthStore(_repositories.auth);
 
-  final _toastStore = ToastStore();
   final _notificationsStore = NotificationsStore();
   late final GoRouter _router;
 
@@ -80,7 +77,6 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
         ..._repositories.providers,
         ChangeNotifierProvider.value(value: _themeStore),
         ChangeNotifierProvider.value(value: _authStore),
-        ChangeNotifierProvider.value(value: _toastStore),
         ChangeNotifierProvider.value(value: _notificationsStore),
       ],
       child: Consumer<ThemeStore>(
@@ -93,17 +89,7 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
               debugShowCheckedModeBanner: false,
               theme: appTheme.toThemeData(),
               routerConfig: _router,
-              // Mounts AppToast once, above every route — the Flutter
-              // equivalent of RN mounting <Toast /> as a NavigationContainer
-              // sibling (app_toast.dart doc comment / App.tsx).
-              builder: (context, child) => UpdateGate(
-                child: Stack(
-                  children: [
-                    ?child,
-                    const AppToast(),
-                  ],
-                ),
-              ),
+              builder: (context, child) => UpdateGate(child: child ?? const SizedBox.shrink()),
             ),
           );
         },

@@ -30,7 +30,7 @@ Future<void> _pumpGate(WidgetTester tester, ConfigRepository config, {String ins
   await tester.pumpWidget(testApp(
     UpdateGate(currentVersion: () async => installed, child: const Scaffold(body: Text('the app'))),
     repositories: _reposWith(config),
-    withToast: false,
+
   ));
   await tester.pumpAndSettle();
 }

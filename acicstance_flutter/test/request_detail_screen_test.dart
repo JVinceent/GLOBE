@@ -25,13 +25,10 @@ void main() {
 
     await tester.ensureVisible(find.text('Cancel request'));
     await tester.tap(find.text('Cancel request'));
-    await tester.pumpAndSettle();
-    // The confirm sheet's own button has the same label; it's the last one.
-    await tester.tap(find.text('Cancel request').last);
-    await pumpToast(tester);
-    expect(find.text('Request cancelled.'), findsOneWidget);
+    await tapDialogAction(tester, 'Cancel request');
+    expect(find.text('Request cancelled'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 100));
+    await tapDialogAction(tester, 'Done');
     expect(find.text('CANCELLED'), findsOneWidget);
     expect(find.text('Cancel request'), findsNothing);
   });

@@ -11,8 +11,8 @@ import 'helpers/test_app.dart';
 /// `app/screens/Printing.tsx` (and INDEX.HTML's `updatePrintTotal()`, ~line
 /// 2259): the price/points formula is ported verbatim — unit price floors
 /// at ₱0.50 no matter how many negative modifiers stack — and submit is
-/// front-end only: no file selected blocks submission with an error toast,
-/// a selected file produces a success toast and pops back, and none of it
+/// front-end only: no file selected blocks submission with an error dialog,
+/// a selected file produces a result dialog and pops back, and none of it
 /// touches a backend (Migration.md Phase 11's "not backend printing" rule).
 void main() {
   Future<void> pumpPrinting(WidgetTester tester, {VoidCallback? onBack, PrintFile? file}) =>
@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Submit print request'));
     await tester.tap(find.text('Submit print request'));
-    await pumpToast(tester);
+    await pumpDialog(tester);
   }
 
   testWidgets('defaults to Short Bond, High Quality, Color, 1 copy => ₱2.00, 20 pts', (tester) async {
@@ -95,7 +95,7 @@ void main() {
     expect(find.textContaining('or 75 aCICSt pts'), findsOneWidget);
   });
 
-  testWidgets('submitting without a file shows the error toast and does not navigate back', (tester) async {
+  testWidgets('submitting without a file shows the error dialog and does not navigate back', (tester) async {
     var backCount = 0;
     await pumpPrinting(tester, onBack: () => backCount++);
 
@@ -104,7 +104,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Select a file to print first.'), findsOneWidget);
+    expect(find.text('Choose the file you want to print.'), findsOneWidget);
     expect(backCount, 0);
   });
 
@@ -165,9 +165,12 @@ void main() {
     await pumpPrinting(tester, onBack: () => backCount++, file: pdf());
 
     await pickAndSubmit(tester);
+    await tapDialogAction(tester, 'Send to print');
 
     // Fixture receipt: next ticket number, default settings ₱2.50.
-    expect(find.text('Sent to print — ticket #24-01060 · ₱2.50.'), findsOneWidget);
+    expect(find.text('Ticket #24-01060 · ₱2.50'), findsOneWidget);
+    expect(backCount, 0);
+    await tapDialogAction(tester, 'Done');
     expect(backCount, 1);
   });
 
@@ -181,7 +184,7 @@ void main() {
   testWidgets('files over 20MB are refused before upload', (tester) async {
     await pumpPrinting(tester, file: pdf(maxPrintFileBytes + 1));
     await tester.tap(find.text('Tap to select a file'));
-    await pumpToast(tester);
+    await pumpDialog(tester);
     expect(find.text('That file is over 20MB. Try a smaller file.'), findsOneWidget);
     expect(find.text('Tap to select a file'), findsOneWidget);
   });
@@ -197,7 +200,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await pickAndSubmit(tester);
-    expect(find.text('Enter the pages to print, e.g. 1-3, 5.'), findsOneWidget);
+    expect(find.text('Enter the pages to print, for example 1-3, 5.'), findsOneWidget);
     expect(backCount, 0);
   });
 }

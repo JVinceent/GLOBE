@@ -12,7 +12,7 @@ import 'helpers/test_app.dart';
 /// the category is a service or physical stock), and the action shows
 /// `invPerformAction()`'s message, verbatim. Borrow / Request send a real
 /// request first (B4 — the fixture repository accepts it); the other
-/// actions are still prototype toasts.
+/// actions are still info dialogs.
 void main() {
   Future<void> pumpItem(
     WidgetTester tester, {
@@ -90,13 +90,10 @@ void main() {
     await pumpItem(tester, categoryId: 'wifi', itemName: 'Pocket WiFi Unit');
 
     await tester.tap(find.text('Borrow'));
-    await tester.pump();
-    // Advance partway into AppToast's ~320ms enter tween — see
-    // inbox_screen_test.dart's doc comment for why not pumpAndSettle.
-    await tester.pump(const Duration(milliseconds: 200));
+    await tapDialogAction(tester, 'Send request');
 
     expect(
-      find.text('Borrow request sent for Pocket WiFi Unit — pick it up at the CICSSC Office.'),
+      find.text('Pick up Pocket WiFi Unit at the CICSSC Office.'),
       findsOneWidget,
     );
   });
@@ -108,7 +105,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Printing slot reserved — see you at 2:30 PM.'), findsOneWidget);
+    expect(find.text('This feature isn’t available in the app yet.'), findsOneWidget);
   });
 
   testWidgets('tapping Access (Reviewer Hub item) shows the documented stub-access message', (tester) async {
@@ -119,7 +116,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(
-      find.text("Opening Programming Fundamentals Reviewer — this screen isn't built yet."),
+      find.text("This feature isn’t available in the app yet."),
       findsOneWidget,
     );
   });

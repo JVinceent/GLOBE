@@ -11,7 +11,7 @@ import '../helpers/test_app.dart';
 /// (light + dark), and Granting with one item added (light) — showing the
 /// Selected Items card's non-empty state.
 void main() {
-  Widget wrap(ThemeMode2 mode) => testApp(SchoolSuppliesScreen(onBack: () {}), mode: mode, withToast: false);
+  Widget wrap(ThemeMode2 mode) => testApp(SchoolSuppliesScreen(onBack: () {}), mode: mode);
 
   testWidgets('SchoolSuppliesScreen (empty cart) matches its settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));

@@ -4,9 +4,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/repositories/officer_repository.dart';
 import '../models/models.dart';
-import '../state/toast_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/app_card.dart';
 import '../widgets/back_button.dart';
 import '../widgets/empty_state.dart';
@@ -61,16 +61,30 @@ class _OfficerPrintQueueScreenState extends State<OfficerPrintQueueScreen> {
     final next = job.state.nextPrintStep;
     if (next == null || _busy.contains(job.requestId)) return;
     final repo = context.read<OfficerRepository>();
-    final toast = context.read<ToastStore>();
     setState(() => _busy.add(job.requestId));
     try {
+      if (!await confirmAppAction(
+        context,
+        title: '${_actionLabel(next)}?',
+        description: 'Update print ticket ${job.ticketNumber} for ${job.studentName}.',
+        actionLabel: switch (next) {
+          RequestState.inProgress => 'Start printing',
+          RequestState.ready => 'Mark ready',
+          RequestState.completed => 'Complete ticket',
+          _ => 'Update ticket',
+        },
+      ) || !mounted) {
+        return;
+      }
       await repo.advance(job.requestId, next);
-      toast.show(_doneMessage(job, next), ToastType.success);
+      if (mounted) {
+        await showAppMessage(context, title: 'Print ticket updated', description: _doneMessage(job, next), actionLabel: 'Done');
+      }
     } on RequestException catch (e) {
-      toast.show(e.message, ToastType.error);
       if (e.failure == RequestFailure.unknown) {
         FlutterError.reportError(FlutterErrorDetails(exception: e, library: 'officer'));
       }
+      if (mounted) await showAppMessage(context, title: 'Couldn’t update the print ticket', description: e.message);
     } finally {
       if (mounted) setState(() => _busy.remove(job.requestId));
     }
@@ -78,12 +92,14 @@ class _OfficerPrintQueueScreenState extends State<OfficerPrintQueueScreen> {
 
   Future<void> _openFile(OfficerPrintJob job) async {
     final repo = context.read<OfficerRepository>();
-    final toast = context.read<ToastStore>();
     try {
       final url = await repo.fileUrl(job);
-      if (!await widget.openUrl(url)) toast.show('Couldn’t open the file on this device.', ToastType.error);
+      if (!mounted) return;
+      if (!await widget.openUrl(url) && mounted) {
+        await showAppMessage(context, title: 'Couldn’t open the file', description: 'This device couldn’t open the print attachment.');
+      }
     } on RequestException catch (e) {
-      toast.show(e.message, ToastType.error);
+      if (mounted) await showAppMessage(context, title: 'Couldn’t open the file', description: e.message);
     }
   }
 

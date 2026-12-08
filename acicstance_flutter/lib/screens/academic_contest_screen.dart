@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'academic_contest/icons.dart';
 import 'academic_contest/support_row.dart';
 import '../content/content.dart';
-import '../state/toast_store.dart';
+import '../widgets/app_dialog.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/back_button.dart';
@@ -46,10 +45,11 @@ class AcademicContestScreen extends StatelessWidget {
   }
 
   void _handleRequest(BuildContext context) {
-    context.read<ToastStore>().show(
-          'Assistance request sent — the CICS Student Council will follow up.',
-          ToastType.success,
-        );
+    showAppMessage(
+      context,
+      title: 'Contest assistance',
+      description: 'Contest assistance requests aren’t available in the app yet.',
+    );
   }
 
   @override

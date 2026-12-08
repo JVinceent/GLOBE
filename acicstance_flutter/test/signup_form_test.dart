@@ -37,7 +37,7 @@ void main() {
   Future<void> tapCreate(WidgetTester tester) async {
     await tester.ensureVisible(find.text('Create account'));
     await tester.tap(find.text('Create account'));
-    await pumpToast(tester);
+    await pumpDialog(tester);
   }
 
   testWidgets('without consent: shows the consent message and does not sign up', (tester) async {
@@ -70,7 +70,10 @@ void main() {
     await tester.pump();
     await tapCreate(tester);
 
-    expect(find.text('Account created.'), findsOneWidget);
+    expect(form.successes, isEmpty);
+    await tapDialogAction(tester, 'Create account');
+    expect(find.text('Account created'), findsOneWidget);
+    await tapDialogAction(tester, 'Continue');
     expect(form.successes, ['Maria']);
   });
 }

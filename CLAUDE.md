@@ -47,7 +47,7 @@ Environment: Windows. Shell examples above are POSIX; PowerShell 5.1 has no `&&`
 ## App architecture (`acicstance_flutter/lib/`)
 
 ```
-main.dart          MultiProvider root: ThemeStore, AuthStore, ToastStore, NotificationsStore
+main.dart          MultiProvider root: ThemeStore, AuthStore, NotificationsStore
 router/            go_router. AppRoutes constants; ShellRoute = 4 bottom tabs
                    (home, inbox, rewards, profile); drill-down routes sit OUTSIDE the
                    shell so the tab bar hides. open_service.dart maps Service → route
@@ -69,22 +69,21 @@ Conventions:
 - **State:** `provider` + `ChangeNotifier`. Don't add Riverpod/Bloc/GetX or a DI framework.
 - **Theme:** read colors via `AppTheme.of(context).colors`. Use `AppSpacing`/tokens, no
   magic numbers. Light mode is the default.
-- **Toasts:** all user feedback goes through `context.read<ToastStore>().show(msg, type)`.
+- **Dialogs:** use `showAppMessage` for results and `confirmAppAction` before writes or session changes.
 - **Icons:** per-feature `icons.dart` files hold inline SVG strings (`flutter_svg`).
 - **Animation:** use `Reveal` for staggered entry; respect reduced motion.
 - **Comments:** existing doc comments cite INDEX.HTML line numbers/behaviour. Keep that
   style when porting behaviour; explain *why*, not what.
 - **Tests:** one `test/<screen>_test.dart` per screen + goldens under `test/golden/`.
   `test/flutter_test_config.dart` swallows the offline google_fonts fetch error — expected.
-  For toasts, use `pump()` + `pump(Duration(milliseconds: 200))`, NOT `pumpAndSettle()`
-  (it runs past the toast's lifetime).
+  Use `pumpDialog` and `tapDialogOkay` when the underlying screen has a continuous animation.
 
 ## Rules
 
-1. **Explicit stubs stay stubs** until a BACKEND.md phase un-stubs them. A stub = a toast
-   reading "… — this screen isn’t built yet." (Redeem, View/Cancel request, Rate service,
-   DRRM quick actions, Personal details, Linked accounts, Language, the FAB, inventory
-   `access`/`receive`). Un-stubbing one is a scoped decision, not a drive-by fix.
+1. **Explicit stubs stay stubs** until a BACKEND.md phase implements them. Use an
+   informational dialog for unavailable actions such as Redeem, Rate service,
+   DRRM quick actions, Personal details, Linked accounts, Language, the FAB, and inventory
+   `access`/`receive`.
 2. **Data access goes through repositories** (`lib/data/repositories/`, provided via
    `lib/data/backend.dart`). New code must not import `data/fixture_data/` directly; the few
    screens that still do are listed in BACKEND.md B0 "Deferred". Read async data with

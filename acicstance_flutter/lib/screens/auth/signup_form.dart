@@ -4,9 +4,9 @@ import '../../content/onboarding.dart';
 import '../../content/privacy_notice.dart';
 import '../privacy_notice_screen.dart';
 import '../../state/auth_store.dart';
-import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_dialog.dart';
 import 'auth_messages.dart';
 import 'form_field.dart';
 import 'password_field.dart';
@@ -72,47 +72,51 @@ class _SignUpFormState extends State<SignUpForm> {
     });
     if (_nameInvalid || _srInvalid || _sectionInvalid || _programInvalid || _passwordInvalid) return;
     if (!_consented) {
-      context.read<ToastStore>().show(authFailureMessage(AuthFailure.consentRequired), ToastType.error);
+      await showAuthFailure(context, AuthFailure.consentRequired);
       return;
     }
 
     final trimmedReferral = _referralController.text.trim();
-    final authStore = context.read<AuthStore>();
-    final toastStore = context.read<ToastStore>();
-    setState(() => _busy = true);
-    final result = await authStore.signup(
-      SignupInput(
-        name: trimmedName,
-        sr: trimmedSr,
-        section: trimmedSection,
-        program: _program,
-        password: _passwordController.text,
-        referral: trimmedReferral.isEmpty ? null : trimmedReferral,
-        privacyConsentVersion: privacyNoticeVersion,
-      ),
+    final input = SignupInput(
+      name: trimmedName,
+      sr: trimmedSr,
+      section: trimmedSection,
+      program: _program,
+      password: _passwordController.text,
+      referral: trimmedReferral.isEmpty ? null : trimmedReferral,
+      privacyConsentVersion: privacyNoticeVersion,
     );
-
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (!result.ok) {
-      final failure = result.failure!;
-      // Confirmation pending is an info message, not an error.
-      toastStore.show(
-        authFailureMessage(failure),
-        failure == AuthFailure.emailNotConfirmed ? ToastType.normal : ToastType.error,
-      );
-      // Both cases continue on the Log In tab.
-      if (failure == AuthFailure.duplicateAccount || failure == AuthFailure.emailNotConfirmed) {
-        widget.onDuplicate();
+    setState(() => _busy = true);
+    try {
+      if (!await confirmAppAction(
+        context,
+        title: 'Create your account?',
+        actionLabel: 'Create account',
+        description: 'We’ll use these details for your aCICStance student profile.',
+      ) || !mounted) {
+        return;
       }
-      return;
+      final result = await context.read<AuthStore>().signup(input);
+      if (!mounted) return;
+      if (!result.ok) {
+        final failure = result.failure!;
+        final returnToLogin = failure == AuthFailure.duplicateAccount || failure == AuthFailure.emailNotConfirmed;
+        await showAuthFailure(context, failure, actionLabel: returnToLogin ? 'Go to log in' : 'Dismiss');
+        if (mounted && returnToLogin) {
+          widget.onDuplicate();
+        }
+        return;
+      }
+      await showAppMessage(
+        context,
+        title: 'Account created',
+        actionLabel: 'Continue',
+        description: trimmedReferral.isNotEmpty ? 'Your referral code was applied.' : 'Your student account is ready to use.',
+      );
+      if (mounted) widget.onSuccess(trimmedName.split(' ').first);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-
-    toastStore.show(
-          trimmedReferral.isNotEmpty ? 'Account created — referral applied!' : 'Account created.',
-          ToastType.success,
-        );
-    widget.onSuccess(trimmedName.split(' ').first);
   }
 
   @override
