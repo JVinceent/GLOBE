@@ -7,18 +7,21 @@ import 'fixture/fixture_catalog_repository.dart';
 import 'fixture/fixture_config_repository.dart';
 import 'fixture/fixture_officer_repository.dart';
 import 'fixture/fixture_points_repository.dart';
+import 'fixture/fixture_referrals_repository.dart';
 import 'fixture/fixture_request_repository.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/catalog_repository.dart';
 import 'repositories/config_repository.dart';
 import 'repositories/officer_repository.dart';
 import 'repositories/points_repository.dart';
+import 'repositories/referrals_repository.dart';
 import 'repositories/request_repository.dart';
 import 'supabase/supabase_auth_repository.dart';
 import 'supabase/supabase_catalog_repository.dart';
 import 'supabase/supabase_config_repository.dart';
 import 'supabase/supabase_officer_repository.dart';
 import 'supabase/supabase_points_repository.dart';
+import 'supabase/supabase_referrals_repository.dart';
 import 'supabase/supabase_request_repository.dart';
 
 /// Which data source the app runs against, chosen at build time:
@@ -48,6 +51,7 @@ class Repositories {
     required this.config,
     required this.catalog,
     required this.points,
+    required this.referrals,
     required this.requests,
     required this.officer,
   });
@@ -56,6 +60,7 @@ class Repositories {
   final ConfigRepository config;
   final CatalogRepository catalog;
   final PointsRepository points;
+  final ReferralsRepository referrals;
   final RequestRepository requests;
   final OfficerRepository officer;
 
@@ -65,6 +70,7 @@ class Repositories {
     config: const FixtureConfigRepository(),
     catalog: const FixtureCatalogRepository(),
     points: const FixturePointsRepository(),
+    referrals: const FixtureReferralsRepository(),
     requests: FixtureRequestRepository(),
     officer: FixtureOfficerRepository(),
   );
@@ -99,6 +105,7 @@ class Repositories {
           config: SupabaseConfigRepository(client),
           catalog: SupabaseCatalogRepository(client),
           points: SupabasePointsRepository(client),
+          referrals: SupabaseReferralsRepository(client),
           requests: SupabaseRequestRepository(client),
           officer: SupabaseOfficerRepository(client),
         );
@@ -112,6 +119,7 @@ class Repositories {
     Provider<ConfigRepository>.value(value: config),
     Provider<CatalogRepository>.value(value: catalog),
     Provider<PointsRepository>.value(value: points),
+    Provider<ReferralsRepository>.value(value: referrals),
     Provider<RequestRepository>.value(value: requests),
     Provider<OfficerRepository>.value(value: officer),
   ];

@@ -21,6 +21,9 @@ class ProfileScreen extends StatelessWidget {
     required this.onGoToRewards,
     required this.onGoToInbox,
     required this.onGoToFeedback,
+    required this.onGoToReferrals,
+    required this.onGoToPersonalDetails,
+    required this.onGoToLinkedAccounts,
     required this.onLoggedOut,
     this.onOpenOfficerConsole,
   });
@@ -28,6 +31,9 @@ class ProfileScreen extends StatelessWidget {
   final VoidCallback onGoToRewards;
   final VoidCallback onGoToInbox;
   final VoidCallback onGoToFeedback;
+  final VoidCallback onGoToReferrals;
+  final VoidCallback onGoToPersonalDetails;
+  final VoidCallback onGoToLinkedAccounts;
 
   /// Called after [AuthStore.logout] — the caller replaces the stack back to
   /// Auth, mirroring the source's `navigation.replace('Auth')`.
@@ -49,7 +55,20 @@ class ProfileScreen extends StatelessWidget {
     const cardMargin = EdgeInsets.symmetric(horizontal: AppSpacing.xl);
     const sectionPadding = EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.xl, AppSpacing.xxl, AppSpacing.sm);
 
-    void stub(String label) => showUnavailableFeature(context, label);
+    /// Account pages need an account: guests are offered the login screen.
+    Future<void> openAccountPage(VoidCallback open) async {
+      if (student != null) return open();
+      if (!await confirmAppAction(
+        context,
+        title: 'Log in to continue',
+        actionLabel: 'Log in',
+        description: 'Account details are only available to signed-in students.',
+      ) || !context.mounted) {
+        return;
+      }
+      await authStore.logout();
+      if (context.mounted) onLoggedOut();
+    }
 
     Future<void> handleLogout() async {
       if (!await confirmAppAction(
@@ -89,11 +108,7 @@ class ProfileScreen extends StatelessWidget {
               child: ShortcutGrid(
                 onRewardsPressed: onGoToRewards,
                 onHistoryPressed: onGoToInbox,
-                onReferralsPressed: () => showAppMessage(
-                  context,
-                  title: 'Referral link',
-                  description: 'Sharing a referral link from this screen isn’t available yet.',
-                ),
+                onReferralsPressed: onGoToReferrals,
               ),
             ),
           ),
@@ -111,14 +126,14 @@ class ProfileScreen extends StatelessWidget {
                     icon: PersonIcon(color: colors.blueLight),
                     title: 'Personal details',
                     subtitle: 'Name, section, program',
-                    onPressed: () => stub('Personal details'),
+                    onPressed: () => openAccountPage(onGoToPersonalDetails),
                     compact: true,
                   ),
                   ProfileRow(
                     icon: LinkedAccountsIcon(color: colors.blueLight),
                     title: 'Linked accounts',
-                    subtitle: 'Sync your accounts easily',
-                    onPressed: () => stub('Linked accounts'),
+                    subtitle: 'How you sign in',
+                    onPressed: () => openAccountPage(onGoToLinkedAccounts),
                     compact: true,
                     isLast: true,
                   ),
@@ -188,16 +203,11 @@ class ProfileScreen extends StatelessWidget {
                   ProfileRow(
                     icon: BellIcon(color: colors.blueLight),
                     title: 'Push notifications',
-                    subtitle: 'Order & queue updates',
+                    subtitle: 'Not available yet',
                     compact: true,
-                    trailing: const AppToggle(value: true, disabled: true, semanticLabel: 'Push notifications'),
-                  ),
-                  ProfileRow(
-                    icon: GlobeIcon(color: colors.blueLight),
-                    title: 'Language',
-                    subtitle: 'English (US)',
-                    onPressed: () => stub('Language'),
-                    compact: true,
+                    // Needs FCM (BACKEND.md B7), so it must not look switched on.
+                    onPressed: () => showUnavailableFeature(context, 'Push notifications'),
+                    trailing: const AppToggle(value: false, disabled: true, semanticLabel: 'Push notifications'),
                   ),
                   ProfileRow(
                     icon: LogoutIcon(color: colors.error),
