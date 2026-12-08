@@ -188,6 +188,7 @@ class _EventFilterChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
+        alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
         decoration: BoxDecoration(
           color: selected ? colors.blueLight : colors.surface2,
