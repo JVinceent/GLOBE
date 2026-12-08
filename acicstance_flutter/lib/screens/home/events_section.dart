@@ -40,7 +40,7 @@ class EventsSection extends StatelessWidget {
  
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.lg).copyWith(bottom: AppSpacing.xl),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       decoration: BoxDecoration(color: colors.blueDeep, borderRadius: BorderRadius.circular(AppRadii.md)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
