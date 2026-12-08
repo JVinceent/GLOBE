@@ -36,6 +36,9 @@ void openService(BuildContext context, Service service) {
     case ServiceRoute.reviewerHub:
       context.push('${AppRoutes.reviewerHub}?fromHome=true');
       return;
+    case ServiceRoute.tutoring:
+      context.push(AppRoutes.tutoring);
+      return;
     case ServiceRoute.academicContest:
       context.push('${AppRoutes.academicContest}?fromHome=true');
       return;

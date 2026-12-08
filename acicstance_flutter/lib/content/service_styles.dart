@@ -63,6 +63,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     imageAsset: 'assets/services/reviewer-hub.jpg',
   ),
   'tutoring': ServiceStyle(
+    route: ServiceRoute.tutoring,
     iconGrad: (0xFF10B981, 0xFF3B82F6),
     gradLight: (0xFFDCFCE7, 0xFFDBEAFE),
     gradDark: (0xFF102A22, 0xFF142640),

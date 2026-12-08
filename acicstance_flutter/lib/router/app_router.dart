@@ -4,6 +4,10 @@ import 'package:provider/provider.dart';
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../screens/academic_contest_screen.dart';
+import '../screens/tutoring_screen.dart';
+import '../screens/tutoring/role_screen.dart';
+import '../screens/tutoring/tutee_screen.dart';
+import '../screens/tutoring/tutor_screen.dart';
 import '../screens/auth_screen.dart';
 import '../screens/category_detail_screen.dart';
 import '../screens/drrm_screen.dart';
@@ -84,6 +88,10 @@ class AppRoutes {
   static const schoolSupplies = '/school-supplies'; // Phase 12
   static const hygiene = '/hygiene'; // Phase 13
   static const reviewerHub = '/reviewer-hub'; // Phase 13
+  static const tutoring = '/tutoring';
+  static const tutoringRole = '/tutoring/role';
+  static const tutoringTutee = '/tutoring/tutee';
+  static const tutoringTutor = '/tutoring/tutor';
   static const academicContest = '/academic-contest'; // Phase 14
   static const drrm = '/drrm'; // Phase 14
   static const faqs = '/faqs'; // Phase 15
@@ -329,6 +337,33 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
           onBack: () => Navigator.of(context).pop(),
           onBackToHome: () => context.go(AppRoutes.home),
         ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.tutoring,
+        builder: (context, state) => TutoringScreen(
+          onBack: () => Navigator.of(context).pop(),
+          onContinue: () => context.push(AppRoutes.tutoringRole),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.tutoringRole,
+        builder: (context, state) => TutoringRoleScreen(
+          onBack: () => Navigator.of(context).pop(),
+          onTutee: () => context.push(AppRoutes.tutoringTutee),
+          onTutor: () => context.push(AppRoutes.tutoringTutor),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.tutoringTutee,
+        builder: (context, state) => TuteeScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.tutoringTutor,
+        builder: (context, state) => TutorScreen(onBack: () => Navigator.of(context).pop()),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
