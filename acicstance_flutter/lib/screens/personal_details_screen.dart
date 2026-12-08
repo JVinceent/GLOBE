@@ -131,6 +131,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
             invalid: _programInvalid,
             value: _program,
             options: programOptions,
+            anchored: true,
             onChanged: (value) => setState(() {
               _program = value;
               _programInvalid = false;
