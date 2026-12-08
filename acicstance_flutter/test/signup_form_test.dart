@@ -23,9 +23,9 @@ void main() {
   }
 
   Future<void> fillValidForm(WidgetTester tester) async {
-    await tester.enterText(find.widgetWithText(TextField, 'Juan Dela Cruz'), 'Maria Santos');
+    await tester.enterText(find.widgetWithText(TextField, 'Juan A. Dela Cruz'), 'Maria Santos');
     await tester.enterText(find.widgetWithText(TextField, '21-00000'), '21-00001');
-    await tester.enterText(find.widgetWithText(TextField, 'BSCS 3A'), 'CS-3101');
+    await tester.enterText(find.widgetWithText(TextField, 'BSCS 1101'), 'CS-3101');
     await tester.enterText(find.widgetWithText(TextField, 'At least 8 characters'), 'password123');
     await tester.ensureVisible(find.text('Select program'));
     await tester.tap(find.text('Select program'));

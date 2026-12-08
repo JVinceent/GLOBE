@@ -97,6 +97,39 @@ class ThemeColors {
   /// elevation shadow (see shadows.dart).
   final Color shadowElev;
   final Color shadowElevHover;
+
+  /// Tappable text. Light mode needs a darker blue than [blueLight] to stay
+  /// readable over the ambient gradient.
+  Color get link => mode == ThemeMode2.light ? const Color(0xFF096BC9) : blueLight;
+
+  /// Cooler, higher-contrast slate text for the sign-in screen, where the
+  /// default light greys wash out. Dark mode is returned unchanged.
+  ThemeColors get withSlateText => mode == ThemeMode2.dark
+      ? this
+      : ThemeColors(
+          mode: mode,
+          blueDeep: blueDeep,
+          blueMid: blueMid,
+          blueLight: blueLight,
+          cyan: cyan,
+          success: success,
+          error: error,
+          warning: warning,
+          emergency: emergency,
+          bg: bg,
+          surface: surface,
+          surface2: surface2,
+          surface3: surface3,
+          border: border,
+          borderFocus: borderFocus,
+          textPrimary: const Color(0xFF0F2747),
+          textSecondary: const Color(0xFF475569),
+          textTertiary: const Color(0xFF64748B), // placeholders
+          materialBg: materialBg,
+          materialBorder: materialBorder,
+          shadowElev: shadowElev,
+          shadowElevHover: shadowElevHover,
+        );
 }
 
 const darkColors = ThemeColors(

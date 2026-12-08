@@ -42,10 +42,11 @@ import 'package:acicstance_flutter/screens/school_supplies_screen.dart';
 import 'package:acicstance_flutter/screens/services_directory_screen.dart';
 import 'package:acicstance_flutter/screens/splash_screen.dart';
 import 'package:acicstance_flutter/state/auth_store.dart';
+import 'package:acicstance_flutter/widgets/app_button.dart';
 import 'package:acicstance_flutter/widgets/app_dialog.dart';
 import 'package:acicstance_flutter/widgets/bottom_tab_bar.dart';
 
-import 'helpers/test_app.dart' show pumpDialog, tapDialogAction;
+import 'helpers/test_app.dart' show pumpDialog;
 
 void main() {
   testWidgets('App opens Auth as soon as the session is restored', (WidgetTester tester) async {
@@ -87,32 +88,29 @@ void main() {
     expect(find.byType(OnboardingScreen), findsOneWidget);
   });
 
-  testWidgets('Guest confirmation keeps Auth on Cancel and opens onboarding on Continue', (tester) async {
+  testWidgets('Cancelling the Log In confirmation keeps Auth and signs nobody in', (tester) async {
     final auth = AuthStore(FixtureAuthRepository());
     await tester.pumpWidget(AcicstanceApp(restoredAuthStore: auth));
-    final guest = find.text('Continue as Guest');
-    final cancel = find.widgetWithText(OutlinedButton, 'Cancel');
-    final continueButton = find.widgetWithText(FilledButton, 'Continue');
-    await tester.ensureVisible(guest);
-    await tester.tap(guest);
+    expect(find.text('Continue as Guest'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).first, '21-00000');
+    await tester.enterText(find.byType(TextField).last, 'password123');
+    final logIn = find.widgetWithText(AppButton, 'Log In');
+    await tester.ensureVisible(logIn);
+    await tester.tap(logIn);
     await pumpDialog(tester);
 
-    expect(find.text('Continue as guest?'), findsOneWidget);
-    expect(find.text('You can still sign in later to save your points and activity.'), findsOneWidget);
-    expect(tester.getSize(cancel).width, tester.getSize(continueButton).width);
+    final cancel = find.widgetWithText(OutlinedButton, 'Cancel');
+    final confirm = find.widgetWithText(FilledButton, 'Log in');
+    expect(find.text('Log in?'), findsOneWidget);
+    expect(tester.getSize(cancel).width, tester.getSize(confirm).width);
     expect(tester.widget<Dialog>(find.byType(Dialog)).backgroundColor, Colors.white);
     expect(find.descendant(of: find.byType(AppDialog), matching: find.byType(Icon)), findsNothing);
 
     await tester.tap(cancel);
     await pumpDialog(tester);
     expect(auth.currentUser, isNull);
-    expect(find.byType(OnboardingScreen), findsNothing);
-
-    await tester.tap(guest);
-    await tapDialogAction(tester, 'Continue');
-    await tester.pump(const Duration(milliseconds: 450));
-    expect(auth.currentUser?.guest, isTrue);
-    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.byType(AuthScreen), findsOneWidget);
   });
 
   testWidgets('Home route resolves to HomeScreen', (WidgetTester tester) async {
