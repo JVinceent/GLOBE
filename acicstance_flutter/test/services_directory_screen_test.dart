@@ -118,11 +118,20 @@ void main() {
 
     await tester.tap(find.text('Borrowing'));
     await tester.pumpAndSettle();
-
     expect(find.text('School Supplies'), findsOneWidget);
     expect(find.text('Reviewer Hub'), findsOneWidget);
     expect(find.text('Free Printing'), findsNothing);
+
+    await tester.tap(find.text('Grants'));
+    await tester.pumpAndSettle();
+    expect(find.text('Academic Contest Support'), findsOneWidget);
     expect(find.text('Hygiene Kits'), findsNothing);
+
+    await tester.tap(find.text('Popular'));
+    await tester.pumpAndSettle();
+    expect(find.text('Free Printing'), findsOneWidget);
+    expect(find.text('School Supplies'), findsOneWidget);
+    expect(find.text('Hygiene Kits'), findsOneWidget);
   });
 
   testWidgets('nav bar search button reveals search field and filters services', (tester) async {

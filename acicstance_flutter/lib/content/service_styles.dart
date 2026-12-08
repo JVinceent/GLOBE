@@ -11,11 +11,12 @@ import '../models/service.dart';
 
 /// Client-side categories for filtering the All Services directory. A service
 /// can belong to more than one category (e.g. School Supplies offers both
-/// borrowing and granting).
+/// borrowing and free take-home essentials).
 enum ServiceCategory {
-  favorites('Favorites'),
+  popular('Popular'),
   borrowing('Borrowing'),
-  granting('Granting'),
+  essentials('Essentials'),
+  grants('Grants'),
   support('Support');
 
   const ServiceCategory(this.label);
@@ -55,7 +56,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFFCE7F3, 0xFFEDE9FE),
     gradDark: (0xFF1E1730, 0xFF241A38),
     imageAsset: 'assets/services/printing.jpg',
-    categories: {ServiceCategory.favorites, ServiceCategory.support},
+    categories: {ServiceCategory.popular, ServiceCategory.essentials},
   ),
   'schoolSupplies': ServiceStyle(
     route: ServiceRoute.schoolSupplies,
@@ -63,7 +64,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFDBEAFE, 0xFFE0E7FF),
     gradDark: (0xFF131C34, 0xFF171B3E),
     imageAsset: 'assets/services/school-supplies.jpg',
-    categories: {ServiceCategory.favorites, ServiceCategory.borrowing, ServiceCategory.granting},
+    categories: {ServiceCategory.popular, ServiceCategory.borrowing, ServiceCategory.essentials},
   ),
   'hygiene': ServiceStyle(
     route: ServiceRoute.hygiene,
@@ -71,7 +72,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFCCFBF1, 0xFFDFF7F2),
     gradDark: (0xFF0E2420, 0xFF122A26),
     imageAsset: 'assets/services/hygiene.jpg',
-    categories: {ServiceCategory.favorites, ServiceCategory.granting},
+    categories: {ServiceCategory.popular, ServiceCategory.essentials},
   ),
   'reviewerHub': ServiceStyle(
     route: ServiceRoute.reviewerHub,
@@ -79,7 +80,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFEDE9FE, 0xFFF3E8FF),
     gradDark: (0xFF201531, 0xFF251937),
     imageAsset: 'assets/services/reviewer-hub.jpg',
-    categories: {ServiceCategory.borrowing, ServiceCategory.granting},
+    categories: {ServiceCategory.borrowing, ServiceCategory.support},
   ),
   'tutoring': ServiceStyle(
     iconGrad: (0xFF10B981, 0xFF3B82F6),
@@ -94,7 +95,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFFFEDD5, 0xFFFCE7D6),
     gradDark: (0xFF2A1B10, 0xFF2E1D16),
     imageAsset: 'assets/services/academic-contest.jpg',
-    categories: {ServiceCategory.granting, ServiceCategory.support},
+    categories: {ServiceCategory.grants},
   ),
   'drrm': ServiceStyle(
     route: ServiceRoute.drrm,
