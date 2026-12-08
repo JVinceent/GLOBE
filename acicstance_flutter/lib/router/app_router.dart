@@ -187,7 +187,9 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
             routes: [
               GoRoute(
                 path: AppRoutes.inbox,
-                builder: (context, state) => const InboxScreen(),
+                builder: (context, state) => InboxScreen(
+                  onTapNotifications: () => context.push(AppRoutes.notifications),
+                ),
               ),
             ],
           ),
@@ -195,7 +197,9 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
             routes: [
               GoRoute(
                 path: AppRoutes.rewards,
-                builder: (context, state) => const RewardsScreen(),
+                builder: (context, state) => RewardsScreen(
+                  onTapNotifications: () => context.push(AppRoutes.notifications),
+                ),
               ),
             ],
           ),

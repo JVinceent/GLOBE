@@ -6,6 +6,7 @@ import 'package:acicstance_flutter/state/auth_store.dart';
 import 'package:acicstance_flutter/state/notifications_store.dart';
 import 'package:acicstance_flutter/theme/app_theme.dart';
 import 'package:acicstance_flutter/widgets/app_dialog.dart';
+import 'package:acicstance_flutter/widgets/tab_header.dart';
 
 /// Shared harness for screen tests: provides the fixture repositories and
 /// the app-wide stores from `main.dart`, and wraps MaterialApp in [AppThemeScope].
@@ -47,6 +48,12 @@ Future<void> pumpTestApp(
 }) async {
   await tester.pumpWidget(testApp(home, mode: mode));
   await tester.pumpAndSettle();
+}
+
+/// Decodes the tab header logo before capturing a golden.
+Future<void> precacheTabHeaderLogo(WidgetTester tester) async {
+  final logo = find.descendant(of: find.byType(TabHeader), matching: find.byType(Image));
+  await tester.runAsync(() => precacheImage(tester.widget<Image>(logo).image, tester.element(logo)));
 }
 
 /// Advances the dialog transition even when the screen behind it is animating.

@@ -28,9 +28,11 @@ import 'package:acicstance_flutter/screens/faqs_screen.dart';
 import 'package:acicstance_flutter/screens/feedback_screen.dart';
 import 'package:acicstance_flutter/screens/home_screen.dart';
 import 'package:acicstance_flutter/screens/hygiene_screen.dart';
+import 'package:acicstance_flutter/screens/home/icons.dart' show NotificationBadge;
 import 'package:acicstance_flutter/screens/inbox_screen.dart';
 import 'package:acicstance_flutter/screens/inventory_screen.dart';
 import 'package:acicstance_flutter/screens/item_detail_screen.dart';
+import 'package:acicstance_flutter/screens/notifications_screen.dart';
 import 'package:acicstance_flutter/screens/onboarding_screen.dart';
 import 'package:acicstance_flutter/screens/printing_screen.dart';
 import 'package:acicstance_flutter/screens/profile_screen.dart';
@@ -41,6 +43,7 @@ import 'package:acicstance_flutter/screens/services_directory_screen.dart';
 import 'package:acicstance_flutter/screens/splash_screen.dart';
 import 'package:acicstance_flutter/state/auth_store.dart';
 import 'package:acicstance_flutter/widgets/app_dialog.dart';
+import 'package:acicstance_flutter/widgets/bottom_tab_bar.dart';
 
 import 'helpers/test_app.dart' show pumpDialog, tapDialogAction;
 
@@ -150,7 +153,7 @@ void main() {
     expect(find.byType(RewardsScreen), findsOneWidget);
   });
 
-  testWidgets('Profile tab resolves to ProfileScreen', (WidgetTester tester) async {
+  testWidgets('Profile tab opens without the shared brand and notifications strip', (WidgetTester tester) async {
     await tester.pumpWidget(const AcicstanceApp());
     await tester.pump();
 
@@ -160,6 +163,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('aCICStance Corner'), findsNothing);
+    expect(find.byTooltip('Notifications'), findsNothing);
+  });
+
+  testWidgets('Home, Activity, and Rewards share the unread badge and open notifications', (tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationBadge), findsOneWidget);
+    final bell = find.byTooltip('Notifications');
+
+    for (final (label, screen) in [
+      ('Activity', InboxScreen),
+      ('Rewards', RewardsScreen),
+      ('Home', HomeScreen),
+    ]) {
+      await tester.tap(find.descendant(of: find.byType(BottomTabBar), matching: find.text(label)));
+      await tester.pumpAndSettle();
+      expect(find.text('aCICStance Corner'), findsOneWidget);
+      expect(find.byType(NotificationBadge), label == 'Activity' ? findsOneWidget : findsNothing);
+
+      await tester.tap(bell);
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsOneWidget);
+      expect(find.byType(NotificationBadge), findsNothing);
+    }
   });
 
   testWidgets('Services Directory route resolves to ServicesDirectoryScreen', (WidgetTester tester) async {
