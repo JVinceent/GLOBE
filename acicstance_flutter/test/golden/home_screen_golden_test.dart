@@ -17,6 +17,7 @@ void main() {
           onOpenService: (_) {},
           onOpenEvent: (_) {},
           onGoToEventsList: () {},
+          onTapSearch: () {},
         ),
         mode: mode,
 

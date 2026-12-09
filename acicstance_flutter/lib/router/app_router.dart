@@ -17,6 +17,7 @@ import '../screens/events_list_screen.dart';
 import '../screens/faqs_screen.dart';
 import '../screens/feedback_screen.dart';
 import '../screens/home_screen.dart';
+import '../screens/home_search_screen.dart';
 import '../screens/hygiene_screen.dart';
 import '../screens/inbox_screen.dart';
 import '../screens/inventory_screen.dart';
@@ -103,6 +104,7 @@ class AppRoutes {
   static const eventDetail = '/events/:eventId'; // Phase 15
   static const feedback = '/feedback'; // Phase 16
   static const notifications = '/notifications';
+  static const search = '/search';
   static const referrals = '/referrals';
   static const personalDetails = '/profile/details';
   static const linkedAccounts = '/profile/linked-accounts';
@@ -196,12 +198,14 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
                   return HomeScreen(
                     onGoToRewards: () => _goToTab(context, AppRoutes.rewards),
                     onGoToInventory: () => context.push(AppRoutes.inventory),
+                    onGoToHistory: () => context.push(AppRoutes.activityHistory),
                     onGoToFaqs: () => context.push(AppRoutes.faqs),
                     onGoToServicesDirectory: () => context.push(AppRoutes.servicesDirectory),
                     onOpenService: (service) => openService(context, service),
                     onOpenEvent: (event) =>
                         context.push(Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'false'}).toString()),
                     onGoToEventsList: () => context.push(AppRoutes.eventsList),
+                    onTapSearch: () => context.push(AppRoutes.search),
                     onTapNotifications: () => context.push(AppRoutes.notifications),
                   );
                 },
@@ -448,6 +452,20 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.notifications,
         builder: (context, state) => NotificationsScreen(onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.search,
+        builder: (context, state) {
+          return HomeSearchScreen(
+            onBack: () => Navigator.of(context).pop(),
+            onOpenService: (service) => openService(context, service),
+            onOpenItem: (category, item) =>
+                context.push('/inventory/${category.id}/${Uri.encodeComponent(item.name)}'),
+            onOpenEvent: (event) =>
+                context.push(Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'true'}).toString()),
+          );
+        },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,

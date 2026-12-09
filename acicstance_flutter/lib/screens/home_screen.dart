@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixture_data/rewards.dart' as rewards_fixture; // points: B6
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
 import '../widgets/load_builder.dart';
@@ -8,7 +7,7 @@ import '../widgets/screen.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tab_header.dart';
 import 'home/events_section.dart';
-import 'home/points_card.dart';
+import 'home/greeting_card.dart';
 import 'home/quick_access.dart';
 import 'home/reveal.dart';
 import 'home/rewards_footer.dart';
@@ -36,6 +35,8 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenService,
     required this.onOpenEvent,
     required this.onGoToEventsList,
+    this.onGoToHistory,
+    this.onTapSearch,
     this.onTapNotifications,
   });
  
@@ -53,6 +54,13 @@ class HomeScreen extends StatefulWidget {
   /// row, not the All Events list (Phase 15's `fromList` back-target param).
   final ValueChanged<EventItem> onOpenEvent;
   final VoidCallback onGoToEventsList;
+
+  /// Quick Access "History" shortcut — opens Activity History. Falls back to
+  /// [onGoToRewards] only if omitted by legacy callers.
+  final VoidCallback? onGoToHistory;
+
+  /// Global search button in the top strip, left of the notification bell.
+  final VoidCallback? onTapSearch;
 
   final VoidCallback? onTapNotifications;
  
@@ -75,10 +83,6 @@ class _HomeScreenState extends State<HomeScreen> {
  
   @override
   Widget build(BuildContext context) {
-    final affordableRewards = rewards_fixture.redeemOptions
-        .where((opt) => rewards_fixture.userPoints >= opt.costPts)
-        .length;
- 
     return Screen(
       scroll: true,
       bottom: false,
@@ -87,15 +91,11 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TabHeader(onTapNotifications: widget.onTapNotifications),
+          TabHeader(onTapNotifications: widget.onTapNotifications, onTapSearch: widget.onTapSearch),
           Reveal(
             fromY: 14,
             delay: 140,
-            child: PointsCard(
-              points: rewards_fixture.userPoints,
-              rewardsAvailable: affordableRewards,
-              onPressed: widget.onGoToRewards,
-            ),
+            child: const GreetingCard(),
           ),
           Reveal(
             fromY: 6,
@@ -107,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
             delay: 260,
             child: QuickAccess(
               onInventory: widget.onGoToInventory,
-              onRewardHistory: widget.onGoToRewards,
+              onHistory: widget.onGoToHistory ?? widget.onGoToRewards,
               onFaqs: widget.onGoToFaqs,
             ),
           ),

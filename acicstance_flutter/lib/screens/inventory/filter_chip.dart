@@ -18,6 +18,7 @@ class InvFilterChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
         decoration: BoxDecoration(
           color: selected ? colors.blueLight : colors.surface2,

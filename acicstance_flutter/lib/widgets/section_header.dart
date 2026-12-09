@@ -41,8 +41,11 @@ class SectionHeader extends StatelessWidget {
             .copyWith(letterSpacing: AppLetterSpacing.wider)
         : AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: titleColor);
 
+    final horizontal = onTint ? AppSpacing.lg + 4 : AppSpacing.xxl;
+    final top = onTint ? AppSpacing.xl : AppSpacing.xxl;
+
     return Padding(
-      padding: padding ?? const EdgeInsets.only(left: AppSpacing.xxl, right: AppSpacing.xxl, top: AppSpacing.xxl, bottom: 12),
+      padding: padding ?? EdgeInsets.only(left: horizontal, right: horizontal, top: top, bottom: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

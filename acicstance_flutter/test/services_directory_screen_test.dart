@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:acicstance_flutter/screens/tutoring_screen.dart';
@@ -95,5 +96,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TutoringScreen), findsOneWidget);
+  });
+
+  testWidgets('category filter chips narrow the displayed services', (tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push(AppRoutes.servicesDirectory);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Borrowing'));
+    await tester.pumpAndSettle();
+    expect(find.text('School Supplies'), findsOneWidget);
+    expect(find.text('Reviewer Hub'), findsOneWidget);
+    expect(find.text('Free Printing'), findsNothing);
+
+    await tester.tap(find.text('Grants'));
+    await tester.pumpAndSettle();
+    expect(find.text('Academic Contest Support'), findsOneWidget);
+    expect(find.text('Hygiene Kits'), findsNothing);
+
+    await tester.tap(find.text('Popular'));
+    await tester.pumpAndSettle();
+    expect(find.text('Free Printing'), findsOneWidget);
+    expect(find.text('School Supplies'), findsOneWidget);
+    expect(find.text('Hygiene Kits'), findsOneWidget);
+  });
+
+  testWidgets('nav bar search button reveals search field and filters services', (tester) async {
+    await tester.pumpWidget(const AcicstanceApp());
+    await tester.pump();
+    GoRouter.of(tester.element(find.byType(SplashScreen))).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).push(AppRoutes.servicesDirectory);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Search services'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'hygiene');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hygiene Kits'), findsOneWidget);
+    expect(find.text('Free Printing'), findsNothing);
   });
 }

@@ -6,9 +6,12 @@ import '../state/notifications_store.dart';
 import '../theme/app_theme.dart';
 
 class TabHeader extends StatelessWidget {
-  const TabHeader({super.key, this.onTapNotifications});
+  const TabHeader({super.key, this.onTapNotifications, this.onTapSearch});
 
   final VoidCallback? onTapNotifications;
+
+  /// Shows a search button left of the bell. Only Home passes it.
+  final VoidCallback? onTapSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +30,24 @@ class TabHeader extends StatelessWidget {
                 style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary),
               ),
             ),
+            if (onTapSearch != null) ...[
+              Semantics(
+                button: true,
+                label: 'Search',
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onTapSearch,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(Icons.search_rounded, color: colors.blueLight, size: 22),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
             NotificationBell(onPressed: onTapNotifications),
           ],
         ),

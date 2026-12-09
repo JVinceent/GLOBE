@@ -12,6 +12,7 @@ class EventItem {
     required this.time,
     required this.location,
     this.imageAsset,
+    this.source,
   });
 
   final String id;
@@ -24,4 +25,8 @@ class EventItem {
 
   /// Local asset path (see assets/events).
   final String? imageAsset;
+
+  /// Attribution / issuing body (e.g. BatStateU Official Advisory). Optional so
+  /// backend rows without a source column omit the row cleanly.
+  final String? source;
 }
