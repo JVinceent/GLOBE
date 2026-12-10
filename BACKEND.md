@@ -367,9 +367,9 @@ consent recorded by `complete_profile`, migration 0009; SR Code comes from the e
 personal Gmail refused by the trigger. Pre-approved roles via `role_grants` (0008).
 Privacy Notice final (2026-11-09).
 **Open:** custom SMTP so
-confirmation emails reach SR Code sign-ups; Sentry project + DSN; release keystore (then add
-its SHA-1 as a second Android client); push 0008/0009 to hosted; move the site repo to a
-Corner-owned GitHub account.
+confirmation emails reach SR Code sign-ups; Sentry project + DSN; add the release keystore's
+SHA-1 as a second Android client; move the site repo to a Corner-owned GitHub account.
+Release signing is wired up (`docs/RELEASE_PLAN.md`); migrations 0001–0011 are on hosted.
 
 - **Setup (carried from B0):** Supabase CLI + `supabase init` at repo root (`supabase/`
   committed); link the `acicstance-dev` project; add `supabase_flutter`; `env/example.json`
