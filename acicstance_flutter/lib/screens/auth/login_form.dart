@@ -110,7 +110,11 @@ class _LoginFormState extends State<LoginForm> {
             onTap: () => showAppMessage(
               context,
               title: 'Reset your password',
-              description: 'Ask a CICS officer at the booth to reset it for you.',
+              // There is no email reset yet; Google with the same school
+              // address reaches the same account (BACKEND.md §3.6).
+              description: context.read<AuthStore>().supportsGoogle
+                  ? 'Use Continue with Google with your school account. It signs in to the same account.'
+                  : 'Ask a CICS officer at the booth to reset it for you.',
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),

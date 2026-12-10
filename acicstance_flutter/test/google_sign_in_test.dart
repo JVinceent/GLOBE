@@ -17,6 +17,20 @@ void main() {
     expect(find.text('Continue with Google'), findsNothing);
   });
 
+  testWidgets('forgotten password points to Google when it is available', (tester) async {
+    final auth = AuthStore(FixtureAuthRepository(googleUser: const User(name: 'Gina Google', sr: '24-01111')));
+    await tester.pumpWidget(testApp(AuthScreen(onDone: () {}), authStore: auth));
+    await settle(tester);
+
+    await tester.tap(find.text('Forgot password?'));
+    await settle(tester);
+
+    expect(
+      find.text('Use Continue with Google with your school account. It signs in to the same account.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('first Google sign-in finishes the profile, then enters the app', (tester) async {
     var entered = 0;
     final auth = AuthStore(
