@@ -27,17 +27,27 @@ Future<void> main() async {
       restoredAuthStore = AuthStore(repositories.auth);
       await restoredAuthStore.restore();
     }
-    runApp(AcicstanceApp(repositories: repositories, restoredAuthStore: restoredAuthStore));
+    runApp(AcicstanceApp(
+      repositories: repositories,
+      restoredAuthStore: restoredAuthStore,
+      // Offline builds run on sample data that resets every launch; the
+      // ribbon stops testers from expecting real requests to reach officers.
+      showDemoLabel: BackendKind.fromEnvironment() == BackendKind.fixture,
+    ));
   });
 }
 
 class AcicstanceApp extends StatefulWidget {
-  const AcicstanceApp({super.key, this.repositories, this.restoredAuthStore});
+  const AcicstanceApp({super.key, this.repositories, this.restoredAuthStore, this.showDemoLabel = false});
 
   /// Data source for every screen. `main()` passes the build-time choice;
   /// when omitted (tests), local fixtures are used.
   final Repositories? repositories;
   final AuthStore? restoredAuthStore;
+
+  /// Corner "DEMO" ribbon. Only `main()` turns it on (fixture builds), so
+  /// tests and goldens render without it.
+  final bool showDemoLabel;
 
   @override
   State<AcicstanceApp> createState() => _AcicstanceAppState();
@@ -89,7 +99,16 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
               debugShowCheckedModeBanner: false,
               theme: appTheme.toThemeData(),
               routerConfig: _router,
-              builder: (context, child) => UpdateGate(child: child ?? const SizedBox.shrink()),
+              builder: (context, child) {
+                final app = UpdateGate(child: child ?? const SizedBox.shrink());
+                if (!widget.showDemoLabel) return app;
+                return Banner(
+                  message: 'DEMO',
+                  location: BannerLocation.topEnd,
+                  color: appTheme.colors.warning,
+                  child: app,
+                );
+              },
             ),
           );
         },

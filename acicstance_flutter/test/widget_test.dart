@@ -46,7 +46,7 @@ import 'package:acicstance_flutter/widgets/app_button.dart';
 import 'package:acicstance_flutter/widgets/app_dialog.dart';
 import 'package:acicstance_flutter/widgets/bottom_tab_bar.dart';
 
-import 'helpers/test_app.dart' show pumpDialog;
+import 'helpers/test_app.dart' show pumpDialog, tapDialogAction;
 
 void main() {
   testWidgets('App opens Auth as soon as the session is restored', (WidgetTester tester) async {
@@ -91,7 +91,6 @@ void main() {
   testWidgets('Cancelling the Log In confirmation keeps Auth and signs nobody in', (tester) async {
     final auth = AuthStore(FixtureAuthRepository());
     await tester.pumpWidget(AcicstanceApp(restoredAuthStore: auth));
-    expect(find.text('Continue as Guest'), findsNothing);
 
     await tester.enterText(find.byType(TextField).first, '21-00000');
     await tester.enterText(find.byType(TextField).last, 'password123');
@@ -111,6 +110,27 @@ void main() {
     await pumpDialog(tester);
     expect(auth.currentUser, isNull);
     expect(find.byType(AuthScreen), findsOneWidget);
+  });
+
+  testWidgets('Guest confirmation keeps Auth on Cancel and opens onboarding on Continue', (tester) async {
+    final auth = AuthStore(FixtureAuthRepository());
+    await tester.pumpWidget(AcicstanceApp(restoredAuthStore: auth));
+    final guest = find.text('Continue as Guest');
+    await tester.ensureVisible(guest);
+    await tester.tap(guest);
+    await pumpDialog(tester);
+    expect(find.text('Continue as guest?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
+    await pumpDialog(tester);
+    expect(auth.currentUser, isNull);
+    expect(find.byType(OnboardingScreen), findsNothing);
+
+    await tester.tap(guest);
+    await tapDialogAction(tester, 'Continue');
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(auth.currentUser?.guest, isTrue);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
   });
 
   testWidgets('Home route resolves to HomeScreen', (WidgetTester tester) async {

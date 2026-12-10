@@ -5,6 +5,7 @@ import '../models/user.dart';
 import '../state/auth_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ambient.dart';
+import '../widgets/app_button.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/screen.dart';
 import 'auth/auth_messages.dart';
@@ -18,7 +19,7 @@ import 'privacy_notice_screen.dart';
 /// Phase 2 — Authentication.
 ///
 /// Ports INDEX.HTML's Auth view (`#authView`, ~line 941): Log In / Sign Up
-/// tabs and the post-auth hand-off to Onboarding, via
+/// tabs, Guest mode, and the post-auth hand-off to Onboarding, via
 /// acicstance-app's `app/screens/Auth.tsx`. This is local fixture
 /// authentication only (Migration.md Phase 2) — [AuthStore] is an in-memory,
 /// unpersisted registry that starts empty every launch, exactly like the
@@ -27,7 +28,7 @@ import 'privacy_notice_screen.dart';
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.onDone, this.referralCode});
  
-  /// Called when authentication is complete.
+  /// Called when authentication or guest confirmation is complete.
   final VoidCallback onDone;
   final String? referralCode;
  
@@ -65,6 +66,20 @@ class _AuthScreenState extends State<AuthScreen> {
     if (widget.referralCode != null && widget.referralCode != oldWidget.referralCode) {
       _tab = AuthTab.signup;
     }
+  }
+
+  /// Guests browse only (BACKEND.md D3); restored after the auth redesign so
+  /// demo testers can look around without signing up on every launch.
+  Future<void> _handleGuest() async {
+    final confirmed = await confirmAppAction(
+      context,
+      title: 'Continue as guest?',
+      actionLabel: 'Continue',
+      description: 'You can still sign in later to save your points and activity.',
+    );
+    if (!confirmed || !mounted) return;
+    context.read<AuthStore>().continueAsGuest();
+    widget.onDone();
   }
 
   Future<void> _handleGoogle() async {
@@ -211,6 +226,18 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ),
           ],
+          Padding(
+            padding: EdgeInsets.only(top: AppSpacing.lg),
+            child: AppButton(label: 'Continue as Guest', variant: AppButtonVariant.secondary, onPressed: _handleGuest),
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: AppSpacing.sm),
+            child: Text(
+              'You can browse services as a guest — signing in later saves your points and history.',
+              textAlign: TextAlign.center,
+              style: AppFont.interRegular(fontSize: AppFontSize.sm, color: colors.textSecondary).copyWith(height: 1.35),
+            ),
+          ),
         ],
       ),
     );
