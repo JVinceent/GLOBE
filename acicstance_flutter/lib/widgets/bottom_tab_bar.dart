@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'app_dialog.dart';
+import 'package:go_router/go_router.dart';
+import '../router/app_router.dart';
 import '../theme/app_theme.dart';
  
 /// Ports `.bottom-nav` — a frosted "material" tab bar with the
 /// brand-gradient FAB floating in the middle, exactly as laid out in the
 /// source: Home, Activity, FAB, Rewards, Profile, via acicstance-app's
-/// `app/components/BottomTabBar.tsx`. The FAB is wired to the same "this
-/// screen isn't built yet." stub as the source's `#fabBtn` — do not invent a
-/// destination for it.
+/// `app/components/BottomTabBar.tsx`. The FAB opens the Globe Student
+/// Program deck (replaces the source's `#fabBtn` "not built yet" stub).
 class BottomTabItem {
   const BottomTabItem({required this.label, required this.icon});
   final String label;
@@ -118,9 +118,12 @@ class _Fab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.of(context).colors;
- 
+    // In dark mode the bright cyan fill + wide halo glares against the dark
+    // surface, so use a deeper fill and a much tighter, fainter shadow.
+    final isDark = colors.mode == ThemeMode2.dark;
+
     return GestureDetector(
-      onTap: () => showUnavailableFeature(context, 'aCICS quick actions'),
+      onTap: () => context.push(AppRoutes.globeStudentProgram),
       child: Semantics(
         label: 'Open aCICS services',
         button: true,
@@ -130,14 +133,18 @@ class _Fab extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(color: colors.surface, width: 5),
-            gradient: LinearGradient(colors: [colors.blueLight, colors.blueMid]),
+            gradient: LinearGradient(
+              colors: isDark ? [colors.blueMid, Brand.blueDeep] : [colors.blueLight, colors.blueMid],
+            ),
             // Symmetric, zero-offset shadows (rather than the shared,
             // downward-offset `brandGlow`) so the halo bleeds evenly
             // outward on every side, matching the reference.
-            boxShadow: [
-              BoxShadow(color: colors.blueMid.withValues(alpha: 0.38), blurRadius: 18, spreadRadius: 1),
-              BoxShadow(color: colors.blueLight.withValues(alpha: 0.22), blurRadius: 38, spreadRadius: 6),
-            ],
+            boxShadow: isDark
+                ? [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 10)]
+                : [
+                    BoxShadow(color: colors.blueMid.withValues(alpha: 0.38), blurRadius: 18, spreadRadius: 1),
+                    BoxShadow(color: colors.blueLight.withValues(alpha: 0.22), blurRadius: 38, spreadRadius: 6),
+                  ],
           ),
           alignment: Alignment.center,
           child: Image.asset('assets/brand/logo-mark-white.png', width: 26, height: 26, fit: BoxFit.contain),

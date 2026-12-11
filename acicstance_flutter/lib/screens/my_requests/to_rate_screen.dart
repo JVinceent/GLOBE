@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../router/app_router.dart';
 import '../../models/my_requests.dart';
-import '../../widgets/app_dialog.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
@@ -55,7 +56,7 @@ class ToRateScreen extends StatelessWidget {
                       for (final item in items)
                         _ToRateRow(
                           item: item,
-                          onRatePressed: () => showUnavailableFeature(context, 'Rate service'),
+                          onRatePressed: () => context.push(AppRoutes.rateService, extra: item),
                         ),
                     ],
                   ),
