@@ -44,7 +44,7 @@ void main() {
 
     expect(find.text('Need help today?'), findsOneWidget);
     expect(find.text('Your campus support,\nall in one place'), findsOneWidget);
-    expect(find.text('Printing, supplies, hygiene kits,\ntutoring, and more.'), findsOneWidget);
+    expect(find.text('Access essential supplies and student support to help you through your day.'), findsOneWidget);
   });
 
   testWidgets('tapping Inventory in Quick Access calls onGoToInventory', (tester) async {
