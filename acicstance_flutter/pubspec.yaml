@@ -41,6 +41,7 @@ dependencies:
   # Theme-mode persistence only, mirroring themeStore.ts's AsyncStorage use.
   # Do NOT use this for auth or other state the source doesn't persist.
   shared_preferences: ^2.5.3
+  path_provider: ^2.1.5
   # Ported icon sets (each screen's icons.tsx uses inline SVG paths in RN).
   flutter_svg: ^2.2.1
   # Poppins + Inter, matching @expo-google-fonts/{poppins,inter} in RN.
@@ -56,6 +57,7 @@ dependencies:
   http: ^1.6.0
   google_sign_in: ^7.2.0
   share_plus: 12.0.2
+  crop_your_image: ^2.0.1
 
 dev_dependencies:
   flutter_test:

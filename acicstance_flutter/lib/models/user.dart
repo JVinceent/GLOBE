@@ -25,6 +25,7 @@ class User {
     this.consented = true,
     this.email,
     this.providers = const [],
+    this.avatarUrl,
   });
 
   /// Sign-in email (the school address).
@@ -33,6 +34,10 @@ class User {
   /// Linked sign-in methods as Supabase names them: `email` (SR Code and
   /// password) and/or `google`.
   final List<String> providers;
+
+  /// Google profile picture (`avatar_url`/`picture` from the sign-in). Null
+  /// for SR Code logins, guests and fixtures.
+  final String? avatarUrl;
 
   User copyWith({String? name, String? section, String? program}) => User(
     id: id,
@@ -47,6 +52,7 @@ class User {
     consented: consented,
     email: email,
     providers: providers,
+    avatarUrl: avatarUrl,
   );
 
   /// Supabase auth user id (`profiles.id`). Null for guests and fixture users.
