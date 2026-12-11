@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/queue.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
+import 'queue_ahead_card.dart';
 import 'queue_stepper.dart';
 
 /// Ports the reference "Activity" screen's Active Request card: a thin
@@ -44,17 +45,6 @@ class ActiveRequestCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Brand-gradient accent strip along the card's top edge.
-          Container(
-            height: 3,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [colors.blueMid, colors.cyan],
-              ),
-            ),
-          ),
           Padding(
             padding: EdgeInsets.all(AppSpacing.xl),
             child: Column(
@@ -66,18 +56,18 @@ class ActiveRequestCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'ACTIVE REQUEST',
-                        style: AppFont.interBold(
-                          fontSize: AppFontSize.sm,
-                          color: colors.blueLight,
-                        ).copyWith(letterSpacing: AppLetterSpacing.wider),
+                        'Active Request',
+                        style: AppFont.poppinsExtraBold(
+                          fontSize: AppFontSize.xl - 3,
+                          color: colors.textPrimary,
+                        ),
                       ),
                     ),
                     Text(
                       'Your Ticket',
                       style: AppFont.interSemiBold(
                         fontSize: AppFontSize.sm,
-                        color: colors.textTertiary,
+                        color: colors.textPrimary,
                       ),
                     ),
                   ],
@@ -91,7 +81,7 @@ class ActiveRequestCard extends StatelessWidget {
                         ticket.serviceName,
                         style: AppFont.poppinsExtraBold(
                           fontSize: AppFontSize.xl,
-                          color: colors.textPrimary,
+                          color: colors.blueLight,
                         ),
                       ),
                     ),
@@ -99,60 +89,30 @@ class ActiveRequestCard extends StatelessWidget {
                       ticket.myTicketNumber,
                       style: AppFont.interBold(
                         fontSize: AppFontSize.md,
-                        color: colors.textPrimary,
+                        color: colors.blueLight,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  decoration: BoxDecoration(
-                    color: colors.surface2,
-                    borderRadius: BorderRadius.circular(AppRadii.md),
-                  ),
-                  alignment: Alignment.center,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        '${ticket.aheadCount}',
-                        style: AppFont.poppinsExtraBold(
-                          fontSize: AppFontSize.xxl,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'people ahead of you',
-                        style: AppFont.interRegular(
-                          fontSize: AppFontSize.base,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                QueueAheadCard(aheadCount: ticket.aheadCount),
                 const SizedBox(height: 30),
                 QueueStepper(stages: ticket.stages),
                 const SizedBox(height: 30),
                 Row(
                   children: [
                     Expanded(
-                      flex: 2,
                       child: AppButton(
-                        label: 'View Request',
-                        onPressed: onViewRequest,
+                        label: 'Cancel',
+                        variant: AppButtonVariant.secondary,
+                        onPressed: onCancel,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: AppButton(
-                        label: 'Cancel',
-                        variant: AppButtonVariant.secondary,
-                        onPressed: onCancel,
+                        label: 'View Request',
+                        onPressed: onViewRequest,
                       ),
                     ),
                   ],

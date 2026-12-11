@@ -21,7 +21,7 @@ void main() {
     await pumpInbox(tester);
     final ticket = transactions_fixture.queueTicket;
 
-    expect(find.text('ACTIVE REQUEST'), findsOneWidget);
+    expect(find.text('Active Request'), findsOneWidget);
     expect(find.text(ticket.serviceName), findsWidgets);
     expect(find.text(ticket.myTicketNumber), findsOneWidget);
     // Regression: the "Your Ticket" slot once showed nowServingNumber.

@@ -5,6 +5,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/back_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/screen.dart';
+import '../inbox/queue_ahead_card.dart';
 import '../inbox/queue_stepper.dart';
 import 'in_progress_detail_screen.dart';
 import '../../data/repositories/request_repository.dart';
@@ -120,31 +121,7 @@ class _InProgressCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              color: colors.surface2,
-              borderRadius: BorderRadius.circular(AppRadii.md),
-            ),
-            alignment: Alignment.center,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  '${item.aheadCount}',
-                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xxl, color: colors.textPrimary),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'people ahead of you',
-                  style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary),
-                ),
-              ],
-            ),
-          ),
+          QueueAheadCard(aheadCount: item.aheadCount),
           const SizedBox(height: 18),
           QueueStepper(stages: item.stages),
         ],

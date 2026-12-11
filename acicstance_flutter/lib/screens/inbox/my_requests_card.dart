@@ -79,8 +79,8 @@ class MyRequestsCard extends StatelessWidget {
                                 width: _iconCircleSize,
                                 height: _iconCircleSize,
                                 alignment: Alignment.center,
-                                decoration: BoxDecoration(color: colors.surface2, shape: BoxShape.circle),
-                                child: Icon(item.icon, size: 22, color: colors.textSecondary),
+                                decoration: BoxDecoration(color: colors.blueLight.withValues(alpha: 0.08), shape: BoxShape.circle),
+                                child: Icon(item.icon, size: 22, color: colors.blueLight),
                               ),
                               if (item.count > 0)
                                 Positioned(
