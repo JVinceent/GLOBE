@@ -20,7 +20,6 @@ without any backend access.
 | `docs/OFFICER_RUNBOOK.md` | How officers run the desk with the app |
 | `docs/proposal/` | Project proposal, pitch deck, presentation script (PDF) |
 | `BACKEND.md` | Backend design and phase plan (schema, RLS, roadmap) |
-| `CLAUDE.md` | Code conventions and project rules. Read before your first PR |
 | `INDEX.HTML` | Original HTML prototype; visual source of truth. Do not edit |
 | `FLUTTER_MIGRATION.md`, `Migration.md` | History of the HTML → Flutter port |
 
@@ -55,6 +54,10 @@ Use `flutter run` without `-d` to pick a connected device.
 Only the Supabase URL and publishable (anon) key belong in the client. Service-role keys
 and other secrets never go in the app or the repo.
 
+Set `REFERRAL_WEB_URL` to the public URL of the Flutter web app to enable shareable
+referral links in native builds. Hosted web builds can use their own URL by default.
+Referral activity reads from the `my_referral_overview` database function.
+
 **Google sign-in notes**
 
 - Only `@g.batstate-u.edu.ph` accounts are accepted (enforced by the database).
@@ -83,7 +86,7 @@ npx supabase db push --remote --dry-run
 npx supabase db push --remote
 ```
 
-Migrations are additive only: old app versions keep calling old functions (CLAUDE.md rule 8).
+Migrations are additive only: old app versions keep calling old functions.
 
 ## Tests
 
@@ -107,18 +110,11 @@ Visual comparison against the HTML prototype: see
 
 ## Contributing
 
-1. Branch from `main`: `feature/…`, `fix/…`, `chore/…` (backend phases use `backend/bN-…`).
-2. Keep commits small with short, lowercase summaries (see `git log`).
-3. Before pushing: `flutter analyze` is clean and `flutter test` passes.
-4. Open a pull request into `main`; CI must be green before merging.
-5. Database changes go in a new file under `supabase/migrations/`; never edit an applied one.
-
-Releases: bump `version` and build number in `acicstance_flutter/pubspec.yaml`, sign with
-the org keystore only, and add an entry to `CHANGELOG.md` at the repo root, creating it
-on the first release (BACKEND.md §7.4).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first change. In short: branch from
+`staging`, use Conventional Commits, and open a pull request into `staging`. Never push
+directly to `main`.
 
 ## Further reading
 
-- [CLAUDE.md](CLAUDE.md): architecture, conventions, rules (state, theming, toasts, stubs)
 - [BACKEND.md](BACKEND.md): schema, security model, phase plan, open decisions
 - [docs/OFFICER_RUNBOOK.md](docs/OFFICER_RUNBOOK.md): officer-facing guide

@@ -9,7 +9,7 @@ import '../helpers/test_app.dart';
 /// all rows collapsed (light + dark), and the first row expanded (light) —
 /// showing the accordion's answer-revealed state.
 void main() {
-  Widget wrap(ThemeMode2 mode) => testApp(FaqsScreen(onBack: () {}), mode: mode, withToast: false);
+  Widget wrap(ThemeMode2 mode) => testApp(FaqsScreen(onBack: () {}), mode: mode);
 
   testWidgets('FaqsScreen (collapsed) matches its settled state in light mode', (tester) async {
     await tester.pumpWidget(wrap(ThemeMode2.light));

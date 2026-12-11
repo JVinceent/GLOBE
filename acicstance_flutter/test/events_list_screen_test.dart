@@ -15,11 +15,15 @@ void main() {
     WidgetTester tester, {
     VoidCallback? onBack,
     ValueChanged<EventItem>? onOpenEvent,
+    DateTime Function()? now,
   }) =>
       pumpTestApp(
         tester,
-        EventsListScreen(onBack: onBack ?? () {}, onOpenEvent: onOpenEvent ?? (_) {}),
-        withToast: false,
+        EventsListScreen(
+          onBack: onBack ?? () {},
+          onOpenEvent: onOpenEvent ?? (_) {},
+          now: now ?? DateTime.now,
+        ),
       );
 
   testWidgets('lists every event by name and badge', (tester) async {
@@ -50,5 +54,24 @@ void main() {
     await tester.pump();
 
     expect(backCount, 1);
+  });
+
+  testWidgets('filter chips switch between Announcements, Events, and Past', (tester) async {
+    await pumpScreen(tester, now: () => DateTime(2026, 8, 18));
+
+    await tester.tap(find.text('Announcements'));
+    await tester.pumpAndSettle();
+    expect(find.text('Class Suspension'), findsOneWidget);
+    expect(find.text('Opening of LIMA Campus'), findsNothing);
+
+    await tester.tap(find.text('Events'));
+    await tester.pumpAndSettle();
+    expect(find.text('Class Suspension'), findsNothing);
+    expect(find.text('Opening of LIMA Campus'), findsOneWidget);
+
+    await tester.tap(find.text('Past'));
+    await tester.pumpAndSettle();
+    expect(find.text('Opening of LIMA Campus'), findsOneWidget);
+    expect(find.text('Class Suspension'), findsNothing);
   });
 }

@@ -26,6 +26,10 @@ class Brand {
   static const blueMid = Color(0xFF1A8FE8);
   // blueLight differs per theme (dark: #38c4f0, light: #0071e3) — see ThemeColors.
   static const cyan = Color(0xFF00D4F5);
+  static const onboardingBackdrop = Color(0xFFC5E5FA);
+  static const onboardingNavy = Color(0xFF051A42);
+  static const onboardingBlueStart = Color(0xFF0095FF);
+  static const onboardingBlueEnd = Color(0xFF005CE8);
   static const emergency = Color(0xFFE5484D);
 }
 
@@ -93,6 +97,39 @@ class ThemeColors {
   /// elevation shadow (see shadows.dart).
   final Color shadowElev;
   final Color shadowElevHover;
+
+  /// Tappable text. Light mode needs a darker blue than [blueLight] to stay
+  /// readable over the ambient gradient.
+  Color get link => mode == ThemeMode2.light ? const Color(0xFF096BC9) : blueLight;
+
+  /// Cooler, higher-contrast slate text for the sign-in screen, where the
+  /// default light greys wash out. Dark mode is returned unchanged.
+  ThemeColors get withSlateText => mode == ThemeMode2.dark
+      ? this
+      : ThemeColors(
+          mode: mode,
+          blueDeep: blueDeep,
+          blueMid: blueMid,
+          blueLight: blueLight,
+          cyan: cyan,
+          success: success,
+          error: error,
+          warning: warning,
+          emergency: emergency,
+          bg: bg,
+          surface: surface,
+          surface2: surface2,
+          surface3: surface3,
+          border: border,
+          borderFocus: borderFocus,
+          textPrimary: const Color(0xFF0F2747),
+          textSecondary: const Color(0xFF475569),
+          textTertiary: const Color(0xFF64748B), // placeholders
+          materialBg: materialBg,
+          materialBorder: materialBorder,
+          shadowElev: shadowElev,
+          shadowElevHover: shadowElevHover,
+        );
 }
 
 const darkColors = ThemeColors(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../models/models.dart';
-import '../state/toast_store.dart';
+import '../widgets/app_dialog.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
@@ -154,7 +153,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   if (link.action == InventoryLinkAction.submit) {
                     widget.onOpenFeedback();
                   } else {
-                    context.read<ToastStore>().show('${link.label} — this screen isn’t built yet.');
+                    showUnavailableFeature(context, link.label);
                   }
                 },
               ),

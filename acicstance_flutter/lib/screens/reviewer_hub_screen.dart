@@ -62,9 +62,9 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
     final sent = await submitItemRequest(
       context,
       _controller.linesFor(_items),
-      successMessage: 'Request sent for $n resource type${n == 1 ? '' : 's'} — the CICSSC Office will process this shortly.',
+      successMessage: '$n resource type${n == 1 ? '' : 's'}. The CICSSC Office will process your request.',
     );
-    if (sent) _controller.reset();
+    if (sent && mounted) _controller.reset();
     return sent;
   }
 
@@ -105,7 +105,7 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
           children: [
             Screen(
               scroll: true,
-              top: true,
+              top: false,
               padding: const EdgeInsets.only(bottom: 100),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,12 +120,6 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Academic reviewers and study materials',
-                          style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary)
-                              .copyWith(height: 1.55),
-                        ),
-                        const SizedBox(height: 16),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

@@ -173,7 +173,7 @@ class _Body extends StatelessWidget {
             onPressed: () => submitItemRequest(
               context,
               [for (final i in detail.items) ItemRequestLine(itemId: i.itemId ?? i.name, name: i.name, qty: i.qty)],
-              successMessage: 'Requested again — you’ll be notified once it’s ready.',
+              successMessage: 'You’ll be notified when your new request is ready.',
             ),
           ),
         ],

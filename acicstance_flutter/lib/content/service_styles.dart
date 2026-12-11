@@ -9,6 +9,20 @@ library;
 
 import '../models/service.dart';
 
+/// Client-side categories for filtering the All Services directory. A service
+/// can belong to more than one category (e.g. School Supplies offers both
+/// borrowing and free take-home essentials).
+enum ServiceCategory {
+  popular('Popular'),
+  borrowing('Borrowing'),
+  essentials('Essentials'),
+  grants('Grants'),
+  support('Support');
+
+  const ServiceCategory(this.label);
+  final String label;
+}
+
 class ServiceStyle {
   const ServiceStyle({
     this.route,
@@ -16,6 +30,7 @@ class ServiceStyle {
     required this.gradLight,
     required this.gradDark,
     this.imageAsset,
+    this.categories = const {},
   });
 
   final ServiceRoute? route;
@@ -23,6 +38,7 @@ class ServiceStyle {
   final (int, int) gradLight;
   final (int, int) gradDark;
   final String? imageAsset;
+  final Set<ServiceCategory> categories;
 
   bool get hasPhoto => imageAsset != null;
 }
@@ -40,6 +56,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFFCE7F3, 0xFFEDE9FE),
     gradDark: (0xFF1E1730, 0xFF241A38),
     imageAsset: 'assets/services/printing.jpg',
+    categories: {ServiceCategory.popular, ServiceCategory.essentials},
   ),
   'schoolSupplies': ServiceStyle(
     route: ServiceRoute.schoolSupplies,
@@ -47,6 +64,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFDBEAFE, 0xFFE0E7FF),
     gradDark: (0xFF131C34, 0xFF171B3E),
     imageAsset: 'assets/services/school-supplies.jpg',
+    categories: {ServiceCategory.popular, ServiceCategory.borrowing, ServiceCategory.essentials},
   ),
   'hygiene': ServiceStyle(
     route: ServiceRoute.hygiene,
@@ -54,6 +72,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFCCFBF1, 0xFFDFF7F2),
     gradDark: (0xFF0E2420, 0xFF122A26),
     imageAsset: 'assets/services/hygiene.jpg',
+    categories: {ServiceCategory.popular, ServiceCategory.essentials},
   ),
   'reviewerHub': ServiceStyle(
     route: ServiceRoute.reviewerHub,
@@ -61,12 +80,15 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFEDE9FE, 0xFFF3E8FF),
     gradDark: (0xFF201531, 0xFF251937),
     imageAsset: 'assets/services/reviewer-hub.jpg',
+    categories: {ServiceCategory.borrowing, ServiceCategory.support},
   ),
   'tutoring': ServiceStyle(
+    route: ServiceRoute.tutoring,
     iconGrad: (0xFF10B981, 0xFF3B82F6),
     gradLight: (0xFFDCFCE7, 0xFFDBEAFE),
     gradDark: (0xFF102A22, 0xFF142640),
-    imageAsset: 'assets/services/tutoring.jpg',
+    imageAsset: 'assets/services/cicstem-upgrade.jpg',
+    categories: {ServiceCategory.support},
   ),
   'academicContest': ServiceStyle(
     route: ServiceRoute.academicContest,
@@ -74,6 +96,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFFFEDD5, 0xFFFCE7D6),
     gradDark: (0xFF2A1B10, 0xFF2E1D16),
     imageAsset: 'assets/services/academic-contest.jpg',
+    categories: {ServiceCategory.grants},
   ),
   'drrm': ServiceStyle(
     route: ServiceRoute.drrm,
@@ -81,8 +104,13 @@ const Map<String, ServiceStyle> serviceStyles = {
     gradLight: (0xFFE0F2FE, 0xFFCFFAFE),
     gradDark: (0xFF0D2230, 0xFF0F2A36),
     imageAsset: 'assets/services/drrm.jpg',
+    categories: {ServiceCategory.support},
   ),
 };
+
+/// App-side categories for a service id (empty set for unknown future ids).
+Set<ServiceCategory> serviceCategoriesFor(String serviceId) =>
+    (serviceStyles[serviceId] ?? defaultServiceStyle).categories;
 
 /// Builds a [Service] from database text plus the app-side style.
 Service styledService({required String id, required String name, required String description}) {

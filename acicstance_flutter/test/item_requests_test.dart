@@ -37,6 +37,7 @@ void main() {
       config: f.config,
       catalog: f.catalog,
       points: f.points,
+      referrals: f.referrals,
       requests: requests,
       officer: f.officer,
     );
@@ -59,9 +60,17 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Increase quantity').last); // Notebook → 2
     await tester.pumpAndSettle();
     await tester.tap(find.text('Request Items'));
-    await pumpToast(tester);
+    await pumpDialog(tester);
+    expect(requests.sent, isEmpty);
+    await tester.tap(find.text('Cancel'));
+    await pumpDialog(tester);
+    await tester.pump();
+    expect(requests.sent, isEmpty);
+    expect(find.text('Selected Items'), findsOneWidget);
+    await tester.tap(find.text('Request Items'));
+    await tapDialogAction(tester, 'Send request');
 
-    expect(find.text('Request sent for 2 item types — pick up at the CICSSC Office.'), findsOneWidget);
+    expect(find.text('2 item types. Pick up your items at the CICSSC Office.'), findsOneWidget);
     expect([for (final l in requests.sent.single) '${l.qty} × ${l.name}'], ['1 × Ballpen', '2 × Notebook']);
   });
 
@@ -73,6 +82,7 @@ void main() {
     await submitCart(tester, 'Request Items');
 
     expect(find.text('Sorry — Soap just ran out. Remove it and try again.'), findsOneWidget);
+    await tapDialogAction(tester, 'Dismiss');
     await tester.pumpAndSettle();
     expect(find.text('Selected Items'), findsOneWidget, reason: 'cart screen still open');
   });
@@ -82,9 +92,9 @@ void main() {
     await pump(tester, HygieneScreen(fromHome: false, onBack: () {}, onBackToHome: () {}), auth: guest);
 
     await selectItem(tester, 'Soap');
-    await submitCart(tester, 'Request Items');
+    await submitCart(tester, 'Request Items', confirm: false);
 
-    expect(find.text('Sign in with your student account to request items.'), findsOneWidget);
+    expect(find.text('Use your student account to send this request.'), findsOneWidget);
     expect(requests.sent, isEmpty);
   });
 
@@ -94,20 +104,21 @@ void main() {
     await pump(tester, ItemDetailScreen(item: item, isService: false, onBack: () {}));
 
     await tester.tap(find.text('Borrow'));
-    await pumpToast(tester);
+    await tapDialogAction(tester, 'Send request');
 
-    expect(find.text('Borrow request sent for Pocket WiFi Unit — pick it up at the CICSSC Office.'), findsOneWidget);
+    expect(find.text('Pick up Pocket WiFi Unit at the CICSSC Office.'), findsOneWidget);
     expect(requests.sent.single.single.qty, 1);
   });
 
-  testWidgets('Inventory "Notify Me" is still a prototype toast (B4 part 2)', (tester) async {
+  testWidgets('Inventory "Notify Me" does not send an item request', (tester) async {
     final wifi = inventory_fixture.inventoryCategories.firstWhere((c) => c.id == 'wifi');
     final item = wifi.items!.firstWhere((i) => i.action == InventoryAction.notifyMe);
     await pump(tester, ItemDetailScreen(item: item, isService: false, onBack: () {}));
 
     await tester.tap(find.text('Notify Me'));
-    await pumpToast(tester);
+    await tapDialogAction(tester, 'Notify me');
 
+    expect(find.text('Availability request saved'), findsOneWidget);
     expect(requests.sent, isEmpty);
   });
 }

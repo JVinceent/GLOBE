@@ -12,7 +12,7 @@ void main() {
   Widget wrap(ThemeMode2 mode) => testApp(
     AcademicContestScreen(fromHome: false, onBack: () {}, onBackToHome: () {}),
     mode: mode,
-    withToast: false,
+
   );
 
   testWidgets('AcademicContestScreen matches its settled state in light mode', (tester) async {

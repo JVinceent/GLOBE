@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../router/app_router.dart';
 import '../../models/my_requests.dart';
-import '../../state/toast_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
@@ -14,7 +15,7 @@ import '../../widgets/load_builder.dart';
 
 /// My Requests -> To Rate: completed services the student hasn't rated
 /// yet, each with a clear "Rate Service" action. Rating flow isn't built
-/// yet, so the action stubs through the shared [ToastStore] pattern used
+/// yet, so the action uses the shared unavailable-feature dialog used
 /// elsewhere in the app (e.g. Active Request's View Request/Cancel).
 class ToRateScreen extends StatelessWidget {
   const ToRateScreen({super.key, required this.onBack});
@@ -55,9 +56,7 @@ class ToRateScreen extends StatelessWidget {
                       for (final item in items)
                         _ToRateRow(
                           item: item,
-                          onRatePressed: () => context
-                              .read<ToastStore>()
-                              .show('Rate Service — this screen isn\u2019t built yet.'),
+                          onRatePressed: () => context.push(AppRoutes.rateService, extra: item),
                         ),
                     ],
                   ),

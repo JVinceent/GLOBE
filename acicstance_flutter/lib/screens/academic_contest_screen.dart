@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'academic_contest/icons.dart';
 import 'academic_contest/support_row.dart';
 import '../content/content.dart';
-import '../state/toast_store.dart';
+import '../widgets/app_dialog.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/back_button.dart';
@@ -46,10 +45,11 @@ class AcademicContestScreen extends StatelessWidget {
   }
 
   void _handleRequest(BuildContext context) {
-    context.read<ToastStore>().show(
-          'Assistance request sent — the CICS Student Council will follow up.',
-          ToastType.success,
-        );
+    showAppMessage(
+      context,
+      title: 'Contest assistance',
+      description: 'Contest assistance requests aren’t available in the app yet.',
+    );
   }
 
   @override
@@ -58,7 +58,7 @@ class AcademicContestScreen extends StatelessWidget {
 
     return Screen(
       scroll: true,
-      top: true,
+      top: false,
       padding: const EdgeInsets.only(bottom: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,11 +73,6 @@ class AcademicContestScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Limited financial and promotional support for CICS students representing the college in academic competitions.',
-                  style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.55),
-                ),
-                const SizedBox(height: 16),
                 Container(
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(

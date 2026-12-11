@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'drrm/emergency_button.dart';
 import 'drrm/quick_action_grid.dart';
 import 'drrm/resource_chip_grid.dart';
 import '../content/content.dart';
 import '../models/models.dart';
-import '../state/toast_store.dart';
+import '../widgets/app_dialog.dart';
 import '../theme/app_theme.dart';
 import '../widgets/back_button.dart';
 import '../widgets/screen.dart';
@@ -45,14 +44,15 @@ class DrrmScreen extends StatelessWidget {
   }
 
   void _handleEmergency(BuildContext context) {
-    context.read<ToastStore>().show(
-          'Connecting you to the ACICStance Corner emergency support team — this screen isn’t built yet.',
-          ToastType.error,
-        );
+    showAppMessage(
+      context,
+      title: 'Emergency support unavailable',
+      description: 'This app can’t connect you to the emergency support team yet.',
+    );
   }
 
   void _handleQuickAction(BuildContext context, QuickActionItem item) {
-    context.read<ToastStore>().show('${item.label} — this screen isn’t built yet.');
+    showUnavailableFeature(context, item.label);
   }
 
   @override
@@ -62,7 +62,7 @@ class DrrmScreen extends StatelessWidget {
 
     return Screen(
       scroll: true,
-      top: true,
+      top: false,
       padding: const EdgeInsets.only(bottom: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,10 +78,6 @@ class DrrmScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, block) in <Widget>[
-                  Text(
-                    'Emergency support and resources for disaster preparedness and response.',
-                    style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.55),
-                  ),
                   EmergencyButton(onPressed: () => _handleEmergency(context)),
                   Container(
                     padding: const EdgeInsets.all(13),

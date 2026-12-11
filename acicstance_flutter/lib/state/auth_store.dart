@@ -51,6 +51,9 @@ class AuthStore extends ChangeNotifier {
   Future<User> completeProfile({required String section, required String program, required String consentVersion}) =>
       _repository.completeProfile(section: section, program: program, consentVersion: consentVersion);
 
+  Future<User> updateProfile({required String name, required String section, required String program}) =>
+      _repository.updateProfile(name: name, section: section, program: program);
+
   User continueAsGuest() {
     const guest = User(name: 'Guest', guest: true);
     _currentUser = guest;

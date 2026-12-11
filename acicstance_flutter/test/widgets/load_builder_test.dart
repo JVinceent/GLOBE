@@ -10,7 +10,7 @@ void main() {
     final completer = Completer<String>();
     await tester.pumpWidget(testApp(
       Scaffold(body: LoadBuilder<String>(load: () => completer.future, builder: (_, v) => Text('value: $v'))),
-      withToast: false,
+
     ));
 
     expect(find.byType(LoadingView), findsOneWidget);
@@ -33,7 +33,7 @@ void main() {
 
     await tester.pumpWidget(testApp(
       Scaffold(body: LoadBuilder<String>(load: load, builder: (_, v) => Text(v))),
-      withToast: false,
+
     ));
     await tester.pump();
 
@@ -63,7 +63,7 @@ void main() {
           builder: (_, n, _) => LoadBuilder<int>(load: load, builder: (_, v) => Text('loaded $v / rebuild $n')),
         ),
       ),
-      withToast: false,
+
     ));
     await tester.pump();
     rebuild.value++;
@@ -84,7 +84,7 @@ void main() {
 
     await tester.pumpWidget(testApp(
       Scaffold(body: LoadBuilder<int>(load: load, reloadOn: signal.stream, builder: (_, v) => Text('v$v'))),
-      withToast: false,
+
     ));
     await tester.pump();
     expect(find.text('v1'), findsOneWidget);

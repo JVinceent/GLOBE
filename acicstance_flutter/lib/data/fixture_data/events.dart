@@ -15,6 +15,7 @@ final List<EventItem> events = [
     time: 'Time TBA',
     location: 'Location TBA',
     imageAsset: 'assets/events/class-suspension.jpg',
+    source: 'BatStateU Official Advisory',
   ),
   const EventItem(
     id: 'lima-campus',
@@ -25,6 +26,7 @@ final List<EventItem> events = [
     time: 'Time TBA',
     location: 'Location TBA',
     imageAsset: 'assets/events/lima-campus.jpg',
+    source: 'BatStateU Official',
   ),
   const EventItem(
     id: 'globe-launchpad',
@@ -35,5 +37,6 @@ final List<EventItem> events = [
     time: 'Time TBA',
     location: 'Location TBA',
     imageAsset: 'assets/events/globe-launchpad.jpg',
+    source: 'Globe Student Program',
   ),
 ];

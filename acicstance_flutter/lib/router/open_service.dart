@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import '../models/service.dart';
-import '../state/toast_store.dart';
+import '../widgets/app_dialog.dart';
 import 'app_router.dart';
 
 /// Ports the source's `openServiceByIndex()` (~line 1887 of INDEX.HTML) —
@@ -17,10 +17,10 @@ import 'app_router.dart';
 /// AcademicContest/Drrm is not a "which entry point" flag — the source's own
 /// `openServiceByIndex()` passes the same fixed `true` unconditionally from
 /// both call sites, so this helper does too.
-void openService(BuildContext context, Service service, ToastStore toastStore) {
+void openService(BuildContext context, Service service) {
   final route = service.route;
   if (route == null) {
-    toastStore.show('${service.name}— this screen isn’t built yet.');
+    showUnavailableFeature(context, service.name);
     return;
   }
   switch (route) {
@@ -35,6 +35,9 @@ void openService(BuildContext context, Service service, ToastStore toastStore) {
       return;
     case ServiceRoute.reviewerHub:
       context.push('${AppRoutes.reviewerHub}?fromHome=true');
+      return;
+    case ServiceRoute.tutoring:
+      context.push(AppRoutes.tutoring);
       return;
     case ServiceRoute.academicContest:
       context.push('${AppRoutes.academicContest}?fromHome=true');

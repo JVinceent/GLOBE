@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/back_button.dart';
+import '../widgets/icon_button.dart';
 import '../widgets/screen.dart';
 
 /// Phase 15 — Event Detail.
 ///
-/// Ports INDEX.HTML's `#eventDetailView` (~line 1631)/`openEventDetail()`
-/// (~line 3528-3546): badge, description, and a Date/Time/Location row
-/// list, ending in the source's own placeholder disclaimer ("Event details
-/// shown are examples for this prototype — real schedules and locations
-/// come later."), via acicstance-app's `app/screens/EventDetail.tsx`. The
-/// title is dynamic (unlike every other drill-down screen's static header
-/// title).
+/// Displays the event banner photo, category badge, title, description,
+/// Date/Time/Location/Source details card, and a Share action in the top bar
+/// (copies a shareable summary to clipboard).
 ///
 /// Reachable two ways with genuinely DIFFERENT return behavior, per
 /// Migration.md — [fromList]: `true` when opened from the All Events list
@@ -47,10 +46,30 @@ class EventDetailScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _shareEvent(BuildContext context) async {
+    final buffer = StringBuffer()
+      ..writeln(event.name)
+      ..writeln('${event.badge} · ${event.date}')
+      ..writeln()
+      ..writeln(event.desc)
+      ..writeln()
+      ..writeln('Date: ${event.date}')
+      ..writeln('Time: ${event.time}')
+      ..writeln('Location: ${event.location}');
+    if (event.source != null && event.source!.isNotEmpty) {
+      buffer.writeln('Source: ${event.source}');
+    }
+
+    await Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
+    if (!context.mounted) return;
+    await showAppMessage(context, title: 'Event copied', description: 'Event details copied to share.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
     final colors = theme.colors;
+    final hasSource = event.source != null && event.source!.isNotEmpty;
 
     return Screen(
       scroll: true,
@@ -60,16 +79,15 @@ class EventDetailScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.lg),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: AppSpacing.md, bottom: AppSpacing.md),
             child: Row(
               children: [
                 AppBackButton(onPressed: _handleBack),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    event.name,
-                    style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary),
-                  ),
+                const Spacer(),
+                AppIconButton(
+                  semanticLabel: 'Share event',
+                  onPressed: () => _shareEvent(context),
+                  child: Icon(Icons.share_outlined, size: 18, color: colors.blueLight),
                 ),
               ],
             ),
@@ -79,6 +97,16 @@ class EventDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (event.imageAsset != null) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: Image.asset(event.imageAsset!, fit: BoxFit.cover),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
                   decoration: BoxDecoration(
@@ -91,12 +119,17 @@ class EventDetailScreen extends StatelessWidget {
                     style: AppFont.interBold(fontSize: 10, color: colors.blueLight).copyWith(letterSpacing: 0.5),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
+                Text(
+                  event.name,
+                  style: AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: colors.textPrimary).copyWith(height: 1.25),
+                ),
+                const SizedBox(height: 10),
                 Text(
                   event.desc,
                   style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.55),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   decoration: BoxDecoration(
@@ -108,7 +141,8 @@ class EventDetailScreen extends StatelessWidget {
                     children: [
                       _DetailRow(k: 'Date', v: event.date, isLast: false),
                       _DetailRow(k: 'Time', v: event.time, isLast: false),
-                      _DetailRow(k: 'Location', v: event.location, isLast: true),
+                      _DetailRow(k: 'Location', v: event.location, isLast: !hasSource),
+                      if (hasSource) _DetailRow(k: 'Source', v: event.source!, isLast: true),
                     ],
                   ),
                 ),
@@ -144,7 +178,14 @@ class _DetailRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(k, style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary)),
-          Text(v, style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.textPrimary)),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              v,
+              textAlign: TextAlign.right,
+              style: AppFont.interBold(fontSize: AppFontSize.base, color: colors.textPrimary),
+            ),
+          ),
         ],
       ),
     );

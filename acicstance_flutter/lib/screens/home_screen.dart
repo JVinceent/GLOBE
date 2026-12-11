@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/fixture_data/rewards.dart' as rewards_fixture; // points: B6
 import '../data/repositories/catalog_repository.dart';
 import '../models/models.dart';
-import '../state/notifications_store.dart';
-import '../theme/app_theme.dart';
 import '../widgets/load_builder.dart';
 import '../widgets/screen.dart';
 import '../widgets/section_header.dart';
+import '../widgets/tab_header.dart';
 import 'home/events_section.dart';
-import 'home/points_card.dart';
-import 'home/icons.dart';
+import 'home/greeting_card.dart';
 import 'home/quick_access.dart';
 import 'home/reveal.dart';
 import 'home/rewards_footer.dart';
@@ -38,6 +35,8 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenService,
     required this.onOpenEvent,
     required this.onGoToEventsList,
+    this.onGoToHistory,
+    this.onTapSearch,
     this.onTapNotifications,
   });
  
@@ -56,9 +55,13 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<EventItem> onOpenEvent;
   final VoidCallback onGoToEventsList;
 
-  /// Notification bell in the top strip, upper-right, aligned with the logo.
-  /// Optional since no dedicated notifications screen exists yet — pass a
-  /// callback once one does.
+  /// Quick Access "History" shortcut — opens Activity History. Falls back to
+  /// [onGoToRewards] only if omitted by legacy callers.
+  final VoidCallback? onGoToHistory;
+
+  /// Global search button in the top strip, left of the notification bell.
+  final VoidCallback? onTapSearch;
+
   final VoidCallback? onTapNotifications;
  
   @override
@@ -80,72 +83,22 @@ class _HomeScreenState extends State<HomeScreen> {
  
   @override
   Widget build(BuildContext context) {
-    final colors = AppTheme.of(context).colors;
-    final affordableRewards = rewards_fixture.redeemOptions
-        .where((opt) => rewards_fixture.userPoints >= opt.costPts)
-        .length;
- 
     return Screen(
       scroll: true,
       bottom: false,
       controller: _scrollController,
-      padding: const EdgeInsets.only(bottom: 80),
+      // The shell extends the body under the tab bar, and Scaffold reports the
+      // bar's height as the bottom padding here. Add a little more so "Back to
+      // Top" clears the raised center button instead of sitting behind it.
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-                    Reveal(
-            fromY: -8,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl).copyWith(top: 6, bottom: 22),
-              child: Row(
-                children: [
-                  Image.asset('assets/brand/logo-mark.png', width: 26, height: 26, fit: BoxFit.contain),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      'aCICStance Corner',
-                      style: AppFont.poppinsBold(fontSize: AppFontSize.md, color: colors.textPrimary),
-                    ),
-                  ),
-                                    Consumer<NotificationsStore>(
-                    builder: (context, notificationsStore, _) {
-                      final unreadCount = notificationsStore.unreadCount;
-                      return Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: widget.onTapNotifications,
-                          borderRadius: BorderRadius.circular(AppRadii.pill),
-                          child: Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                NotificationBellIcon(color: colors.blueLight, size: 22),
-                                if (unreadCount > 0)
-                                  Positioned(
-                                    top: -4,
-                                    right: -6,
-                                    child: NotificationBadge(count: unreadCount),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
+          TabHeader(onTapNotifications: widget.onTapNotifications, onTapSearch: widget.onTapSearch),
           Reveal(
             fromY: 14,
             delay: 140,
-            child: PointsCard(
-              points: rewards_fixture.userPoints,
-              rewardsAvailable: affordableRewards,
-              onPressed: widget.onGoToRewards,
-            ),
+            child: const GreetingCard(),
           ),
           Reveal(
             fromY: 6,
@@ -157,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
             delay: 260,
             child: QuickAccess(
               onInventory: widget.onGoToInventory,
-              onRewardHistory: widget.onGoToRewards,
+              onHistory: widget.onGoToHistory ?? widget.onGoToRewards,
               onFaqs: widget.onGoToFaqs,
             ),
           ),

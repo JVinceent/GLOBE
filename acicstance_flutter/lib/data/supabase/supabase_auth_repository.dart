@@ -156,6 +156,20 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<User> updateProfile({required String name, required String section, required String program}) async {
+    final id = _client.auth.currentUser!.id;
+    // RLS limits this to the caller's own row and these three columns.
+    // `single()` makes a silently filtered update throw instead of passing.
+    await _client
+        .from('profiles')
+        .update({'full_name': name, 'section': section, 'program': program})
+        .eq('id', id)
+        .select()
+        .single();
+    return _setCurrent(await _loadProfile(id))!;
+  }
+
+  @override
   Future<void> signOut() async {
     await _signOutGoogle();
     await _client.auth.signOut();
@@ -178,6 +192,12 @@ class SupabaseAuthRepository implements AuthRepository {
 
   // ---------------------------------------------------------------------------
 
+  String? _avatarUrl() {
+    final meta = _client.auth.currentUser?.userMetadata;
+    final url = (meta?['avatar_url'] ?? meta?['picture']) as String?;
+    return (url == null || url.isEmpty) ? null : url;
+  }
+
   Future<User> _loadProfile(String id) async {
     final row = await _client.from('profiles').select().eq('id', id).single();
     return User(
@@ -189,6 +209,9 @@ class SupabaseAuthRepository implements AuthRepository {
       referralCode: row['referral_code'] as String?,
       role: UserRole.parse(row['role'] as String?),
       consented: row['privacy_consent_version'] != null,
+      email: _client.auth.currentUser?.email,
+      avatarUrl: _avatarUrl(),
+      providers: [for (final identity in _client.auth.currentUser?.identities ?? const []) identity.provider],
     );
   }
 

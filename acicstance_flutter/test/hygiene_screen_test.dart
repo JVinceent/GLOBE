@@ -62,7 +62,8 @@ void main() {
 
     await submitCart(tester, 'Request Items');
 
-    expect(find.text('Request sent for 1 item type — pick up at the CICSSC Office.'), findsOneWidget);
+    expect(find.text('1 item type. Pick up your items at the CICSSC Office.'), findsOneWidget);
+    await tapDialogAction(tester, 'Done');
     await tester.pumpAndSettle();
     expect(find.text('Select items'), findsOneWidget);
   });

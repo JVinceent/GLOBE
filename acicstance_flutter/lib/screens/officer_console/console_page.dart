@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../../models/models.dart';
-import '../../state/toast_store.dart';
+import '../../widgets/app_dialog.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/back_button.dart';
 import '../../widgets/screen.dart';
@@ -93,18 +92,35 @@ Future<T?> showConsoleSheet<T>(BuildContext context, {required String title, req
   );
 }
 
-/// Runs a console write with the usual toasts; returns whether it worked.
-Future<bool> runConsoleAction(BuildContext context, Future<void> Function() action, {required String done}) async {
-  final toast = context.read<ToastStore>();
+/// Confirms a console write and shows its result.
+Future<bool> runConsoleAction(
+  BuildContext context,
+  Future<void> Function() action, {
+  required String title,
+  required String description,
+  required String actionLabel,
+  required String successTitle,
+  required String successDescription,
+}) async {
+  if (!await confirmAppAction(
+    context,
+    title: title,
+    description: description,
+    actionLabel: actionLabel,
+  ) || !context.mounted) {
+    return false;
+  }
   try {
     await action();
-    toast.show(done, ToastType.success);
+    if (context.mounted) {
+      await showAppMessage(context, title: successTitle, description: successDescription, actionLabel: 'Done');
+    }
     return true;
   } on RequestException catch (e) {
-    toast.show(e.message, ToastType.error);
     if (e.failure == RequestFailure.unknown) {
       FlutterError.reportError(FlutterErrorDetails(exception: e, library: 'officer console'));
     }
+    if (context.mounted) await showAppMessage(context, title: 'Change not saved', description: e.message);
     return false;
   }
 }

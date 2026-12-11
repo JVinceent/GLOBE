@@ -3,8 +3,8 @@ import '../../models/models.dart';
 /// Ported verbatim from the `services` array in INDEX.HTML (source order
 /// matters — `openServiceByIndex()` there routes by array position, so this
 /// order must not change without updating the route mapping). Index 4
-/// (tutoring) has no destination screen in the source; `route` is
-/// intentionally omitted for it. Ported from acicstance-app's
+/// (tutoring) has no destination screen in the source; the app added its own.
+/// Ported from acicstance-app's
 /// `app/data/fixtures/services.ts`.
 final List<Service> services = [
   const Service(
@@ -55,14 +55,12 @@ final List<Service> services = [
     id: 'tutoring',
     name: 'Student-to-Student Tutoring (CICSTEM Upgrade)',
     desc: 'Get paired with a fellow student for extra help in tough subjects.',
-    // No `route` — prototype stub: shows "this screen isn't built yet."
-    // (Migration.md rule: preserve explicit stubs, don't invent the
-    // destination.)
+    route: ServiceRoute.tutoring,
     iconGrad: (0xFF10B981, 0xFF3B82F6),
     gradLight: (0xFFDCFCE7, 0xFFDBEAFE),
     gradDark: (0xFF102A22, 0xFF142640),
     hasPhoto: true,
-    imageAsset: 'assets/services/tutoring.jpg',
+    imageAsset: 'assets/services/cicstem-upgrade.jpg',
   ),
   const Service(
     id: 'academicContest',

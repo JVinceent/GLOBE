@@ -2,9 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../data/fixture_data/notifications.dart' as notifications_fixture;
 import '../models/models.dart';
 
-/// Backs the Home top-strip bell icon's unread badge. Mirrors [ToastStore]'s
-/// "kept intentionally dumb" approach — one in-memory list seeded from the
-/// fixture, no backend yet.
+/// Backs the tab header bell's unread badge with fixture data.
 class NotificationsStore extends ChangeNotifier {
   List<AppNotification> _items = List.of(notifications_fixture.notifications);
   List<AppNotification> get items => List.unmodifiable(_items);

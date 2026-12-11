@@ -40,9 +40,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the event name as the title, badge, description, and detail rows', (tester) async {
+  testWidgets('shows the event photo, name as the title, badge, description, and detail rows including source', (tester) async {
     await pumpScreen(tester);
 
+    expect(find.byType(Image), findsOneWidget);
     expect(find.text(event.name), findsOneWidget);
     expect(find.text(event.badge.toUpperCase()), findsOneWidget);
     expect(find.text(event.desc), findsOneWidget);
@@ -52,6 +53,9 @@ void main() {
     expect(find.text(event.time), findsOneWidget);
     expect(find.text('Location'), findsOneWidget);
     expect(find.text(event.location), findsOneWidget);
+    expect(find.text('Source'), findsOneWidget);
+    expect(find.text(event.source!), findsOneWidget);
+    expect(find.bySemanticsLabel('Share event'), findsOneWidget);
   });
 
   testWidgets('shows the prototype disclaimer note', (tester) async {

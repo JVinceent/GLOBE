@@ -23,9 +23,9 @@ void main() {
   }
 
   Future<void> fillValidForm(WidgetTester tester) async {
-    await tester.enterText(find.widgetWithText(TextField, 'Juan Dela Cruz'), 'Maria Santos');
+    await tester.enterText(find.widgetWithText(TextField, 'Juan A. Dela Cruz'), 'Maria Santos');
     await tester.enterText(find.widgetWithText(TextField, '21-00000'), '21-00001');
-    await tester.enterText(find.widgetWithText(TextField, 'BSCS 3A'), 'CS-3101');
+    await tester.enterText(find.widgetWithText(TextField, 'BSCS 1101'), 'CS-3101');
     await tester.enterText(find.widgetWithText(TextField, 'At least 8 characters'), 'password123');
     await tester.ensureVisible(find.text('Select program'));
     await tester.tap(find.text('Select program'));
@@ -37,7 +37,7 @@ void main() {
   Future<void> tapCreate(WidgetTester tester) async {
     await tester.ensureVisible(find.text('Create account'));
     await tester.tap(find.text('Create account'));
-    await pumpToast(tester);
+    await pumpDialog(tester);
   }
 
   testWidgets('without consent: shows the consent message and does not sign up', (tester) async {
@@ -70,7 +70,10 @@ void main() {
     await tester.pump();
     await tapCreate(tester);
 
-    expect(find.text('Account created.'), findsOneWidget);
+    expect(form.successes, isEmpty);
+    await tapDialogAction(tester, 'Create account');
+    expect(find.text('Account created'), findsOneWidget);
+    await tapDialogAction(tester, 'Continue');
     expect(form.successes, ['Maria']);
   });
 }
