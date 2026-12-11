@@ -154,6 +154,7 @@ class _PrintingScreenState extends State<PrintingScreen> {
   Widget build(BuildContext context) {
     return Screen(
       scroll: true,
+      top: false,
       bottom: false,
       padding: const EdgeInsets.only(bottom: 26),
       child: Column(

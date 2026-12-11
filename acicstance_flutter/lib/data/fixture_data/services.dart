@@ -60,7 +60,7 @@ final List<Service> services = [
     gradLight: (0xFFDCFCE7, 0xFFDBEAFE),
     gradDark: (0xFF102A22, 0xFF142640),
     hasPhoto: true,
-    imageAsset: 'assets/services/tutoring.jpg',
+    imageAsset: 'assets/services/cicstem-upgrade.jpg',
   ),
   const Service(
     id: 'academicContest',

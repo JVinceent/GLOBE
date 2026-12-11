@@ -58,7 +58,7 @@ class AcademicContestScreen extends StatelessWidget {
 
     return Screen(
       scroll: true,
-      top: true,
+      top: false,
       padding: const EdgeInsets.only(bottom: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,11 +73,6 @@ class AcademicContestScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Limited financial and promotional support for CICS students representing the college in academic competitions.',
-                  style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.55),
-                ),
-                const SizedBox(height: 16),
                 Container(
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(

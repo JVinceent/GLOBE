@@ -87,7 +87,7 @@ const Map<String, ServiceStyle> serviceStyles = {
     iconGrad: (0xFF10B981, 0xFF3B82F6),
     gradLight: (0xFFDCFCE7, 0xFFDBEAFE),
     gradDark: (0xFF102A22, 0xFF142640),
-    imageAsset: 'assets/services/tutoring.jpg',
+    imageAsset: 'assets/services/cicstem-upgrade.jpg',
     categories: {ServiceCategory.support},
   ),
   'academicContest': ServiceStyle(

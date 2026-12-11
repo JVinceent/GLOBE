@@ -115,7 +115,7 @@ class _HygieneScreenState extends State<HygieneScreen> {
           children: [
             Screen(
               scroll: true,
-              top: true,
+              top: false,
               padding: const EdgeInsets.only(bottom: 100),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
