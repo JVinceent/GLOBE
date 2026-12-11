@@ -192,6 +192,12 @@ class SupabaseAuthRepository implements AuthRepository {
 
   // ---------------------------------------------------------------------------
 
+  String? _avatarUrl() {
+    final meta = _client.auth.currentUser?.userMetadata;
+    final url = (meta?['avatar_url'] ?? meta?['picture']) as String?;
+    return (url == null || url.isEmpty) ? null : url;
+  }
+
   Future<User> _loadProfile(String id) async {
     final row = await _client.from('profiles').select().eq('id', id).single();
     return User(
@@ -204,6 +210,7 @@ class SupabaseAuthRepository implements AuthRepository {
       role: UserRole.parse(row['role'] as String?),
       consented: row['privacy_consent_version'] != null,
       email: _client.auth.currentUser?.email,
+      avatarUrl: _avatarUrl(),
       providers: [for (final identity in _client.auth.currentUser?.identities ?? const []) identity.provider],
     );
   }

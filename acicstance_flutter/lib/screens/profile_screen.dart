@@ -99,6 +99,8 @@ class ProfileScreen extends StatelessWidget {
               isGuest: student == null,
               srCode: _nonEmpty(student?.sr),
               section: _nonEmpty(student?.section),
+              avatarUrl: student?.avatarUrl,
+              photoKey: student == null ? null : (student.id ?? student.sr ?? 'local'),
             ),
           ),
           Reveal(
