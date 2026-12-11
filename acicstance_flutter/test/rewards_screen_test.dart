@@ -30,7 +30,7 @@ void main() {
     expect(find.text(rewards_fixture.pointsHistory.first.name), findsOneWidget);
   });
 
-  testWidgets('Tapping "Redeem points" scrolls the Redeem Points card into view', (tester) async {
+  testWidgets('Tapping "Redeem Now" scrolls the Redeem Points card into view', (tester) async {
     await pumpRewards(tester);
 
     // find.text searches the whole widget tree, not just what's currently
@@ -42,7 +42,7 @@ void main() {
     final scrollableState = tester.state<ScrollableState>(find.byType(Scrollable));
     expect(scrollableState.position.pixels, 0);
 
-    await tester.tap(find.text('Redeem points'));
+    await tester.tap(find.text('Redeem Now'));
     await tester.pumpAndSettle();
 
     expect(scrollableState.position.pixels, greaterThan(0));
