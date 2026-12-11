@@ -15,7 +15,9 @@ import '../screens/drrm_screen.dart';
 import '../screens/event_detail_screen.dart';
 import '../screens/events_list_screen.dart';
 import '../screens/faqs_screen.dart';
+import '../screens/globe_student_program_screen.dart';
 import '../screens/feedback_screen.dart';
+import '../screens/rate_service_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/home_search_screen.dart';
 import '../screens/hygiene_screen.dart';
@@ -100,9 +102,12 @@ class AppRoutes {
   static const academicContest = '/academic-contest'; // Phase 14
   static const drrm = '/drrm'; // Phase 14
   static const faqs = '/faqs'; // Phase 15
+  // Nested under Home so the bottom tab bar stays visible.
+  static const globeStudentProgram = '/home/globe-student-program';
   static const eventsList = '/events'; // Phase 15
   static const eventDetail = '/events/:eventId'; // Phase 15
   static const feedback = '/feedback'; // Phase 16
+  static const rateService = '/rate-service'; // takes a ToRateItem as `extra`
   static const notifications = '/notifications';
   static const search = '/search';
   static const referrals = '/referrals';
@@ -205,10 +210,15 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
                     onOpenEvent: (event) =>
                         context.push(Uri(path: '/events/${event.id}', queryParameters: const {'fromList': 'false'}).toString()),
                     onGoToEventsList: () => context.push(AppRoutes.eventsList),
-                    onTapSearch: () => context.push(AppRoutes.search),
                     onTapNotifications: () => context.push(AppRoutes.notifications),
                   );
                 },
+                routes: [
+                  GoRoute(
+                    path: 'globe-student-program',
+                    builder: (context, state) => GlobeStudentProgramScreen(onTapNotifications: () => context.push(AppRoutes.notifications)),
+                  ),
+                ],
               ),
             ],
           ),
@@ -445,6 +455,13 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.splash, Future<bool>
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.rateService,
+        redirect: (context, state) => state.extra is ToRateItem ? null : AppRoutes.home,
+        builder: (context, state) =>
+            RateServiceScreen(item: state.extra! as ToRateItem, onBack: () => Navigator.of(context).pop()),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.feedback,
         builder: (context, state) => FeedbackScreen(onBack: () => Navigator.of(context).pop()),
       ),
@@ -647,9 +664,18 @@ class _TabShell extends StatelessWidget {
     return Scaffold(
       extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: BottomTabBar(
-        currentIndex: navigationShell.currentIndex,
-        onTap: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+      // The Globe Student Program page lives inside the Home branch (so the
+      // bar stays visible) but is reached from the center button, so no tab
+      // should look selected while it's open (-1 matches no tab).
+      bottomNavigationBar: ListenableBuilder(
+        listenable: globeProgramOpen,
+        builder: (context, _) {
+          final onGlobe = globeProgramOpen.value;
+          return BottomTabBar(
+            currentIndex: onGlobe ? -1 : navigationShell.currentIndex,
+            onTap: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+          );
+        },
       ),
     );
   }
