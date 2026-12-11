@@ -37,7 +37,7 @@ class SectionHeader extends StatelessWidget {
     final actionColor = onTint ? Colors.white : colors.blueLight;
 
     final titleStyle = variant == SectionHeaderVariant.small
-        ? AppFont.interBold(fontSize: AppFontSize.sm, color: onTint ? Colors.white : colors.textTertiary)
+        ? AppFont.interBold(fontSize: AppFontSize.sm, color: onTint ? Colors.white : colors.textPrimary)
             .copyWith(letterSpacing: AppLetterSpacing.wider)
         : AppFont.poppinsExtraBold(fontSize: AppFontSize.xl, color: titleColor);
 

@@ -133,7 +133,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
           ),
           AppButton(
             label: 'Skip for now',
-            labelStyle: AppFont.poppinsMedium(fontSize: 13, color: colors.textTertiary),
+            labelStyle: AppFont.poppinsMedium(fontSize: 13, color: Colors.black),
             variant: AppButtonVariant.text,
             onPressed: _goToHome,
           ),

@@ -87,7 +87,10 @@ class _HomeScreenState extends State<HomeScreen> {
       scroll: true,
       bottom: false,
       controller: _scrollController,
-      padding: const EdgeInsets.only(bottom: 80),
+      // The shell extends the body under the tab bar, and Scaffold reports the
+      // bar's height as the bottom padding here. Add a little more so "Back to
+      // Top" clears the raised center button instead of sitting behind it.
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
