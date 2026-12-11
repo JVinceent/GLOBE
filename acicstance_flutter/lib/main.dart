@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'data/backend.dart';
@@ -19,6 +20,9 @@ Future<void> main() async {
   // Sentry wraps everything when SENTRY_DSN is set (see observability.dart).
   await runWithErrorReporting(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    // Draw behind the status and navigation bars on every Android version
+    // (Android 15+ already does); SafeArea keeps content clear of them.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     // Picks fixture vs Supabase from --dart-define (see data/backend.dart).
     final repositories = await Repositories.initialize();
     AuthStore? restoredAuthStore;
@@ -100,7 +104,23 @@ class _AcicstanceAppState extends State<AcicstanceApp> {
               theme: appTheme.toThemeData(),
               routerConfig: _router,
               builder: (context, child) {
-                final app = UpdateGate(child: child ?? const SizedBox.shrink());
+                // Transparent system bars (no contrast scrim on 3-button
+                // navigation) so each screen's background shows behind them;
+                // icons follow the theme.
+                final isDark = appTheme.colors.mode == ThemeMode2.dark;
+                final icons = isDark ? Brightness.light : Brightness.dark;
+                final app = AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: icons,
+                    statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+                    systemNavigationBarColor: Colors.transparent,
+                    systemNavigationBarDividerColor: Colors.transparent,
+                    systemNavigationBarIconBrightness: icons,
+                    systemNavigationBarContrastEnforced: false,
+                  ),
+                  child: UpdateGate(child: child ?? const SizedBox.shrink()),
+                );
                 if (!widget.showDemoLabel) return app;
                 return Banner(
                   message: 'DEMO',

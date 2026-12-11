@@ -67,7 +67,15 @@ class CicstemScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      // White status icons on the blue artwork; the bottom edge is mid-blue on
+      // the landing art and near-white on the sky art, so navigation icons differ.
+      value: SystemUiOverlayStyle.light.copyWith(
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarContrastEnforced: false,
+        systemNavigationBarIconBrightness:
+            background == CicstemArt.landingBackground ? Brightness.light : Brightness.dark,
+      ),
       child: Screen(
         bottom: safeBottom,
         background: domeTop == null

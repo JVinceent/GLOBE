@@ -164,7 +164,9 @@ class _ServiceCardState extends State<ServiceCard> {
           ];
     const scrimTops = [0.0, 0.38, 0.60, 0.80, 1.0];
 
-    final minHeight = widget.height ?? (_isHero ? 230.0 : (service.hasPhoto ? 250.0 : 210.0));
+    // The hero runs up behind the status bar (its screen skips the top safe area), so it is
+    // taller by that much and everything below it stays where it was.
+    final minHeight = widget.height ?? (_isHero ? 230.0 + safeTop : (service.hasPhoto ? 250.0 : 210.0));
     final forceExactHeight = hasImage || widget.height != null; 
 
     final card = Container(

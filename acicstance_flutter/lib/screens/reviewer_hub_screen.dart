@@ -105,7 +105,7 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
           children: [
             Screen(
               scroll: true,
-              top: true,
+              top: false,
               padding: const EdgeInsets.only(bottom: 100),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,12 +120,6 @@ class _ReviewerHubScreenState extends State<ReviewerHubScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Academic reviewers and study materials',
-                          style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary)
-                              .copyWith(height: 1.55),
-                        ),
-                        const SizedBox(height: 16),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

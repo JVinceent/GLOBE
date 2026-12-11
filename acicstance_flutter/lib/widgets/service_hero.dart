@@ -34,7 +34,7 @@ class ServiceHero extends StatelessWidget {
 
   /// Same back-button position as [ServiceCard]'s own topOverlay.
   Widget _placeholder(BuildContext context, Widget body) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _heroHeight),
+        constraints: BoxConstraints(minHeight: _heroHeight + MediaQuery.paddingOf(context).top),
         child: Stack(
           children: [
             Padding(padding: EdgeInsets.only(top: _heroHeight / 3), child: Center(child: body)),

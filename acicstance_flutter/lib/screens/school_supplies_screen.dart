@@ -181,7 +181,7 @@ class _SchoolSuppliesScreenState extends State<SchoolSuppliesScreen> {
       children: [
         Screen(
           scroll: true,
-          top: true,
+          top: false,
           padding: EdgeInsets.only(bottom: 100),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

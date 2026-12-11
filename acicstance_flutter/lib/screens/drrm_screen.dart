@@ -62,7 +62,7 @@ class DrrmScreen extends StatelessWidget {
 
     return Screen(
       scroll: true,
-      top: true,
+      top: false,
       padding: const EdgeInsets.only(bottom: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,10 +78,6 @@ class DrrmScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, block) in <Widget>[
-                  Text(
-                    'Emergency support and resources for disaster preparedness and response.',
-                    style: AppFont.interRegular(fontSize: AppFontSize.base, color: colors.textSecondary).copyWith(height: 1.55),
-                  ),
                   EmergencyButton(onPressed: () => _handleEmergency(context)),
                   Container(
                     padding: const EdgeInsets.all(13),
